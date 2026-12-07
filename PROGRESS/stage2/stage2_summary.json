@@ -19,7 +19,7 @@
       "ck_primary_lcom_norm": 0.9895719,
       "pmd_total_smells": 12.0,
       "smell_GodClass": 1.0,
-      "distinct_authors_24m": 47,
+      "distinct_authors_24m": 45,
       "main_author_share": 0.2017
     },
     {
@@ -63,7 +63,7 @@
       "ck_primary_lcom_norm": 0.9786469,
       "pmd_total_smells": 10.0,
       "smell_GodClass": 1.0,
-      "distinct_authors_24m": 34,
+      "distinct_authors_24m": 33,
       "main_author_share": 0.2029
     },
     {
@@ -111,31 +111,9 @@
       "main_author_share": 0.1887
     }
   ],
-  "logical_coupling_gt70_total": 27,
-  "logical_coupling_gt70_no_direct_dep_non_manifest": 11,
+  "logical_coupling_gt70_total": 26,
+  "logical_coupling_gt70_no_direct_dep_non_manifest": 10,
   "logical_coupling_no_direct_dep_top10": [
-    {
-      "file_a": "build-support/src/main/java/JournalListMvGenerator.java",
-      "file_b": "build-support/src/main/java/LtwaListMvGenerator.java",
-      "shared_commits": 22,
-      "commits_a": 26,
-      "commits_b": 31,
-      "confidence_a_to_b": 0.8462,
-      "confidence_b_to_a": 0.7097,
-      "max_confidence": 0.8462,
-      "avg_confidence": 0.7779,
-      "jaccard_similarity": 0.6286,
-      "pkg_a": "",
-      "pkg_b": "",
-      "same_package": false,
-      "a_imports_b": false,
-      "b_imports_a": false,
-      "a_refs_b": false,
-      "b_refs_a": false,
-      "has_direct_dep": false,
-      "dep_reason": "none",
-      "is_module_info": false
-    },
     {
       "file_a": "jabkit/src/main/java/org/jabref/toolkit/commands/Convert.java",
       "file_b": "jabkit/src/main/java/org/jabref/toolkit/commands/GenerateBibFromAux.java",
@@ -333,6 +311,28 @@
       "has_direct_dep": false,
       "dep_reason": "none",
       "is_module_info": false
+    },
+    {
+      "file_a": "jabsrv/src/main/java/org/jabref/http/server/cayw/CAYWResource.java",
+      "file_b": "jabsrv/src/main/java/org/jabref/http/server/cayw/format/BibLatexFormatter.java",
+      "shared_commits": 5,
+      "commits_a": 19,
+      "commits_b": 7,
+      "confidence_a_to_b": 0.2632,
+      "confidence_b_to_a": 0.7143,
+      "max_confidence": 0.7143,
+      "avg_confidence": 0.4887,
+      "jaccard_similarity": 0.2381,
+      "pkg_a": "org.jabref.http.server.cayw",
+      "pkg_b": "org.jabref.http.server.cayw.format",
+      "same_package": false,
+      "a_imports_b": false,
+      "b_imports_a": false,
+      "a_refs_b": false,
+      "b_refs_a": false,
+      "has_direct_dep": false,
+      "dep_reason": "none",
+      "is_module_info": false
     }
   ],
   "knowledge_loss_candidates_total": 23,
@@ -465,7 +465,7 @@
       "main_author_active_6m": true,
       "all_time_commits": 1,
       "all_time_authors": 1,
-      "all_time_top_author": "InAnYan",
+      "all_time_top_author": "Ruslan",
       "all_time_top_share": 1.0,
       "all_time_top_active_6m": true,
       "all_time_top_last_commit": "2026-09-09T17:35:09Z"

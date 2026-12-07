@@ -6,6 +6,9 @@ Outputs (saved in PROGRESS/stage1/):
 - git_author_activity_24m.csv: Author commit counts, first/last commit dates (active vs inactive check)
 - git_evolution_meta.json: Summary statistics for the mined commit window
 - git_commit_files_24m.csv: One row per (commit, baseline Java file) touched; used for Shotgun Surgery detection
+
+Author identities are resolved with git_identity.py: commits by bots (Dependabot, Renovate, GitHub Actions, ...)
+are excluded from every metric, and the e-mail aliases of one person are merged into one author.
 """
 
 from __future__ import annotations
@@ -19,6 +22,8 @@ from itertools import combinations
 from pathlib import Path
 
 from pydriller import Repository
+
+from git_identity import build_resolver
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent
@@ -47,6 +52,7 @@ def normalize_path(path: str | None) -> str | None:
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     existing_files = get_existing_files_at_baseline(BASELINE_COMMIT)
+    resolver = build_resolver(REPO_ROOT, BASELINE_COMMIT)
 
     # Anchor dates relative to baseline commit timestamp (2026-11-18T15:19:13Z)
     baseline_dt = datetime(2026, 11, 18, 15, 19, 13, tzinfo=timezone.utc)
@@ -72,6 +78,7 @@ def main() -> None:
     commit_file_rows: list[dict[str, object]] = []
 
     total_commits = 0
+    bot_commits = 0
     skipped_bulk_coupling = 0
     rename_map: dict[str, str] = {}
 
@@ -90,15 +97,19 @@ def main() -> None:
             print(f"  processed {total_commits} commits...", flush=True)
 
         c_dt = commit.committer_date.astimezone(timezone.utc)
-        author_key = (commit.author.email or commit.author.name or "unknown").strip().lower()
-        author_name = (commit.author.name or author_key).strip()
+        is_bot = resolver.is_bot(commit.author.name, commit.author.email)
+        author_key = resolver.key(commit.author.name, commit.author.email)
+        author_name = resolver.name(author_key, (commit.author.name or author_key).strip())
 
-        author_commits[author_key] += 1
-        author_names[author_key] = author_name
-        if author_key not in author_first_commit or c_dt < author_first_commit[author_key]:
-            author_first_commit[author_key] = c_dt
-        if author_key not in author_last_commit or c_dt > author_last_commit[author_key]:
-            author_last_commit[author_key] = c_dt
+        if is_bot:
+            bot_commits += 1
+        else:
+            author_commits[author_key] += 1
+            author_names[author_key] = author_name
+            if author_key not in author_first_commit or c_dt < author_first_commit[author_key]:
+                author_first_commit[author_key] = c_dt
+            if author_key not in author_last_commit or c_dt > author_last_commit[author_key]:
+                author_last_commit[author_key] = c_dt
 
         touched_in_commit: set[str] = set()
         for mod in commit.modified_files:
@@ -111,7 +122,7 @@ def main() -> None:
                 rename_map[old_p] = target
 
             raw_path = new_p or old_p
-            if not raw_path:
+            if not raw_path or is_bot:  # bot commits still feed rename tracking above, nothing else
                 continue
             resolved_path = rename_map.get(raw_path, raw_path)
 
@@ -127,6 +138,9 @@ def main() -> None:
 
             if resolved_path.endswith(".java") and resolved_path in existing_files:
                 touched_in_commit.add(resolved_path)
+
+        if is_bot:
+            continue
 
         for f in sorted(touched_in_commit):
             commit_file_rows.append(
@@ -147,7 +161,7 @@ def main() -> None:
         elif len(touched_in_commit) > MAX_FILES_PER_COMMIT_FOR_COUPLING:
             skipped_bulk_coupling += 1
 
-    print(f"Finished mining {total_commits} non-merge commits.")
+    print(f"Finished mining {total_commits} non-merge commits ({bot_commits} bot commits excluded).")
 
     # Write author activity
     author_rows = []
@@ -162,6 +176,7 @@ def main() -> None:
                 "first_commit_24m": author_first_commit[a_key].isoformat(),
                 "last_commit_24m": last_dt.isoformat(),
                 "active_last_6m": is_active_6m,
+                "aliases": "; ".join(resolver.aliases.get(a_key, [a_key])),
             }
         )
 
@@ -261,7 +276,10 @@ def main() -> None:
         "since_24m": since_24m.isoformat(),
         "since_12m": since_12m.isoformat(),
         "since_6m_active_cutoff": since_6m.isoformat(),
-        "non_merge_commits_analyzed": total_commits,
+        "non_merge_commits_total": total_commits,
+        "bot_commits_excluded": bot_commits,
+        "non_merge_commits_analyzed": total_commits - bot_commits,
+        "authors_merged_from_aliases": sum(1 for a in author_commits if len(resolver.aliases.get(a, [a])) > 1),
         "distinct_authors_24m": len(author_commits),
         "active_authors_6m": sum(1 for dt in author_last_commit.values() if dt >= since_6m),
         "baseline_files_modified_in_24m": len(evo_rows),

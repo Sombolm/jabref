@@ -172,6 +172,7 @@ def main() -> None:
             "main_sloc": s1_stats["scc_main_sloc"],
             "test_sloc": s1_stats["scc_test_sloc"],
             "commits_24m": evo_meta["non_merge_commits_analyzed"],
+            "bot_commits_excluded": evo_meta.get("bot_commits_excluded", 0),
             "authors_24m": evo_meta["distinct_authors_24m"],
             "active_authors_6m": evo_meta["active_authors_6m"],
             "total_smells": s1_stats["pmd_total_smells"],
@@ -386,7 +387,7 @@ function initKPIs() {{
   const kpis = [
     ['Production SLOC', m.main_sloc.toLocaleString(), m.main_files.toLocaleString() + ' Java files (+' + m.test_sloc.toLocaleString() + ' test SLOC)'],
     ['PMD Code Smells', m.total_smells.toLocaleString(), m.god_classes + ' God Classes | ' + m.cpd_clones + ' CPD clones'],
-    ['24m Commits', m.commits_24m.toLocaleString(), m.authors_24m + ' authors (' + m.active_authors_6m + ' active <=6m)'],
+    ['24m Human Commits', m.commits_24m.toLocaleString(), m.authors_24m + ' authors (' + m.active_authors_6m + ' active <=6m), ' + m.bot_commits_excluded.toLocaleString() + ' bot commits excluded'],
     ['Top Hotspot Score', DATA.classes[0].hs, DATA.classes[0].n + ' (' + DATA.classes[0].c24 + 'c, ' + DATA.classes[0].sloc + ' SLOC)'],
     ['Hidden Coupling (>70%)', DATA.coupling.filter(r => !r.has_direct_dep && !r.is_module_info).length, 'non-manifest pairs w/o direct dep'],
     ['Inactive Single-Owner', DATA.classes.filter(c => !c.act && c.share >= 65 && c.sloc >= 100).length, 'files >=100 SLOC, owner inactive >6m']

@@ -36,9 +36,9 @@
 | `jabgui/.../gui/LibraryTab.java` | **1,217** | 188 | **102** | 3 | 137 | 21 | **65** |
 | `jabgui/.../preferences/JabRefGuiPreferences.java` | **1,130** | 126 | 46 | 2 | 118 | 10 | **69** |
 | `jablib/.../fileformat/MedlineImporter.java` | **1,109** | **341** | 19 | 2 | **504** | **86** | 13 |
-| `jablib/.../fileformat/BibtexParser.java` | 967 | 259 | 36 | 4 | 296 | 26 | 32 |
+| `jablib/.../fileformat/BibtexParser.java` | 967 | 259 | 36 | 4 | 296 | 26 | 31 |
 | `jabgui/.../openoffice/OOBibBase.java` | 958 | 132 | 34 | 1 | 139 | 15 | 33 |
-| `jablib/.../citationkeypattern/BracketedPattern.java` | 916 | 255 | 17 | 1 | **375** | 19 | 19 |
+| `jablib/.../citationkeypattern/BracketedPattern.java` | 916 | 255 | 17 | 1 | **375** | 19 | 18 |
 | `jabgui/.../citationrelationtab/CitationRelationsTab.java` | 911 | 106 | 71 | 2 | 96 | 14 | **53** |
 | `jablib/.../shared/DBMSSynchronizer.java` | 871 | 174 | 47 | 1 | 169 | 8 | 13 |
 | `jabgui/.../frame/JabRefFrame.java` | 833 | 98 | 78 | **6** | 114 | 11 | **63** |
@@ -98,34 +98,33 @@
 ### 1.3a Derived Smells: Shotgun Surgery & Feature Envy
 *(PMD and CK have no rule for these two smells. Both are built as metric-based detection strategies after Lanza & Marinescu, "Object-Oriented Metrics in Practice" (2006), from data of the existing toolchain only. Script: `stage1/detect_missing_smells.py`; thresholds and counts: `stage1/missing_smells_summary.json`.)*
 
-#### Shotgun Surgery — `16` files
+#### Shotgun Surgery — `15` files
 *One change forces many small edits spread across other classes.*
 
-- **Evolutionary evidence (PyDriller):** `mine_git_history.py` now also exports `git_commit_files_24m.csv` (one row per commit × baseline Java file; same 24-month window, re-run reproduced all earlier outputs byte for byte). For each production file: `ss_distinct_partners` (distinct production files changed in the same commits), `ss_avg_partners_per_commit`, `ss_cross_module_share` (share of its commits that also touch another Gradle module). Bulk commits touching > 30 Java files are ignored, as in the temporal coupling analysis.
+- **Evolutionary evidence (PyDriller):** `mine_git_history.py` also exports `git_commit_files_24m.csv` (one row per human commit × baseline Java file; same 24-month window, bots excluded as described in 1.4). For each production file: `ss_distinct_partners` (distinct production files changed in the same commits), `ss_avg_partners_per_commit`, `ss_cross_module_share` (share of its commits that also touch another Gradle module). Bulk commits touching > 30 Java files are ignored, as in the temporal coupling analysis.
 - **Structural evidence (CK):** `ck_fanin_max` (classes depending on the file), standing in for Marinescu's ChC; CK has no method-level call graph for CM.
-- **Rule:** `commits_24m >= 10` (225 eligible files) **AND** `ss_distinct_partners >= 87` (P90 of eligible files) **AND** (`ss_cross_module_share >= 0.5` **OR** `ck_fanin_max >= 4` (P90 of all production files)).
+- **Rule:** `commits_24m >= 10` (224 eligible files) **AND** `ss_distinct_partners >= 87` (P90 of eligible files) **AND** (`ss_cross_module_share >= 0.5` **OR** `ck_fanin_max >= 4` (P90 of all production files)).
 
 | File | 24m Commits | Co-change Partners | Partners / Commit | Cross-module Share | Fan-in | Evidence |
 | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
-| **`JabRefCliPreferences.java`** *(hotspot #1)* | 119 | **470** | 8.3 | **88.7%** | 2 | cross-module |
+| **`JabRefCliPreferences.java`** *(hotspot #1)* | 119 | **470** | 8.2 | **88.7%** | 2 | cross-module |
 | `JabRefGUI.java` | 68 | 268 | 8.8 | 62.2% | 1 | cross-module |
 | **`LibraryTab.java`** *(hotspot #2)* | 65 | 156 | 4.8 | 35.4% | 6 | high fan-in |
 | `BibEntry.java` | 31 | 139 | 8.1 | 57.1% | **107** | both |
-| `PreferencesMigrations.java` | 36 | 138 | 6.5 | 64.3% | 1 | cross-module |
-| `StringUtil.java` | 28 | 138 | 8.2 | 57.9% | 40 | both |
-| `BibtexParser.java` | 32 | 115 | 6.8 | 61.9% | 11 | both |
+| `StringUtil.java` | 27 | 136 | 8.5 | 61.1% | 40 | both |
+| `PreferencesMigrations.java` | 35 | 128 | 6.2 | 63.0% | 1 | cross-module |
 | `GeneralTabViewModel.java` | 31 | 115 | 8.8 | 76.2% | 1 | cross-module |
 | `ImportHandler.java` *(hotspot #6)* | 43 | 109 | 6.3 | 65.5% | 2 | cross-module |
-| `WebSearchTabViewModel.java` | 17 | 107 | 10.5 | 92.3% | 2 | cross-module |
-| `BibDatabaseContext.java` | 21 | 96 | 7.8 | 76.9% | 28 | both |
-| `MetaData.java` | 23 | 96 | 9.7 | 61.5% | 9 | both |
+| `BibtexParser.java` | 31 | 105 | 6.4 | 60.0% | 11 | both |
 | `OOBibBase.java` | 33 | 95 | 7.4 | 74.1% | 4 | both |
-| `FileUtil.java` | 28 | 90 | 7.2 | 84.2% | 9 | both |
+| `MetaData.java` | 22 | 94 | 10.2 | 66.7% | 9 | both |
+| `WebSearchTabViewModel.java` | 16 | 92 | 10.2 | **91.7%** | 2 | cross-module |
 | `WebFetchers.java` | 25 | 89 | 5.8 | 38.1% | 4 | high fan-in |
-| `CliPreferences.java` | 17 | 87 | 11.0 | **100%** | 5 | both |
+| `FileUtil.java` | 27 | 88 | 7.4 | 83.3% | 9 | both |
+| `CliPreferences.java` | 17 | 87 | 11.0 | **100.0%** | 5 | both |
 
-- **Key finding — the preferences subsystem is the textbook case.** 5 of the 16 files belong to it (`JabRefCliPreferences`, `CliPreferences`, `PreferencesMigrations`, `GeneralTabViewModel`, `WebSearchTabViewModel`). Manual check of the 97 non-bulk commits of `JabRefCliPreferences`: **72%** also change another `*Preferences` class, **54%** change a GUI preference tab (`gui/preferences/**`), and 12 change `PreferencesMigrations`. Adding one preference means editing the feature's `*Preferences` class, `JabRefCliPreferences` (key, default, getter), `JabRefGuiPreferences`, a tab view model and often a migration, across `jablib` and `jabgui`. `JabRefGuiPreferences` itself (178 partners) narrowly misses the rule (cross-module share 47%, fan-in 1).
-- **Second group — high fan-in model/util classes** (`BibEntry`, `StringUtil`, `BibDatabaseContext`, `MetaData`, `FileUtil`): central types whose changes ripple into many dependants. Here the spread partly reflects their role as core types rather than a design flaw.
+- **Key finding — the preferences subsystem is the textbook case.** 5 of the 15 files belong to it (`JabRefCliPreferences`, `CliPreferences`, `PreferencesMigrations`, `GeneralTabViewModel`, `WebSearchTabViewModel`). Manual check of the 97 non-bulk commits of `JabRefCliPreferences`: **72%** also change another `*Preferences` class, **54%** change a GUI preference tab (`gui/preferences/**`), and 12 change `PreferencesMigrations`. Adding one preference means editing the feature's `*Preferences` class, `JabRefCliPreferences` (key, default, getter), `JabRefGuiPreferences`, a tab view model and often a migration, across `jablib` and `jabgui`. `JabRefGuiPreferences` itself (178 partners) narrowly misses the rule (cross-module share 47%, fan-in 1).
+- **Second group — high fan-in model/util classes** (`BibEntry`, `StringUtil`, `MetaData`, `FileUtil`): central types whose changes ripple into many dependants. Here the spread partly reflects their role as core types rather than a design flaw. (`BibDatabaseContext` was flagged before bot filtering and now falls just below the partner threshold: 82 < 87.)
 - **Limitations:** CK fan-in is computed per module and does not see references from other modules or through interfaces (hence fan-in 2 for `JabRefCliPreferences`, which is used through `CliPreferences`). Co-change partners grow with commit count, so the P90 threshold is taken among files with >= 10 commits only.
 
 #### Feature Envy — `7` methods in `5` files
@@ -151,25 +150,29 @@
 ---
 
 ### 1.4 Repository Evolution (`PyDriller` 2.12 — 24-Month Window)
-*(Window: `2024-11-18` to `2026-11-18`, ending at baseline `454ee66398`; `4,330` non-merge commits analyzed.)*
+*(Window: `2024-11-18` to `2026-11-18`, ending at baseline `454ee66398`; `4,330` non-merge commits, of which **`1,352` bot commits are excluded** → **`2,978` human commits analyzed**.)*
 
-- **Contributor Activity:** `376` distinct authors over 24 months; `140` active in the last 6 months (`>= 2026-05-20`).
+- **Data cleaning (author identities, `stage1/git_identity.py`):** JabRef has no `.mailmap`, so raw Git e-mails split people and count bots as authors.
+  - **Bots excluded** from churn, ownership and coupling: Dependabot (`1,170` commits), Renovate (`167`), GitHub Actions and other `[bot]` apps. They bump dependency versions and say nothing about human maintenance; e.g. Renovate rewrites the `//DEPS` headers of the JBang scripts in `build-support/`.
+  - **Aliases merged** (union-find on the same GitHub login or the same full name of >= 2 words): `46` people use several e-mails in the full history, `15` of them among the 24-month authors (e.g. Carl Christian Snethlage: 3 addresses, one of which looked inactive). Display name = GitHub profile name.
+  - **Effect:** top-5 hotspots, top churn ranking and Stage 2 knowledge-loss owners unchanged; author counts drop slightly (`JabRefCliPreferences`: 47 → 45); one >70% logical-coupling pair (`JournalListMvGenerator` <-> `LtwaListMvGenerator`) turned out to be bot-driven (see 2.2).
+
+- **Contributor Activity:** `360` distinct human authors over 24 months; `135` active in the last 6 months (`>= 2026-05-20`).
 - **Scope Touched:** `4,732` baseline files modified (`3,289` Java files; all `2,311` production Java files had >=1 commit in the 24m window).
 - **Top Churn Production Files (24m / 12m commits):**
-  1. `JabRefCliPreferences.java`: **`119`** (24m) / **`79`** (12m), `47` authors (main share `20.2%`)
-  2. `JabRefGuiPreferences.java`: **`69`** (24m) / **`52`** (12m), `34` authors (`20.3%`)
+  1. `JabRefCliPreferences.java`: **`119`** (24m) / **`79`** (12m), `45` authors (main share `20.2%`)
+  2. `JabRefGuiPreferences.java`: **`69`** (24m) / **`52`** (12m), `33` authors (`20.3%`)
   3. `JabRefGUI.java`: **`68`** (24m) / **`41`** (12m), `22` authors (`30.9%`)
   4. `LibraryTab.java`: **`65`** (24m) / **`47`** (12m), `19` authors (`30.8%`)
   5. `JabRefFrame.java`: **`63`** (24m) / **`35`** (12m), `31` authors (`27.0%`)
-  6. `jablib/src/main/java/module-info.java`: **`62`** (24m) / **`35`** (12m), `24` authors
-  7. `StandardActions.java`: **`54`** (24m) / **`28`** (12m), `34` authors
+  6. `jablib/src/main/java/module-info.java`: **`59`** (24m) / **`33`** (12m), `23` authors
+  7. `StandardActions.java`: **`54`** (24m) / **`28`** (12m), `33` authors
   8. `CitationRelationsTab.java`: **`53`** (24m) / **`38`** (12m), `31` authors
 - **Ownership & Bus Factor Signals (24m):**
-  - Median distinct authors per main Java file: `2.0` (max `47` in `JabRefCliPreferences.java`).
-  - **`751`** main Java files have `Bus Factor = 1` (single distinct author in 24m); **`791`** have main author share `>= 80%`.
-  - **`156`** main Java files have a main author who has been **inactive for the last 6 months** (notably the `walkthrough/` subsystem authored primarily by `Yubo Cao`, including `PanelStep.java` and `TooltipStep.java` which also contain duplicated clones).
-- **Temporal Coupling Signals:** `311` Java file pairs with `>= 5` shared commits (excluding `57` bulk commits touching `> 30` Java files). Strongest pairs already exceeding `70%` co-change include:
-  - `JournalListMvGenerator.java` <-> `LtwaListMvGenerator.java` (`22` shared commits, `84.6%` / `71.0%`)
+  - Median distinct authors per main Java file: `2.0` (max `45` in `JabRefCliPreferences.java`).
+  - **`755`** main Java files have `Bus Factor = 1` (single distinct human author in 24m); **`795`** have main author share `>= 80%`.
+  - **`157`** main Java files have a main author who has been **inactive for the last 6 months** (notably the `walkthrough/` subsystem authored primarily by `Yubo Cao`, including `PanelStep.java` and `TooltipStep.java` which also contain duplicated clones).
+- **Temporal Coupling Signals:** `303` Java file pairs with `>= 5` shared commits (excluding `57` bulk commits touching `> 30` Java files). Strongest pairs already exceeding `70%` co-change include:
   - `OcrTabViewModel.java` <-> `OcrPreferences.java` (`5` shared, `71.4%` / `83.3%`)
   - `OcrTab.java` <-> `OcrTabViewModel.java` (`5` shared, `83.3%` / `71.4%`)
   - `Convert.java` <-> `GenerateBibFromAux.java` (`7` shared, `53.8%` / `77.8%`)
@@ -184,7 +187,7 @@
 - `git_file_evolution_24m.csv`, `git_temporal_coupling_24m.csv`, `git_author_activity_24m.csv`, `git_commit_files_24m.csv`, `git_evolution_meta.json`
 - Derived smells (1.3a): `shotgun_surgery_metrics.csv`, `shotgun_surgery_candidates.csv`, `feature_envy_methods.csv`, `feature_envy_candidates.csv`, `missing_smells_summary.json`, `pmd_lod_main.xml`, `pmd-feature-envy-ruleset.xml`
 - `stage1_master_java_metrics.csv` (incl. `ss_*` / `fe_*` columns), `stage1_summary_stats.json`
-- Scripts: `mine_git_history.py`, `build_stage1_metrics.py`, `detect_missing_smells.py` (run after `build_stage1_metrics.py`)
+- Scripts: `mine_git_history.py` (uses `git_identity.py` for bot filtering and alias merging), `build_stage1_metrics.py` (`--refresh-evolution` re-merges Git columns only), `detect_missing_smells.py` (run after `build_stage1_metrics.py`)
 
 ---
 
@@ -197,24 +200,23 @@
 
 | Rank | File | Module | Hotspot Score | 24m (12m) Commits | SLOC | Cog. Sum (Max) | CK WMC | CK CBO | CK DIT | PMD Smells | Authors |
 | :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **#1** | `org/jabref/logic/preferences/JabRefCliPreferences.java` | `jablib` | **93.29** | **119** (79) | **2,246** | **218** (12) | 302 | **104** | 1 | 12 | 47 |
+| **#1** | `org/jabref/logic/preferences/JabRefCliPreferences.java` | `jablib` | **93.29** | **119** (79) | **2,246** | **218** (12) | 302 | **104** | 1 | 12 | 45 |
 | **#2** | `org/jabref/gui/LibraryTab.java` | `jabgui` | **76.24** | **65** (47) | **1,217** | **137** (15) | 188 | **102** | 3 | **21** (`GodClass`) | 19 |
-| **#3** | `org/jabref/gui/preferences/JabRefGuiPreferences.java` | `jabgui` | **73.00** | **69** (52) | **1,130** | **118** (13) | 126 | 46 | 2 | 10 | 34 |
+| **#3** | `org/jabref/gui/preferences/JabRefGuiPreferences.java` | `jabgui` | **73.00** | **69** (52) | **1,130** | **118** (13) | 126 | 46 | 2 | 10 | 33 |
 | **#4** | `org/jabref/gui/frame/JabRefFrame.java` | `jabgui` | **72.14** | **63** (35) | **833** | **114** (23) | 98 | **78** | **6** | 11 (`GodClass`) | 31 |
 | **#5** | `org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java` | `jabgui` | **68.01** | **53** (38) | **911** | **96** (20) | 106 | **71** | 2 | 14 | 31 |
 | *#6* | `org/jabref/gui/externalfiles/ImportHandler.java` *(runner-up)* | `jabgui` | *67.80* | *43* (29) | *738* | ***205*** *(72)* | *105* | *55* | *1* | *14* | *22* |
 
-**Key Takeaway:** Four of the top 5 hotspots live in `jabgui`, while #1 (`JabRefCliPreferences`) is the central global preferences hub in `jablib` — acting as a change magnet (`119` commits, `47` authors, `CBO = 104`) coupled tightly with `#3 JabRefGuiPreferences` (`69` commits). Meanwhile, extreme static-complexity outliers such as `MedlineImporter.java` (Cog `504`, `13` commits) and `RisImporter.java` (Cog `304`, `9` commits) represent *latent* technical debt rather than active daily bottlenecks.
+**Key Takeaway:** Four of the top 5 hotspots live in `jabgui`, while #1 (`JabRefCliPreferences`) is the central global preferences hub in `jablib` — acting as a change magnet (`119` commits, `45` authors, `CBO = 104`) coupled tightly with `#3 JabRefGuiPreferences` (`69` commits). Meanwhile, extreme static-complexity outliers such as `MedlineImporter.java` (Cog `504`, `13` commits) and `RisImporter.java` (Cog `304`, `9` commits) represent *latent* technical debt rather than active daily bottlenecks.
 
 ---
 
 ### 2.2 Logical Coupling Analysis (>70% Co-Change Without Direct Dependency)
-- Out of `311` Java co-change pairs (`>= 5` shared commits), `27` production pairs exceed `70%` co-change confidence.
-- After checking `import` declarations, same-package symbol references, and `module-info.java` manifests, **`11` non-manifest production pairs** show **`> 70%` co-change with ZERO direct architectural dependency**:
+- Out of `303` Java co-change pairs (`>= 5` shared human commits), `26` production pairs exceed `70%` co-change confidence.
+- After checking `import` declarations, same-package symbol references, and `module-info.java` manifests, **`10` non-manifest production pairs** show **`> 70%` co-change with ZERO direct architectural dependency**:
 
 | File A | File B | Shared | Commits (A / B) | Conf A→B | Conf B→A | Why Coupled (Hidden Contract) |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| `build-support/.../JournalListMvGenerator.java` | `build-support/.../LtwaListMvGenerator.java` | **22** | 26 / 31 | **84.6%** | **71.0%** | Parallel MVStore build generators sharing schema/CLI conventions without shared base abstraction |
 | `jabkit/.../commands/Convert.java` | `jabkit/.../commands/GenerateBibFromAux.java` | **7** | 13 / 9 | 53.8% | **77.8%** | Parallel CLI command wiring/conventions |
 | `jabgui/.../git/GitPullAction.java` | `jablib/.../logic/git/status/GitStatusChecker.java` | **6** | 8 / 12 | **75.0%** | 50.0% | UI action & status checker co-evolve across service boundary (`GitSyncService`) |
 | `jabgui/.../git/GitPullAction.java` | `jablib/.../logic/git/GitHandler.java` | **6** | 8 / 19 | **75.0%** | 31.6% | UI pull workflow & low-level git handler co-evolving across service boundary |
@@ -226,18 +228,21 @@
 | `jabgui/.../openoffice/OOBibBase.java` | `jablib/.../openoffice/oocsltext/BSTReferenceMarkManager.java` | **5** | 33 / 7 | 15.2% | **71.4%** | OpenOffice UI bridge & CSL/BST reference mark logic |
 | `jabsrv/.../cayw/CAYWResource.java` | `jabsrv/.../cayw/format/BibLatexFormatter.java` | **5** | 19 / 7 | 26.3% | **71.4%** | HTTP endpoint & formatter contract |
 
+- **Removed after bot filtering:** `JournalListMvGenerator.java` <-> `LtwaListMvGenerator.java` was the strongest pair before (`22` shared commits, `84.6%` / `71.0%`), but `15` of the `22` shared commits were Renovate bumping the duplicated `//DEPS` dependency headers of these JBang scripts. With human commits only it has `7` shared commits and `63.6%` / `43.8%` confidence, below the threshold. The real hidden coupling there is a **duplicated dependency list in build scripts** (build configuration), not a design dependency between the generators. The other 10 pairs had no bot commits and are unchanged.
+- **Git integration cluster:** 5 of the 10 pairs (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`) form one cluster that crosses the `jabgui` / `jablib` boundary.
+
 ---
 
 ### 2.3 Knowledge Loss Risk (`Bus Factor = 1` & Inactive Maintainers)
 Knowledge-loss risk in JabRef appears in **two distinct patterns**:
 
-1. **Inactive Single/Dominant-Owner Subsystems (main author inactive > 6 months, `>= 100` SLOC, `>= 65%` share — `7` files):**
-   - **Guided Walkthrough (`walkthrough/`, `Yubo Cao` — inactive since Aug 2025):**
+1. **Inactive Single/Dominant-Owner Subsystems (main author inactive > 6 months, `>= 100` SLOC, `>= 65%` share — `8` files):**
+   - **Guided Walkthrough (`walkthrough/`, `Yubo Cao` — last commit Oct 2025, 5 of the 8 files):**
      - `PanelStep.java` (`182` SLOC, `100%` share, 24m BF=1) & `TooltipStep.java` (`180` SLOC, `CBO=14`, **all-time BF=1**). *Compounded risk:* both files share **two duplicated CPD clones** (`52` and `44` lines)!
-     - `Walkthrough.java` (`173` SLOC, `Cog=18`, `66.7%` `Yubo Cao`), `OnlineServicesDialogViewModel.java` (`100` SLOC, `100%` `Yubo Cao`).
-   - **Language Server (`jabls`, `Philip` — inactive since Nov 2025 / Jan 2026):**
+     - `Walkthrough.java` (`173` SLOC, `Cog=18`, `66.7%` `Yubo Cao`), `SideEffectExecutor.java` (`120` SLOC, `Cog=18`, `100%`; enters the list after bot filtering), `OnlineServicesDialogViewModel.java` (`100` SLOC, `100%` `Yubo Cao`).
+   - **Language Server (`jabls`, `Philip` — last commit Mar 2026):**
      - `DefinitionProvider.java` (`118` SLOC, **Cog `32`**, `100%` share, 24m BF=1) & `LspDiagnosticHandler.java` (`103` SLOC, `CBO=15`, `80%` share).
-   - **Context Menu (`MoveFileSubmenuFactory.java`):** `135` SLOC, `Cog=13`, `100%` `Ganesh` (inactive since May 2026).
+   - **Context Menu (`MoveFileSubmenuFactory.java`):** `135` SLOC, `Cog=13`, `100%` `Ganesh` (last commit May 2026).
 
 2. **All-Time `Bus Factor = 1` Complex Components (even if author is currently active):**
    - **Single-PR Large Feature Drops:**

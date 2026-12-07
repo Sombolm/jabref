@@ -17,6 +17,8 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -26,6 +28,15 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE1_DIR = REPO_ROOT / "PROGRESS" / "stage1"
 STAGE2_DIR = Path(__file__).resolve().parent
 BASELINE_COMMIT = "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b"
+
+sys.path.insert(0, str(STAGE1_DIR))
+from git_identity import IdentityResolver, build_resolver  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def identity_resolver() -> IdentityResolver:
+    """Same bot filter and alias merging as the 24-month mining (stage1/git_identity.py)."""
+    return build_resolver(REPO_ROOT, BASELINE_COMMIT)
 
 
 def check_direct_dependency(path_a: str, path_b: str) -> dict[str, object]:
@@ -94,7 +105,7 @@ def check_direct_dependency(path_a: str, path_b: str) -> dict[str, object]:
 
 
 def get_full_git_ownership(file_path: str) -> dict[str, object]:
-    """Check full Git history ownership (all-time) for Bus Factor validation."""
+    """Check full Git history ownership (all-time) for Bus Factor validation (bots excluded, aliases merged)."""
     res = subprocess.run(
         ["git", "log", "--no-merges", "--format=%ae|%an|%aI", BASELINE_COMMIT, "--", file_path],
         cwd=REPO_ROOT,
@@ -114,12 +125,18 @@ def get_full_git_ownership(file_path: str) -> dict[str, object]:
         parts = ln.split("|", 2)
         if len(parts) < 3:
             continue
-        email, name, dt = parts[0].strip().lower(), parts[1].strip(), parts[2].strip()
+        raw_email, raw_name, dt = parts[0].strip(), parts[1].strip(), parts[2].strip()
+        resolver = identity_resolver()
+        if resolver.is_bot(raw_name, raw_email):
+            continue
+        email = resolver.key(raw_name, raw_email)
         counts[email] = counts.get(email, 0) + 1
         if email not in names:
-            names[email] = name
+            names[email] = resolver.name(email, raw_name)
         if email not in last_dt or dt > last_dt[email]:
             last_dt[email] = dt
+    if not counts:
+        return {"all_time_commits": 0, "all_time_authors": 0, "all_time_top_author": "", "all_time_top_share": 0.0, "all_time_top_last_commit": ""}
     top_email, top_cnt = max(counts.items(), key=lambda x: x[1])
     total = sum(counts.values())
     return {

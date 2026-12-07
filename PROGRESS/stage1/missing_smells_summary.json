@@ -1,13 +1,13 @@
 {
   "shotgun_surgery": {
-    "eligible_files_min_commits": 225,
+    "eligible_files_min_commits": 224,
     "partners_p90_threshold": 87.0,
     "fanin_p90_threshold": 4.0,
     "cross_module_share_threshold": 0.5,
-    "candidates": 16,
-    "candidates_cross_module": 14,
-    "candidates_high_fan_in": 10,
-    "commit_file_rows_used": 4939
+    "candidates": 15,
+    "candidates_cross_module": 13,
+    "candidates_high_fan_in": 9,
+    "commit_file_rows_used": 4847
   },
   "feature_envy": {
     "lod_violations_total": 896,

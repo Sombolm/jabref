@@ -15,6 +15,12 @@ Outputs (saved in PROGRESS/stage1/):
 - pmd_file_smells.csv
 - stage1_master_java_metrics.csv
 - stage1_summary_stats.json
+
+Usage:
+    python build_stage1_metrics.py                       full rebuild (needs the raw CK output in .audit-tools/)
+    python build_stage1_metrics.py --refresh-evolution   only re-merge git_file_evolution_24m.csv into the existing
+                                                         master CSV, keeping all scc / CK / PMD / CPD columns
+Run detect_missing_smells.py afterwards: it adds the ss_* / fe_* columns.
 """
 
 from __future__ import annotations
@@ -22,6 +28,7 @@ from __future__ import annotations
 import csv
 import json
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -30,6 +37,22 @@ import pandas as pd
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE1_DIR = Path(__file__).resolve().parent
 TOOLS_DIR = REPO_ROOT / ".audit-tools"
+
+EVOLUTION_COLUMNS = [
+    "commits_24m",
+    "commits_12m",
+    "lines_added_24m",
+    "lines_deleted_24m",
+    "total_churn_lines_24m",
+    "distinct_authors_24m",
+    "main_author_name",
+    "main_author_email",
+    "main_author_commits",
+    "main_author_share",
+    "main_author_active_6m",
+    "file_last_modified",
+]
+EVOLUTION_ZERO_FILL = ("commits_24m", "commits_12m", "lines_added_24m", "lines_deleted_24m", "total_churn_lines_24m", "distinct_authors_24m", "main_author_commits")
 
 CK_MODULES = [
     ("jablib", "ck-jablib"),
@@ -264,27 +287,7 @@ def main() -> None:
         .merge(pmd_comp, on="file_path", how="left")
         .merge(pmd_smells_file, on="file_path", how="left")
         .merge(cpd_df, on="file_path", how="left")
-        .merge(
-            evo[
-                [
-                    "file_path",
-                    "commits_24m",
-                    "commits_12m",
-                    "lines_added_24m",
-                    "lines_deleted_24m",
-                    "total_churn_lines_24m",
-                    "distinct_authors_24m",
-                    "main_author_name",
-                    "main_author_email",
-                    "main_author_commits",
-                    "main_author_share",
-                    "main_author_active_6m",
-                    "file_last_modified",
-                ]
-            ],
-            on="file_path",
-            how="left",
-        )
+        .merge(evo[["file_path", *EVOLUTION_COLUMNS]], on="file_path", how="left")
     )
 
     # Fill numeric NaNs with 0 for counts/metrics where absence means 0 (smells, clones, churn)
@@ -294,7 +297,7 @@ def main() -> None:
         if c.startswith("smell_")
         or c.startswith("pmd_")
         or c.startswith("cpd_")
-        or c in ("commits_24m", "commits_12m", "lines_added_24m", "lines_deleted_24m", "total_churn_lines_24m", "distinct_authors_24m", "main_author_commits")
+        or c in EVOLUTION_ZERO_FILL
     ]
     master[zero_fill_cols] = master[zero_fill_cols].fillna(0)
     master.to_csv(STAGE1_DIR / "stage1_master_java_metrics.csv", index=False)
@@ -347,5 +350,20 @@ def main() -> None:
     print(master.sort_values("pmd_total_smells", ascending=False)[["file_path", "pmd_total_smells", "smell_GodClass", "smell_CognitiveComplexity", "smell_LawOfDemeter", "scc_sloc", "commits_24m"]].head(10).to_string(index=False))
 
 
+def refresh_evolution() -> None:
+    """Replace only the Git evolution columns of the master CSV (raw CK output is not needed)."""
+    master_path = STAGE1_DIR / "stage1_master_java_metrics.csv"
+    master = pd.read_csv(master_path)
+    master = master[[c for c in master.columns if c not in EVOLUTION_COLUMNS and not c.startswith(("ss_", "fe_"))]]
+    evo = pd.read_csv(STAGE1_DIR / "git_file_evolution_24m.csv", encoding="utf-8")
+    master = master.merge(evo[["file_path", *EVOLUTION_COLUMNS]], on="file_path", how="left")
+    master[list(EVOLUTION_ZERO_FILL)] = master[list(EVOLUTION_ZERO_FILL)].fillna(0)
+    master.to_csv(master_path, index=False)
+    print(f"Refreshed Git evolution columns for {len(master)} files in {master_path.name}")
+
+
 if __name__ == "__main__":
-    main()
+    if "--refresh-evolution" in sys.argv:
+        refresh_evolution()
+    else:
+        main()

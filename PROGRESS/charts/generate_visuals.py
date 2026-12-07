@@ -247,7 +247,7 @@ def make_coupling_and_bus_factor_chart(coupling: pd.DataFrame, kl_df: pd.DataFra
 
     # Left: Logical Coupling (>70% without direct architectural dependency)
     no_dep = coupling[(coupling["has_direct_dep"] == False) & (coupling["is_module_info"] == False)].copy()
-    no_dep = no_dep.sort_values(["shared_commits", "max_confidence"], ascending=[True, True]).tail(11)
+    no_dep = no_dep.sort_values(["shared_commits", "max_confidence"], ascending=[True, True]).tail(12)
     pair_labels = [f"{short_name(r.file_a)} <-> {short_name(r.file_b)}" for r in no_dep.itertuples()]
 
     y_pos = np.arange(len(pair_labels))
@@ -264,8 +264,12 @@ def make_coupling_and_bus_factor_chart(coupling: pd.DataFrame, kl_df: pd.DataFra
     ax1.set_yticklabels(pair_labels, fontsize=8.5)
     ax1.set_xlim(0, 112)
     ax1.set_xlabel("Co-Change Confidence (%)", fontsize=10)
-    ax1.set_title("Logical Coupling >70% Without Direct Dependency\n(11 Non-Manifest Production Pairs)", fontsize=11, fontweight="bold")
-    ax1.legend(loc="lower right", fontsize=8.5)
+    ax1.set_title(
+        f"Logical Coupling >70% Without Direct Dependency\n({len(no_dep)} Non-Manifest Production Pairs, human commits only)",
+        fontsize=11,
+        fontweight="bold",
+    )
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=3, fontsize=8.5, frameon=False)
 
     # Right: Knowledge Loss Risk (Main Author Share vs Cognitive Complexity for SLOC >= 100)
     m = master[

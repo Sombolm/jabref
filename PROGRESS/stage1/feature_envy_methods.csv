@@ -28,16 +28,16 @@ jablib/src/main/java/org/jabref/logic/msbib/BibTeXConverter.java,jablib,BibTeXCo
 jablib/src/main/java/org/jabref/logic/openoffice/action/EditMerge.java,jablib,EditMerge,checkCouldExpand,214,2,1,3,0,state,1.0,1,state.currentGroupCursor; state.cursorBetween,False
 jablib/src/main/java/org/jabref/logic/openoffice/frontend/OOFrontend.java,jablib,OOFrontend,rangeOverlapsToMessage,388,2,1,2,0,overlap,1.0,1,overlap.kind; overlap.valuesForOverlappingRanges,False
 jabkit/src/main/java/org/jabref/toolkit/commands/Fetch.java,jabkit,Fetch,call,52,2,2,4,0,sharedOptions,0.5,1,argumentProcessor.cliPreferences; sharedOptions.porcelain,False
-jabkit/src/main/java/org/jabref/toolkit/commands/PdfExtractReferences.java,jabkit,PdfExtractReferences,call,88,2,2,2,0,pdf,0.5,1,pdf.argumentProcessor; sharedOptions.porcelain,False
-jabkit/src/main/java/org/jabref/toolkit/commands/PdfUpdate.java,jabkit,PdfUpdate,call,70,2,2,8,0,pdf,0.5,1,pdf.argumentProcessor; sharedOptions.porcelain,False
+jabkit/src/main/java/org/jabref/toolkit/commands/PdfExtractReferences.java,jabkit,PdfExtractReferences,call,88,2,2,2,0,sharedOptions,0.5,1,pdf.argumentProcessor; sharedOptions.porcelain,False
+jabkit/src/main/java/org/jabref/toolkit/commands/PdfUpdate.java,jabkit,PdfUpdate,call,70,2,2,8,0,sharedOptions,0.5,1,pdf.argumentProcessor; sharedOptions.porcelain,False
 jablib/src/main/java/org/jabref/logic/bst/BstFunctions.java,jablib,BstFunctions.BstCallTypeFunction,execute,308,2,2,2,0,ctx,0.5,1,bstEntry.entry; ctx.start,False
 jablib/src/main/java/org/jabref/logic/bst/BstFunctions.java,jablib,BstFunctions.BstCiteFunction,execute,383,2,2,2,0,ctx,0.5,1,bstEntry.entry; ctx.start,False
 jablib/src/main/java/org/jabref/logic/bst/BstFunctions.java,jablib,BstFunctions.BstTypeFunction,execute,810,2,2,2,0,ctx,0.5,1,bstEntryContext.entry; ctx.start,False
 jablib/src/main/java/org/jabref/logic/layout/LayoutEntry.java,jablib,LayoutEntry,LayoutEntry,128,2,2,3,0,parsedEntry,0.5,1,parsedEntry.i; si.s,False
-jablib/src/main/java/org/jabref/logic/openoffice/action/EditMerge.java,jablib,EditMerge,scan,306,2,2,3,0,group,0.5,1,group.citationType; state.currentGroup,False
+jablib/src/main/java/org/jabref/logic/openoffice/action/EditMerge.java,jablib,EditMerge,scan,306,2,2,3,0,state,0.5,1,group.citationType; state.currentGroup,False
 jablib/src/main/java/org/jabref/logic/openoffice/action/EditSeparate.java,jablib,EditSeparate,separateCitations,46,2,2,4,1,group,0.5,2,frontend.citationGroups; group.citationsInStorageOrder,False
-jablib/src/main/java/org/jabref/model/openoffice/rangesort/RangeSortVisual.java,jablib,RangeSortVisual,compareTopToBottomLeftToRight,92,2,2,8,0,a,0.5,1,a.position; b.position,False
-jablib/src/main/java/org/jabref/model/openoffice/style/CitationGroups.java,jablib,CitationGroups,getCitedReferencesUnordered,138,2,2,2,0,citation,0.5,2,citation.citationKey; group.citationsInStorageOrder,False
+jablib/src/main/java/org/jabref/model/openoffice/rangesort/RangeSortVisual.java,jablib,RangeSortVisual,compareTopToBottomLeftToRight,92,2,2,8,0,b,0.5,1,a.position; b.position,False
+jablib/src/main/java/org/jabref/model/openoffice/style/CitationGroups.java,jablib,CitationGroups,getCitedReferencesUnordered,138,2,2,2,0,group,0.5,2,citation.citationKey; group.citationsInStorageOrder,False
 jabgui/src/main/java/org/jabref/Launcher.java,jabgui,Launcher,main,68,1,1,1,0,argumentProcessor,1.0,1,argumentProcessor.getGuiCli,False
 jabgui/src/main/java/org/jabref/gui/cleanup/CleanupFileRelatedPanel.java,jabgui,CleanupFileRelatedPanel,bindProperties,74,1,1,1,0,viewModel,1.0,1,viewModel.movePdfEnabled,False
 jabgui/src/main/java/org/jabref/gui/cleanup/CleanupJournalRelatedPanel.java,jabgui,CleanupJournalRelatedPanel,bindProperties,66,1,1,2,0,viewModel,1.0,1,viewModel.selectedJournalCleanupOption,False

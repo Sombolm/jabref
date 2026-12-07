@@ -1,0 +1,17 @@
+file_path,module,primary_class,scc_sloc,commits_24m,distinct_authors_24m,ck_fanin_max,ck_cbo_max,ss_commits_nonbulk,ss_distinct_partners,ss_avg_partners_per_commit,ss_avg_modules_per_commit,ss_cross_module_share,ss_partner_modules,ss_flag,ss_evidence
+jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java,jablib,org.jabref.logic.preferences.JabRefCliPreferences,2246,119,47,2.0,104.0,97,470,8.25,2.02,0.887,8,True,cross-module
+jabgui/src/main/java/org/jabref/gui/JabRefGUI.java,jabgui,org.jabref.gui.JabRefGUI,530,68,22,1.0,52.0,45,268,8.76,1.89,0.622,9,True,cross-module
+jabgui/src/main/java/org/jabref/gui/LibraryTab.java,jabgui,org.jabref.gui.LibraryTab,1217,65,19,6.0,102.0,48,156,4.83,1.38,0.354,4,True,high-fan-in
+jablib/src/main/java/org/jabref/model/entry/BibEntry.java,jablib,org.jabref.model.entry.BibEntry,793,31,15,107.0,44.0,21,139,8.05,1.67,0.571,4,True,cross-module;high-fan-in
+jabgui/src/main/java/org/jabref/migrations/PreferencesMigrations.java,jabgui,org.jabref.migrations.PreferencesMigrations,710,36,17,1.0,12.0,28,138,6.5,1.79,0.643,5,True,cross-module
+jablib/src/main/java/org/jabref/logic/util/strings/StringUtil.java,jablib,org.jabref.logic.util.strings.StringUtil,509,28,12,40.0,7.0,19,138,8.21,1.84,0.579,6,True,cross-module;high-fan-in
+jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java,jablib,org.jabref.logic.importer.fileformat.BibtexParser,967,32,12,11.0,36.0,21,115,6.81,1.9,0.619,6,True,cross-module;high-fan-in
+jabgui/src/main/java/org/jabref/gui/preferences/general/GeneralTabViewModel.java,jabgui,org.jabref.gui.preferences.general.GeneralTabViewModel,444,31,12,1.0,38.0,21,115,8.81,2.14,0.762,8,True,cross-module
+jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java,jabgui,org.jabref.gui.externalfiles.ImportHandler,738,43,22,2.0,55.0,29,109,6.34,1.66,0.655,3,True,cross-module
+jabgui/src/main/java/org/jabref/gui/preferences/websearch/WebSearchTabViewModel.java,jabgui,org.jabref.gui.preferences.websearch.WebSearchTabViewModel,343,17,11,2.0,28.0,13,107,10.54,2.0,0.923,3,True,cross-module
+jablib/src/main/java/org/jabref/model/database/BibDatabaseContext.java,jablib,org.jabref.model.database.BibDatabaseContext,261,21,13,28.0,21.0,13,96,7.77,1.92,0.769,6,True,cross-module;high-fan-in
+jablib/src/main/java/org/jabref/model/metadata/MetaData.java,jablib,org.jabref.model.metadata.MetaData,467,23,13,9.0,27.0,13,96,9.69,1.77,0.615,4,True,cross-module;high-fan-in
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,jabgui,org.jabref.gui.openoffice.OOBibBase,958,33,8,4.0,34.0,27,95,7.37,1.93,0.741,4,True,cross-module;high-fan-in
+jablib/src/main/java/org/jabref/logic/util/io/FileUtil.java,jablib,org.jabref.logic.util.io.FileUtil,462,28,17,9.0,14.0,19,90,7.16,1.89,0.842,5,True,cross-module;high-fan-in
+jablib/src/main/java/org/jabref/logic/importer/WebFetchers.java,jablib,org.jabref.logic.importer.WebFetchers,273,25,12,4.0,65.0,21,89,5.76,1.48,0.381,3,True,high-fan-in
+jablib/src/main/java/org/jabref/logic/preferences/CliPreferences.java,jablib,org.jabref.logic.preferences.CliPreferences,98,17,8,5.0,36.0,9,87,11.0,2.33,1.0,5,True,cross-module;high-fan-in

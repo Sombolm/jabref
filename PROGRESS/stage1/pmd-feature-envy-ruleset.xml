@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="JabRef Maintainability Audit - Feature Envy evidence"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.net/ruleset_2_0_0.xsd">
+    <description>
+        Re-runs only LawOfDemeter (same default settings as pmd-smells-ruleset.xml) with the XML report format,
+        because the XML report names the enclosing method of every violation. Feature Envy is then derived per
+        method from these foreign-data accesses (see detect_missing_smells.py).
+    </description>
+    <rule ref="category/java/design.xml/LawOfDemeter"/>
+</ruleset>

@@ -18,6 +18,7 @@ import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.patches import Patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE1_DIR = REPO_ROOT / "PROGRESS" / "stage1"
@@ -166,7 +167,11 @@ def make_hotspot_matrix(master: pd.DataFrame, hotspots: pd.DataFrame) -> plt.Fig
     return fig
 
 
-def make_code_smells_chart(smells_raw: pd.DataFrame) -> plt.Figure:
+def make_code_smells_chart(smells_raw: pd.DataFrame, derived: pd.DataFrame | None = None) -> plt.Figure:
+    """Left: PMD rules plus the two derived detectors (hatched); right: smell-densest files (PMD only).
+
+    derived has columns Rule, file_path: one row per Shotgun Surgery file / Feature Envy method
+    (see PROGRESS/stage1/detect_missing_smells.py)."""
     smells = smells_raw.copy()
     smells["file_path"] = smells["File"].astype(str).str.replace("\\", "/")
     smells["module"] = smells["file_path"].str.extract(r"^(?:.*/)?(jab[a-z-]+)/src/")[0].fillna("other")
@@ -174,6 +179,14 @@ def make_code_smells_chart(smells_raw: pd.DataFrame) -> plt.Figure:
 
     rule_counts = smells["Rule"].value_counts()
     pivot = pd.crosstab(smells["Rule"], smells["module_grp"]).loc[rule_counts.index[::-1]]
+    n_derived = 0
+    if derived is not None and not derived.empty:
+        d = derived.copy()
+        d["module"] = d["file_path"].str.split("/").str[0]
+        d["module_grp"] = d["module"].where(d["module"].isin(["jablib", "jabgui"]), "other (jabkit/jabls/jabsrv)")
+        d_pivot = pd.crosstab(d["Rule"], d["module_grp"])
+        n_derived = len(d_pivot)
+        pivot = pd.concat([d_pivot, pivot]).fillna(0)
     cols_order = [c for c in ["jablib", "jabgui", "other (jabkit/jabls/jabsrv)"] if c in pivot.columns]
     pivot = pivot[cols_order]
 
@@ -189,11 +202,24 @@ def make_code_smells_chart(smells_raw: pd.DataFrame) -> plt.Figure:
     )
     for i, total in enumerate(pivot.sum(axis=1)):
         ax1.text(total + 12, i, f"{int(total)}", va="center", fontsize=8.5, fontweight="bold")
-    ax1.set_title("PMD Code Smells by Rule & Module (Total = 3,007)", fontsize=11.5, fontweight="bold")
+    for container in ax1.containers:
+        for i in range(n_derived):
+            container[i].set_hatch("///")
+            container[i].set_edgecolor("#333333")
+    if n_derived:
+        ax1.axhline(n_derived - 0.5, color="#555555", linewidth=0.8, linestyle=":")
+    ax1.set_title(
+        "Code Smells by Rule & Module (PMD total = 3,007)\nhatched = derived detectors (Shotgun Surgery: files, Feature Envy: methods)",
+        fontsize=11,
+        fontweight="bold",
+    )
     ax1.set_xlabel("Violation Count", fontsize=10)
     ax1.set_ylabel("")
     ax1.set_xlim(0, pivot.sum(axis=1).max() * 1.15)
-    ax1.legend(title="Module", loc="lower right")
+    # Explicit handles: the default ones copy the first (hatched, derived) bar of each module
+    module_colors = ["#2b5c8f", "#e07b39", "#6ba368"][: len(cols_order)]
+    handles = [Patch(facecolor=c, edgecolor="white", label=m) for c, m in zip(module_colors, cols_order)]
+    ax1.legend(handles=handles, title="Module", loc="center right")
 
     # Right panel: Top 12 smell-densest files
     top_files = smells.groupby("file_path")["Rule"].count().sort_values(ascending=False).head(12)
@@ -363,13 +389,21 @@ def main() -> None:
     CHARTS_DIR.mkdir(parents=True, exist_ok=True)
     master = pd.read_csv(STAGE1_DIR / "stage1_master_java_metrics.csv")
     smells_raw = pd.read_csv(STAGE1_DIR / "pmd_smells_main.csv")
+    ss = pd.read_csv(STAGE1_DIR / "shotgun_surgery_candidates.csv")
+    fe = pd.read_csv(STAGE1_DIR / "feature_envy_candidates.csv")
+    derived = pd.concat(
+        [
+            pd.DataFrame({"Rule": "Shotgun Surgery* (files)", "file_path": ss["file_path"]}),
+            pd.DataFrame({"Rule": "Feature Envy* (methods)", "file_path": fe["file_path"]}),
+        ]
+    )
     hotspots = pd.read_csv(STAGE2_DIR / "stage2_hotspots_top25.csv")
     coupling = pd.read_csv(STAGE2_DIR / "stage2_logical_coupling_gt70.csv")
     kl_df = pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_risk.csv")
 
     figs = [
         ("01_hotspot_matrix.png", make_hotspot_matrix(master, hotspots)),
-        ("02_code_smell_distribution.png", make_code_smells_chart(smells_raw)),
+        ("02_code_smell_distribution.png", make_code_smells_chart(smells_raw, derived)),
         ("03_logical_coupling_and_bus_factor.png", make_coupling_and_bus_factor_chart(coupling, kl_df, master)),
         ("04_module_health_overview.png", make_module_health_chart(master)),
     ]

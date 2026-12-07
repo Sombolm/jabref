@@ -57,7 +57,7 @@
 
 | Code Smell / Rule | Count | Category |
 | :--- | ---: | :--- |
-| `LawOfDemeter` | 896 | Coupling / Feature Envy indicator |
+| `LawOfDemeter` | 896 | Coupling: static look-ups, call chains & foreign field access (raw input for Feature Envy, see 1.3a) |
 | `CyclomaticComplexity` | 377 | High Complexity |
 | `CognitiveComplexity` | 297 | High Cognitive Load |
 | `TooManyMethods` | 245 | Bloat / SRP Violation |
@@ -69,7 +69,7 @@
 | `NPathComplexity` | 76 | Path Explosion |
 | `UnusedFormalParameter` | 71 | Dead Code |
 | `UnusedPrivateField` | 63 | Dead Code |
-| `NcssCount` | 46 | Long Method / Huge Class |
+| `NcssCount` | 46 | **Long Method** (all 46 are method/constructor-level: 42 methods + 4 constructors) |
 | `DataClass` | 43 | Anemic Domain / Data Class |
 | `ExcessiveParameterList` | 43 | Long Parameter List |
 | `ExcessivePublicCount` | 20 | Bloated Public API |
@@ -82,6 +82,71 @@
   - Second largest: `PanelStep.java` <-> `TooltipStep.java` (`52` lines, `212` tokens + second `44`-line/`154`-token clone!)
   - `ChatHistoryMigrationV1.java` <-> `SummariesMigrationV1.java` (`39` lines, `178` tokens)
   - `GetCitedWorks.java` <-> `GetCitingWorks.java` (`49` lines, `161` tokens)
+
+#### Coverage of the smells named in Task 1.2
+
+| Smell named in the assignment | How it is detected | Type |
+| :--- | :--- | :--- |
+| God Class / Blob | PMD `GodClass` (Marinescu: WMC, ATFD, TCC) + `TooManyMethods` / `TooManyFields` | Direct |
+| Long Method | PMD `NcssCount` (method-level) + `CognitiveComplexity` / `CyclomaticComplexity` | Direct |
+| Duplicated Code | PMD CPD (>= 100 tokens) | Direct |
+| **Shotgun Surgery** | Derived: PyDriller co-change spread + CK fan-in (1.3a) | **Derived detector** |
+| **Feature Envy** | Derived: PMD `LawOfDemeter` XML report aggregated per method into ATFD / FDP (1.3a) | **Derived heuristic** |
+
+---
+
+### 1.3a Derived Smells: Shotgun Surgery & Feature Envy
+*(PMD and CK have no rule for these two smells. Both are built as metric-based detection strategies after Lanza & Marinescu, "Object-Oriented Metrics in Practice" (2006), from data of the existing toolchain only. Script: `stage1/detect_missing_smells.py`; thresholds and counts: `stage1/missing_smells_summary.json`.)*
+
+#### Shotgun Surgery — `16` files
+*One change forces many small edits spread across other classes.*
+
+- **Evolutionary evidence (PyDriller):** `mine_git_history.py` now also exports `git_commit_files_24m.csv` (one row per commit × baseline Java file; same 24-month window, re-run reproduced all earlier outputs byte for byte). For each production file: `ss_distinct_partners` (distinct production files changed in the same commits), `ss_avg_partners_per_commit`, `ss_cross_module_share` (share of its commits that also touch another Gradle module). Bulk commits touching > 30 Java files are ignored, as in the temporal coupling analysis.
+- **Structural evidence (CK):** `ck_fanin_max` (classes depending on the file), standing in for Marinescu's ChC; CK has no method-level call graph for CM.
+- **Rule:** `commits_24m >= 10` (225 eligible files) **AND** `ss_distinct_partners >= 87` (P90 of eligible files) **AND** (`ss_cross_module_share >= 0.5` **OR** `ck_fanin_max >= 4` (P90 of all production files)).
+
+| File | 24m Commits | Co-change Partners | Partners / Commit | Cross-module Share | Fan-in | Evidence |
+| :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| **`JabRefCliPreferences.java`** *(hotspot #1)* | 119 | **470** | 8.3 | **88.7%** | 2 | cross-module |
+| `JabRefGUI.java` | 68 | 268 | 8.8 | 62.2% | 1 | cross-module |
+| **`LibraryTab.java`** *(hotspot #2)* | 65 | 156 | 4.8 | 35.4% | 6 | high fan-in |
+| `BibEntry.java` | 31 | 139 | 8.1 | 57.1% | **107** | both |
+| `PreferencesMigrations.java` | 36 | 138 | 6.5 | 64.3% | 1 | cross-module |
+| `StringUtil.java` | 28 | 138 | 8.2 | 57.9% | 40 | both |
+| `BibtexParser.java` | 32 | 115 | 6.8 | 61.9% | 11 | both |
+| `GeneralTabViewModel.java` | 31 | 115 | 8.8 | 76.2% | 1 | cross-module |
+| `ImportHandler.java` *(hotspot #6)* | 43 | 109 | 6.3 | 65.5% | 2 | cross-module |
+| `WebSearchTabViewModel.java` | 17 | 107 | 10.5 | 92.3% | 2 | cross-module |
+| `BibDatabaseContext.java` | 21 | 96 | 7.8 | 76.9% | 28 | both |
+| `MetaData.java` | 23 | 96 | 9.7 | 61.5% | 9 | both |
+| `OOBibBase.java` | 33 | 95 | 7.4 | 74.1% | 4 | both |
+| `FileUtil.java` | 28 | 90 | 7.2 | 84.2% | 9 | both |
+| `WebFetchers.java` | 25 | 89 | 5.8 | 38.1% | 4 | high fan-in |
+| `CliPreferences.java` | 17 | 87 | 11.0 | **100%** | 5 | both |
+
+- **Key finding — the preferences subsystem is the textbook case.** 5 of the 16 files belong to it (`JabRefCliPreferences`, `CliPreferences`, `PreferencesMigrations`, `GeneralTabViewModel`, `WebSearchTabViewModel`). Manual check of the 97 non-bulk commits of `JabRefCliPreferences`: **72%** also change another `*Preferences` class, **54%** change a GUI preference tab (`gui/preferences/**`), and 12 change `PreferencesMigrations`. Adding one preference means editing the feature's `*Preferences` class, `JabRefCliPreferences` (key, default, getter), `JabRefGuiPreferences`, a tab view model and often a migration, across `jablib` and `jabgui`. `JabRefGuiPreferences` itself (178 partners) narrowly misses the rule (cross-module share 47%, fan-in 1).
+- **Second group — high fan-in model/util classes** (`BibEntry`, `StringUtil`, `BibDatabaseContext`, `MetaData`, `FileUtil`): central types whose changes ripple into many dependants. Here the spread partly reflects their role as core types rather than a design flaw.
+- **Limitations:** CK fan-in is computed per module and does not see references from other modules or through interfaces (hence fan-in 2 for `JabRefCliPreferences`, which is used through `CliPreferences`). Co-change partners grow with commit count, so the P90 threshold is taken among files with >= 10 commits only.
+
+#### Feature Envy — `7` methods in `5` files
+*A method uses another object's data more than its own class's.*
+
+- **Input:** PMD `LawOfDemeter` re-run with the XML report (`stage1/pmd_lod_main.xml`, ruleset `stage1/pmd-feature-envy-ruleset.xml`). It reproduces the original scan exactly (**896** violations, same single parse error in `BindingsHelper.java`) and names the enclosing method of every violation.
+- **What the 896 LawOfDemeter violations really are:** `342` static/enum/type look-ups (`IconTheme.JabRefIcons.X`), `192` call chains (Message Chains, e.g. `pdf.argumentProcessor.cliPreferences`), `21` field initializers outside methods, and only **`341` direct accesses to fields of a foreign object**. LawOfDemeter is therefore *not* a Feature Envy count by itself.
+- **Rule (per method):** `fe_atfd_proxy >= 4` distinct foreign fields (ATFD > FEW, FEW = 3) **AND** `fe_fdp_proxy <= 3` distinct foreign objects (FDP <= FEW). LAA is not available from PMD, so this is a heuristic.
+- **Validation:** a first version counted raw violations (`>= 5`) and gave 20 methods. Hand-checking them showed systematic false positives: one `stream().map()...` chain is reported 4–8 times (`ModsImporter`, `BibEntryTypesManager`), JavaFX API calls (`CustomEntryTypesTab`), picocli parent navigation (`PdfUpdate`), comparators (`RangeSortVisual`). Counting *distinct foreign fields* (as Marinescu's ATFD does) removed them:
+
+| Method | Foreign fields (ATFD) | Objects (FDP) | Envied object | Verdict |
+| :--- | ---: | ---: | :--- | :--- |
+| `MSBibConverter.convert` | **21** | 1 | `result` (`MSBibEntry`, public-field data class) | **True positive** — logic belongs on `MSBibEntry` (Feature Envy + Data Class pair) |
+| `ZoteroReferenceMark.buildReferenceMark` | 9 | 3 | `citationItem`, `citation`, `itemData` (Zotero JSON DTOs) | Borderline — mapper reading DTOs |
+| `InMemoryChatHistoryCache.resolveIdentifier` | 5 | 1 | `cached` (private inner class `CachedChat`) | True positive — behaviour belongs on `CachedChat` |
+| `InMemoryChatHistoryCache.load` | 4 | 1 | `cached` (`CachedChat`) | True positive |
+| `EditMerge.addToCurrentGroup` | 5 | 1 | `state` (private `ScanState`) | True positive — move into `ScanState` |
+| `EditMerge.checkAddToGroup` | 4 | 2 | `state` (`ScanState`) | True positive |
+| `ArgumentProcessor.processArguments` | 4 | 1 | `guiCli` (picocli options holder) | Borderline — framework convention |
+
+- **Key finding:** Feature Envy is **rare and local** in JabRef (5 true positives, all in files outside the top-5 hotspots). The coupling problem shown by the 896 LawOfDemeter violations is mostly static look-ups and message chains, not methods living in the wrong class. Feature Envy is therefore a Quick Win (Move Method) rather than a Stage 3 priority.
 
 ---
 
@@ -116,9 +181,10 @@
 - `pmd_smells_main.csv`, `pmd_file_smells.csv`, `pmd-smells-ruleset.xml`
 - `pmd_complexity_main.csv`, `pmd_file_complexity.csv`, `pmd-metrics-ruleset.xml`
 - `pmd_cpd_main.csv`
-- `git_file_evolution_24m.csv`, `git_temporal_coupling_24m.csv`, `git_author_activity_24m.csv`, `git_evolution_meta.json`
-- `stage1_master_java_metrics.csv`, `stage1_summary_stats.json`
-- Scripts: `mine_git_history.py`, `build_stage1_metrics.py`
+- `git_file_evolution_24m.csv`, `git_temporal_coupling_24m.csv`, `git_author_activity_24m.csv`, `git_commit_files_24m.csv`, `git_evolution_meta.json`
+- Derived smells (1.3a): `shotgun_surgery_metrics.csv`, `shotgun_surgery_candidates.csv`, `feature_envy_methods.csv`, `feature_envy_candidates.csv`, `missing_smells_summary.json`, `pmd_lod_main.xml`, `pmd-feature-envy-ruleset.xml`
+- `stage1_master_java_metrics.csv` (incl. `ss_*` / `fe_*` columns), `stage1_summary_stats.json`
+- Scripts: `mine_git_history.py`, `build_stage1_metrics.py`, `detect_missing_smells.py` (run after `build_stage1_metrics.py`)
 
 ---
 
@@ -185,8 +251,8 @@ Knowledge-loss risk in JabRef appears in **two distinct patterns**:
 - Datasets (`PROGRESS/stage2/`): `stage2_hotspots_top25.csv`, `stage2_logical_coupling_gt70.csv`, `stage2_knowledge_loss_risk.csv`, `stage2_summary.json`, `analyze_stage2.py`
 - Visuals (`PROGRESS/charts/`): `01_hotspot_matrix.png`, `02_code_smell_distribution.png`, `03_logical_coupling_and_bus_factor.png`, `04_module_health_overview.png`, `jabref_audit_charts.pdf`
 - **Interactive Explorer:** [`PROGRESS/dashboard.html`](./dashboard.html) *(open directly in any browser — search, filter, sort all 2,298 production classes, coupling pairs, Bus Factor risks, smells & clones, or print to PDF)*
-  - **3D Metric Explorer tab:** pick any of 27 per-file metrics (scc / CK / PMD / CPD / Git) for X, Y, Z, color and bubble size, with log axes, presets (hotspot, coupling, knowledge risk, cohesion, smells, size), module/GodClass/inactive-owner filters and class search; clicking a point (or a row in the class tables) shows all metrics of that class with percentiles, its >70% co-change partners, knowledge-loss flags and CPD clones. Spearman rho between the plotted axes is recomputed live for the filtered files.
-  - **Metric Correlations tab:** Spearman correlation heatmap of all 27 metrics (click a cell to open the pair in 3D) + ranking of the strongest cross-family relationships. Notable: change frequency follows size and coupling (rho(commits 24m, SLOC) = 0.62, vs. CBO = 0.54, vs. fan-out = 0.55), and ownership concentration falls as files grow (rho(main author share, SLOC) = -0.51).
+  - **3D Metric Explorer tab:** pick any of 30 per-file metrics (incl. Shotgun Surgery co-change partners / cross-module share and Feature Envy ATFD) (scc / CK / PMD / CPD / Git) for X, Y, Z, color and bubble size, with log axes, presets (hotspot, coupling, knowledge risk, cohesion, smells, size), module/GodClass/inactive-owner filters and class search; clicking a point (or a row in the class tables) shows all metrics of that class with percentiles, its >70% co-change partners, knowledge-loss flags and CPD clones. Spearman rho between the plotted axes is recomputed live for the filtered files.
+  - **Metric Correlations tab:** Spearman correlation heatmap of all 30 metrics (click a cell to open the pair in 3D) + ranking of the strongest cross-family relationships. Notable: change frequency follows size and coupling (rho(commits 24m, SLOC) = 0.62, vs. CBO = 0.54, vs. fan-out = 0.55), and ownership concentration falls as files grow (rho(main author share, SLOC) = -0.51).
   - *Note:* these two tabs load Plotly.js 2.35.2 from the jsDelivr CDN, so they need an internet connection; the other tabs work offline. Source: `charts/generate_dashboard.py` + `charts/explorer3d_panel.html` + `charts/explorer3d.js`.
 
 ---

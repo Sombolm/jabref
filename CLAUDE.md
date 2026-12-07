@@ -16,7 +16,7 @@
   1. **Size Metrics:** `scc` (LOC, SLOC, files, language breakdown)
   2. **Complexity Analysis:** `PMD` (Cyclomatic Complexity & Cognitive Complexity)
   3. **Dependency & Coupling Analysis:** `CK` (`mauricioaniche/ck` — LOC, WMC, DIT, CBO, LCOM, RFC)
-  4. **Code Smells & Duplication Detection:** `PMD` + `PMD CPD` (God Class, Long Method, Coupling smells, Copy/Paste Detector)
+  4. **Code Smells & Duplication Detection:** `PMD` + `PMD CPD` (God Class, Long Method, Coupling smells, Copy/Paste Detector); Shotgun Surgery & Feature Envy derived from PyDriller/CK/PMD data (`detect_missing_smells.py`)
   5. **Evolutionary & Behavioral Analysis:** `PyDriller` + `git log` (12–24 months commit history: Churn, Ownership/Bus Factor, Temporal Coupling)
 
 ---
@@ -65,7 +65,7 @@ Select **top 3 to 5 most critical issues** from Stage 2:
 - [x] **Setup:** Fork `JabRef/jabref` -> `Sombolm/jabref`, clone locally, create `PROGRESS/`, `PROGRESS/SUMMARY.md`, and synchronized `GEMINI.md` / `CLAUDE.md`
 - [x] **Stage 1: Data Collection** *(completed — raw exports in `PROGRESS/stage1/`, consolidated summary in [`PROGRESS/SUMMARY.md`](./PROGRESS/SUMMARY.md))*
   - [x] Task 1.1: Static Code Metrics (`scc` v4.1.0, `CK` 0.7.0, `PMD` 7.29.0)
-  - [x] Task 1.2: Code Smells & Duplication Detection (`PMD` 3,007 smells, `PMD CPD` 28 clone groups)
+  - [x] Task 1.2: Code Smells & Duplication Detection (`PMD` 3,007 smells, `PMD CPD` 28 clone groups, derived detectors: `16` Shotgun Surgery files, `7` Feature Envy methods — all 5 smells named in the assignment covered)
   - [x] Task 1.3: Repository Evolution Metrics (`PyDriller` 2.12 — 4,330 non-merge commits over 24m)
 - [x] **Stage 2: Data Correlation & Hotspot Analysis** *(completed — outputs in `PROGRESS/stage2/`, charts in `PROGRESS/charts/`, interactive explorer in `PROGRESS/dashboard.html` incl. 3D Metric Explorer & Spearman correlation matrix, summary in [`PROGRESS/SUMMARY.md`](./PROGRESS/SUMMARY.md))*
   - [x] Task 2.1: Hotspot Identification (Top 5 hotspots: `JabRefCliPreferences`, `LibraryTab`, `JabRefGuiPreferences`, `JabRefFrame`, `CitationRelationsTab`)

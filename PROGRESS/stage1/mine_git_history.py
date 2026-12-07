@@ -5,6 +5,7 @@ Outputs (saved in PROGRESS/stage1/):
 - git_temporal_coupling_24m.csv: Co-change pairs (>= 5 shared commits) for logical coupling analysis
 - git_author_activity_24m.csv: Author commit counts, first/last commit dates (active vs inactive check)
 - git_evolution_meta.json: Summary statistics for the mined commit window
+- git_commit_files_24m.csv: One row per (commit, baseline Java file) touched; used for Shotgun Surgery detection
 """
 
 from __future__ import annotations
@@ -68,6 +69,8 @@ def main() -> None:
     pair_counts: Counter[tuple[str, str]] = Counter()
     coupling_file_commits: Counter[str] = Counter()
 
+    commit_file_rows: list[dict[str, object]] = []
+
     total_commits = 0
     skipped_bulk_coupling = 0
     rename_map: dict[str, str] = {}
@@ -124,6 +127,17 @@ def main() -> None:
 
             if resolved_path.endswith(".java") and resolved_path in existing_files:
                 touched_in_commit.add(resolved_path)
+
+        for f in sorted(touched_in_commit):
+            commit_file_rows.append(
+                {
+                    "commit_hash": commit.hash,
+                    "commit_date": c_dt.isoformat(),
+                    "author_email": author_key,
+                    "java_files_in_commit": len(touched_in_commit),
+                    "file_path": f,
+                }
+            )
 
         if 2 <= len(touched_in_commit) <= MAX_FILES_PER_COMMIT_FOR_COUPLING:
             for f in touched_in_commit:
@@ -237,6 +251,11 @@ def main() -> None:
         writer.writeheader()
         writer.writerows(coupling_rows)
 
+    with (OUT_DIR / "git_commit_files_24m.csv").open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(commit_file_rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(commit_file_rows)
+
     meta = {
         "baseline_commit": BASELINE_COMMIT,
         "since_24m": since_24m.isoformat(),
@@ -250,6 +269,7 @@ def main() -> None:
         "coupling_max_files_per_commit": MAX_FILES_PER_COMMIT_FOR_COUPLING,
         "skipped_bulk_commits_for_coupling": skipped_bulk_coupling,
         "coupling_pairs_min_shared_5": len(coupling_rows),
+        "commit_file_rows": len(commit_file_rows),
     }
     with (OUT_DIR / "git_evolution_meta.json").open("w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)

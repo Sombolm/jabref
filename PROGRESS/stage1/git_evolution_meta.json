@@ -10,5 +10,6 @@
   "baseline_java_files_modified_in_24m": 3289,
   "coupling_max_files_per_commit": 30,
   "skipped_bulk_commits_for_coupling": 57,
-  "coupling_pairs_min_shared_5": 311
+  "coupling_pairs_min_shared_5": 311,
+  "commit_file_rows": 14745
 }

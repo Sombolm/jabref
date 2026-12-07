@@ -1,0 +1,111 @@
+package,module,files,sloc,cog_sum,authors_24m,file_changes_24m,top_author,top_author_share,top_author_active_6m,component_bus_factor,complex_component
+org.jabref.gui.walkthrough.declarative,jabgui,4,477,120,4,12,Yubo Cao,0.5,False,1,False
+org.jabref.languageserver.util,jabls,7,472,56,3,23,Philip,0.87,False,1,False
+org.jabref.http.server.cayw.gui,jabsrv,7,374,36,5,19,Philip,0.526,False,1,False
+org.jabref.languageserver,jabls,5,414,25,5,26,Philip,0.731,False,1,False
+org.jabref.gui.welcome.quicksettings,jabgui,6,334,20,3,20,Yubo Cao,0.9,False,1,False
+org.jabref.gui.welcome.components,jabgui,4,369,15,6,16,Yubo Cao,0.5,False,1,False
+org.jabref.gui.openoffice,jabgui,18,3351,465,15,93,Subhramit Basu Bhowmick,0.538,True,1,True
+org.jabref.logic.openoffice.style,jablib,14,1988,430,5,19,Subhramit Basu Bhowmick,0.684,True,1,True
+org.jabref.logic.shared,jablib,16,2269,358,2,26,Oliver Kopp,0.769,True,1,True
+org.jabref.gui.util.component,jabgui,7,1336,295,3,14,Oliver Kopp,0.643,True,1,True
+org.jabref.logic.openoffice,jablib,13,2050,201,8,41,Hancong Zhang,0.61,True,1,True
+org.jabref.toolkit.commands,jabkit,22,1731,191,23,138,Oliver Kopp,0.58,True,1,False
+org.jabref.logic.push,jablib,17,1176,151,5,16,Christoph,0.625,True,1,False
+org.jabref.logic.xmp,jablib,7,819,122,5,12,Oliver Kopp,0.5,True,1,False
+org.jabref.logic.ai.embedding,jablib,8,684,107,7,16,Ruslan,0.5,True,1,False
+org.jabref.logic.quality.consistency,jablib,7,865,107,9,29,Oliver Kopp,0.552,True,1,False
+org.jabref.gui.shared,jabgui,6,1185,102,6,26,Oliver Kopp,0.615,True,1,False
+org.jabref.gui.desktop.os,jabgui,5,619,83,3,12,Oliver Kopp,0.5,True,1,False
+org.jabref.gui.importer.actions,jabgui,6,597,80,7,16,Oliver Kopp,0.562,True,1,False
+org.jabref.gui.preferences.customentrytypes,jabgui,5,871,80,6,17,Hancong Zhang,0.529,True,1,False
+org.jabref.gui.preferences.entryeditor,jabgui,3,645,66,3,14,Oliver Kopp,0.571,True,1,False
+org.jabref.http.server.resources,jabsrv,9,834,54,3,26,Oliver Kopp,0.923,True,1,False
+org.jabref.logic.ai.preferences,jablib,3,780,34,5,18,Ruslan,0.5,True,1,False
+org.jabref.logic.ocr,jablib,10,370,21,5,31,Zeyad Abdel Fattah,0.645,True,1,False
+org.jabref.gui.fieldeditors.identifier,jabgui,8,541,18,6,19,Oliver Kopp,0.526,True,1,False
+org.jabref.gui.push,jabgui,18,550,14,3,14,Christoph,0.714,True,1,False
+org.jabref.logic.ai,jablib,3,328,11,2,11,Ruslan,0.818,True,1,False
+org.jabref.support,test-support,8,418,0,3,10,Carl Christian Snethlage,0.5,True,1,False
+org.jabref.gui.walkthrough,jabgui,7,1636,145,6,30,Yubo Cao,0.433,False,2,False
+org.jabref.gui.edit,jabgui,13,881,101,7,10,Priyanshu gupta,0.3,False,2,False
+org.jabref.gui.fieldeditors.contextmenu,jabgui,10,948,82,7,17,w0nderfu11,0.294,False,2,False
+org.jabref.gui.consistency,jabgui,5,650,76,7,26,Priyanshu gupta,0.385,False,2,False
+org.jabref.gui.welcome.quicksettings.viewmodel,jabgui,6,505,33,6,15,Yubo Cao,0.4,False,2,False
+org.jabref.logic.citation.repository,jablib,6,362,11,5,15,Alexandre Crémieux,0.4,False,2,False
+org.jabref.logic.citationkeypattern,jablib,8,1454,417,9,26,Oliver Kopp,0.385,True,2,True
+org.jabref.logic.importer.fileformat.pdf,jablib,15,1611,353,7,32,Oliver Kopp,0.469,True,2,True
+org.jabref.logic.openoffice.oocsltext,jablib,12,2134,290,7,79,Subhramit Basu Bhowmick,0.494,True,2,True
+org.jabref.logic.util.strings,jablib,10,1782,215,11,22,Oliver Kopp,0.364,True,2,True
+org.jabref.logic.bibtex.comparator,jablib,16,853,197,9,15,Oliver Kopp,0.333,True,2,False
+org.jabref.logic.bst,jablib,6,1017,196,4,13,Carl Christian Snethlage,0.385,True,2,False
+org.jabref.migrations,jabgui,7,1006,174,13,33,Oliver Kopp,0.333,True,2,False
+org.jabref.model.groups,jablib,21,1444,168,9,26,Christoph,0.346,True,2,False
+org.jabref.logic.search.query,jablib,8,1056,148,5,15,Subhramit Basu Bhowmick,0.467,True,2,False
+org.jabref.logic.integrity,jablib,50,1449,143,17,55,Christoph,0.4,True,2,False
+org.jabref.gui.git,jabgui,15,1831,134,12,65,Oliver Kopp,0.292,True,2,False
+org.jabref.logic.git,jablib,7,845,130,5,25,Wanling,0.4,True,2,False
+org.jabref.logic.citationstyle,jablib,9,889,109,9,47,Subhramit Basu Bhowmick,0.489,True,2,False
+org.jabref.gui.ai.chat,jabgui,15,1925,108,4,35,Ruslan,0.486,True,2,False
+org.jabref.logic.externalfiles,jablib,5,420,92,7,12,Christoph,0.25,True,2,False
+org.jabref.logic.openoffice.action,jablib,7,677,81,5,16,Hancong Zhang,0.375,True,2,False
+org.jabref.gui.commonfxcontrols,jabgui,9,837,77,7,17,Christoph,0.353,True,2,False
+org.jabref.logic.crawler,jablib,6,640,75,8,31,Loay Tarek Mostafa,0.323,True,2,False
+org.jabref.gui.slr,jabgui,7,998,72,9,31,Oliver Kopp,0.323,True,2,False
+org.jabref.gui.documentviewer,jabgui,5,513,69,6,15,Christoph,0.333,True,2,False
+org.jabref.gui.theme,jabgui,9,619,65,7,20,Oliver Kopp,0.3,True,2,False
+org.jabref.logic.preview,jablib,4,463,63,6,17,Subhramit Basu Bhowmick,0.294,True,2,False
+org.jabref.gui.bibtexhighlighter,jabgui,7,392,58,6,13,Aditya Mukesh,0.462,True,2,False
+org.jabref.http.server.cayw,jabsrv,4,573,54,7,20,Oliver Kopp,0.3,True,2,False
+org.jabref.gui.collab,jabgui,12,825,48,7,13,Subhramit Basu Bhowmick,0.308,True,2,False
+org.jabref.logic.importer.fetcher.transformers,jablib,24,1078,47,7,12,Christoph,0.333,True,2,False
+org.jabref.gui.ai.summary,jabgui,7,783,42,3,11,Ruslan,0.455,True,2,False
+org.jabref.gui.mergeentries.threewaymerge,jabgui,13,899,89,8,13,Arsh,0.308,False,3,False
+org.jabref.logic.importer.fileformat,jablib,26,8817,3032,24,61,Oliver Kopp,0.246,True,3,True
+org.jabref.logic.layout.format,jablib,76,2397,779,11,20,Aman Gautam,0.2,True,3,True
+org.jabref.gui.entryeditor,jabgui,24,3528,366,32,102,Oliver Kopp,0.363,True,3,True
+org.jabref.gui,jabgui,15,3287,246,38,150,Oliver Kopp,0.287,True,3,True
+org.jabref.logic.cleanup,jablib,27,1593,208,16,52,Christoph,0.288,True,3,True
+org.jabref.gui.importer,jabgui,10,1183,158,13,23,Oliver Kopp,0.304,True,3,False
+org.jabref.gui.mergeentries.multiwaymerge,jabgui,4,784,154,8,11,Oliver Kopp,0.182,True,3,False
+org.jabref.gui.search,jabgui,11,1056,144,10,18,Subhramit Basu Bhowmick,0.222,True,3,False
+org.jabref.logic.search.sqlbased.indexing,jablib,4,937,124,9,14,Oliver Kopp,0.286,True,3,False
+org.jabref.gui.linkedfile,jabgui,8,1106,119,12,23,Zeyad Abdel Fattah,0.217,True,3,False
+org.jabref.model.entry.identifier,jablib,12,959,110,11,21,Oliver Kopp,0.333,True,3,False
+org.jabref.gui.exporter,jabgui,9,1048,103,8,16,Oliver Kopp,0.25,True,3,False
+org.jabref.logic.net,jablib,6,705,79,8,10,Oliver Kopp,0.3,True,3,False
+org.jabref.gui.cleanup,jabgui,13,793,69,10,43,Christoph,0.233,True,3,False
+org.jabref.gui.entryeditor.fileannotationtab,jabgui,6,724,62,7,13,benbbj,0.231,True,3,False
+org.jabref.logic.journals,jablib,9,644,61,6,13,Christoph,0.231,True,3,False
+org.jabref.gui.preferences.keybindings,jabgui,3,450,52,7,13,Christoph,0.308,True,3,False
+org.jabref.logic.search.sqlbased,jablib,5,418,52,9,13,Subhramit Basu Bhowmick,0.231,True,3,False
+org.jabref.gui.importer.fetcher,jabgui,3,412,46,8,10,saurav poddar,0.2,True,3,False
+org.jabref.logic,jablib,7,558,4,8,15,Oliver Kopp,0.267,True,3,False
+org.jabref.logic.importer.fetcher,jablib,63,8840,1207,35,127,Oliver Kopp,0.181,True,4,True
+org.jabref.logic.exporter,jablib,30,4590,552,24,71,Christoph,0.155,True,4,True
+org.jabref.logic.importer,jablib,37,2312,306,36,90,Oliver Kopp,0.222,True,4,True
+org.jabref.gui.maintable,jabgui,26,3054,282,36,96,Oliver Kopp,0.156,True,4,True
+org.jabref.logic.util,jablib,30,2153,261,31,68,Oliver Kopp,0.309,True,4,True
+org.jabref.logic.importer.util,jablib,14,1197,251,15,22,Christoph,0.227,True,4,True
+org.jabref.logic.preferences,jablib,9,2640,220,40,112,Carl Christian Snethlage,0.25,True,4,True
+org.jabref.model.database,jablib,8,953,156,14,28,Oliver Kopp,0.214,True,4,False
+org.jabref.logic.formatter.bibtexfields,jablib,35,1615,152,9,11,Oliver Kopp,0.182,True,4,False
+org.jabref.gui.mergeentries,jabgui,9,713,68,11,19,Subhramit Basu Bhowmick,0.158,True,4,False
+org.jabref.model.metadata,jablib,6,799,60,10,13,Oliver Kopp,0.154,True,4,False
+org.jabref.model.entry.field,jablib,17,1068,41,17,32,Oliver Kopp,0.312,True,4,False
+org.jabref.gui.help,jabgui,8,400,15,9,13,Christoph,0.154,True,4,False
+org.jabref.gui.util,jabgui,45,4099,729,27,57,Oliver Kopp,0.211,True,5,True
+org.jabref.gui.fieldeditors,jabgui,44,4126,424,37,98,Oliver Kopp,0.173,True,5,True
+org.jabref.model.entry,jablib,21,3199,424,28,58,Oliver Kopp,0.241,True,5,True
+org.jabref.logic.util.io,jablib,14,1247,202,22,35,Oliver Kopp,0.143,True,5,True
+org.jabref.gui.newentry,jabgui,4,1345,120,18,43,Oliver Kopp,0.233,True,5,False
+org.jabref.gui.preview,jabgui,6,878,88,18,34,Subhramit Basu Bhowmick,0.118,True,5,False
+org.jabref.gui.preferences.websearch,jabgui,4,651,52,14,25,Oliver Kopp,0.12,True,5,False
+org.jabref.gui.icon,jabgui,10,876,28,14,24,Marius Hanl,0.208,True,5,False
+org.jabref.gui.groups,jabgui,13,3472,563,33,85,Christoph,0.129,True,6,True
+org.jabref.gui.entryeditor.citationrelationtab,jabgui,7,1921,196,28,49,Oliver Kopp,0.122,True,6,False
+org.jabref.gui.keyboard,jabgui,9,953,187,20,33,Christoph,0.152,True,6,False
+org.jabref.gui.preferences,jabgui,12,1843,159,37,79,Oliver Kopp,0.19,True,6,False
+org.jabref.gui.externalfiles,jabgui,25,3251,427,33,88,Oliver Kopp,0.159,True,7,True
+org.jabref.gui.frame,jabgui,13,2611,274,47,110,Oliver Kopp,0.218,True,7,True
+org.jabref.gui.actions,jabgui,6,630,16,35,61,Oliver Kopp,0.148,True,8,False

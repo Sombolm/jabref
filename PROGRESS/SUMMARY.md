@@ -193,72 +193,254 @@
 
 ## Stage 2: Data Correlation & Hotspot Analysis
 
-**Status:** Completed (`PROGRESS/stage2/` + interactive explorer [`PROGRESS/dashboard.html`](./dashboard.html) + visual PDF [`PROGRESS/charts/jabref_audit_charts.pdf`](./charts/jabref_audit_charts.pdf)).
+**Status:** Completed. Every selection in this section is produced by one script, [`stage2/analyze_stage2.py`](./stage2/analyze_stage2.py) (all thresholds in its `PARAMS` block). Every decision it takes (thresholds, funnel counts, exclusions, robustness and sensitivity results) is written to [`stage2/stage2_decisions.json`](./stage2/stage2_decisions.json).
 
-### 2.1 Top 5 Critical Hotspots (Complexity × Change Frequency)
-*(Composite Hotspot Score combines log-normalized Cognitive Complexity [50%], SLOC [30%], and CBO [20%] multiplied by log-normalized 24-month commit churn, excluding `module-info.java` / `package-info.java` manifests.)*
+**How to check a decision.** Each claim below has three things behind it:
+- a figure that states its rule (`charts/01`, `05`–`10`, all in [`charts/jabref_audit_charts.pdf`](./charts/jabref_audit_charts.pdf));
+- a table twin in `stage2/*.csv`;
+- a live control in the **Decision Lab** tab of [`dashboard.html`](./dashboard.html), which re-applies the same rules in the browser. On the report setting the Lab reproduces every count below; moving a slider shows what would change.
 
-| Rank | File | Module | Hotspot Score | 24m (12m) Commits | SLOC | Cog. Sum (Max) | CK WMC | CK CBO | CK DIT | PMD Smells | Authors |
-| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **#1** | `org/jabref/logic/preferences/JabRefCliPreferences.java` | `jablib` | **93.29** | **119** (79) | **2,246** | **218** (12) | 302 | **104** | 1 | 12 | 45 |
-| **#2** | `org/jabref/gui/LibraryTab.java` | `jabgui` | **76.24** | **65** (47) | **1,217** | **137** (15) | 188 | **102** | 3 | **21** (`GodClass`) | 19 |
-| **#3** | `org/jabref/gui/preferences/JabRefGuiPreferences.java` | `jabgui` | **73.00** | **69** (52) | **1,130** | **118** (13) | 126 | 46 | 2 | 10 | 33 |
-| **#4** | `org/jabref/gui/frame/JabRefFrame.java` | `jabgui` | **72.14** | **63** (35) | **833** | **114** (23) | 98 | **78** | **6** | 11 (`GodClass`) | 31 |
-| **#5** | `org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java` | `jabgui` | **68.01** | **53** (38) | **911** | **96** (20) | 106 | **71** | 2 | 14 | 31 |
-| *#6* | `org/jabref/gui/externalfiles/ImportHandler.java` *(runner-up)* | `jabgui` | *67.80* | *43* (29) | *738* | ***205*** *(72)* | *105* | *55* | *1* | *14* | *22* |
+**Data basis.** All Stage 2 numbers use the cleaned Stage 1 history (1.4), with three rules:
+- **Human commits only.** Bot commits are excluded and author aliases are merged.
+- **Bulk commits ignored.** Commits touching more than 30 Java files are excluded from coupling and ownership: `57` commits in 24 months (e.g. the 2025 module split and formatter runs), which make up `7,908` of the `14,447` Java file changes. They change many files for one mechanical reason, so they say nothing about which files evolve together or who knows them.
+- **Population:** the `2,291` production Java files (`module-info.java` / `package-info.java` excluded).
 
-**Key Takeaway:** Four of the top 5 hotspots live in `jabgui`, while #1 (`JabRefCliPreferences`) is the central global preferences hub in `jablib` — acting as a change magnet (`119` commits, `45` authors, `CBO = 104`) coupled tightly with `#3 JabRefGuiPreferences` (`69` commits). Meanwhile, extreme static-complexity outliers such as `MedlineImporter.java` (Cog `504`, `13` commits) and `RisImporter.java` (Cog `304`, `9` commits) represent *latent* technical debt rather than active daily bottlenecks.
+### 2.1 Hotspot Identification (Complexity × Change Frequency)
+
+**Method.**
+- **Hotspot score (M1):** `(0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits 24m) × 100`, where `n(x) = log(1+x) / log(1+max)`.
+  - Cognitive Complexity carries the most weight because it measures how hard code is to understand.
+  - SLOC and CBO add size and coupling.
+  - The log scale stops a few huge files from flattening everyone else.
+- **Quadrants:** at the 90th percentile of each axis: commits `>= 9`, Cognitive sum `>= 29`.
+- **Robustness:** the ranking is recomputed with five alternative definitions:
+  - M2: equal weights;
+  - M3: 12-month window;
+  - M4: raw Cognitive × commits;
+  - M5: SLOC × commits (Tornhill);
+  - M6: product of percentiles.
+
+  Decision rule: a top-5 file is **robust** if it is in the top 10 of at least 5 of the 6 definitions.
+
+**Result: the top 5 hotspots (all in the Hotspot quadrant, all robust).** Figures: `01_hotspot_matrix.png`, `05_hotspot_robustness.png`, `06_hotspot_profile.png`.
+
+| Rank | File | Module | Score M1 | Commits 24m (12m) | Authors | SLOC | Cog. sum (max method) | WMC | CBO | PMD smells | Top 10 in k of 6 definitions |
+| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| **#1** | `logic/preferences/JabRefCliPreferences.java` | `jablib` | **93.29** | **119** (79) | 45 | **2,246** | **218** (12) | 302 | **104** | 12 | **6/6** |
+| **#2** | `gui/LibraryTab.java` | `jabgui` | **76.24** | **65** (47) | 19 | 1,217 | 137 (23) | 188 | **102** | 21 (`GodClass`) | **6/6** |
+| **#3** | `gui/preferences/JabRefGuiPreferences.java` | `jabgui` | **73.00** | **69** (52) | 33 | 1,130 | 118 (16) | 126 | 46 | 10 | **6/6** |
+| **#4** | `gui/frame/JabRefFrame.java` | `jabgui` | **72.14** | **63** (35) | 31 | 833 | 114 (23) | 98 | 78 | 11 (`GodClass`) | **6/6** |
+| **#5** | `gui/entryeditor/citationrelationtab/CitationRelationsTab.java` | `jabgui` | **68.01** | **53** (38) | 31 | 911 | 96 (22) | 106 | 71 | 14 | **5/6** |
+| *#6* | *`gui/externalfiles/ImportHandler.java`* | `jabgui` | *67.80* | *43* (29) | *22* | *738* | ***205*** *(**72**)* | *105* | *55* | *14* | ***6/6*** |
+
+- **Robustness.** #1–#4 are in the top 10 under every definition. #5 `CitationRelationsTab` drops to rank 14 only under M6, which rewards extreme Cognitive Complexity.
+  - The runner-up `ImportHandler` (#6) is also robust (6/6) and has the highest single-method Cognitive Complexity in the top 10 (`72`), so it is carried into Stage 3 as a candidate.
+  - `BibtexParser` (#8) is robust as well (5/6, rank 2–3 under M4/M6).
+  - The definitions disagree only on files that are large but simple (favoured by M5) or complex but rarely changed (favoured by M4/M6).
+- **What makes them hot** (`06_hotspot_profile.png`):
+  - The top 5 sit at or above the 98th percentile on commits, authors, SLOC, WMC, CBO and Cognitive sum.
+  - The exception is static fan-in: `JabRefGuiPreferences`, `JabRefFrame` and `CitationRelationsTab` are used by only 1–2 other classes. They are change *sinks*, not widely used APIs: features land in them, not through them.
+- **Quadrants** (`01_hotspot_matrix.png`):
+  - `116` hotspots (complex and changing);
+  - `120` latent debt (complex but stable);
+  - `166` churn without complexity;
+  - `1,889` stable and simple.
+
+  The largest latent debt is in `jablib` formatting and legacy parsing: `RTFChars` (Cog `210`, 6 commits), `LayoutEntry` (`174`, 7), `BstNameFormatter` (`174`, 5), `PicaXmlParser` (`166`, 5), `BiblioscapeImporter` (`157`, 6). `MedlineImporter` (Cog `504`, the most complex file) just crosses into the hotspot quadrant with 13 commits (rank #26).
+- **Package level** (`stage2_package_hotspots.csv`, packages with ≥ 3 files, score = pct(Cognitive) × pct(distinct commits)):
+
+  | # | Package | Files | Cog. sum | Distinct commits 24m | God classes |
+  | :---: | :--- | ---: | ---: | ---: | ---: |
+  | 1 | `logic.importer.fetcher` | 63 | 1,207 | 101 | 8 |
+  | 2 | `logic.importer.fileformat` | 26 | 3,032 | 72 | 17 |
+  | 3 | `gui.groups` | 13 | 563 | 80 | 4 |
+  | 4 | `gui.util` | 45 | 729 | 77 | 1 |
+  | 5 | `gui.fieldeditors` | 44 | 424 | 86 | 0 |
+
+  At package level the importer layer stands out: individually it has few top-5 files, but together it has the most complexity and steady change.
+- **Data caveat:** PMD could not parse `gui/util/BindingsHelper.java`, so its Cognitive Complexity is recorded as 0. This is missing data, not simple code.
 
 ---
 
-### 2.2 Logical Coupling Analysis (>70% Co-Change Without Direct Dependency)
-- Out of `303` Java co-change pairs (`>= 5` shared human commits), `26` production pairs exceed `70%` co-change confidence.
-- After checking `import` declarations, same-package symbol references, and `module-info.java` manifests, **`10` non-manifest production pairs** show **`> 70%` co-change with ZERO direct architectural dependency**:
+### 2.2 Logical Coupling (> 70% Co-Change Without a Direct Dependency)
 
-| File A | File B | Shared | Commits (A / B) | Conf A→B | Conf B→A | Why Coupled (Hidden Contract) |
-| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| `jabkit/.../commands/Convert.java` | `jabkit/.../commands/GenerateBibFromAux.java` | **7** | 13 / 9 | 53.8% | **77.8%** | Parallel CLI command wiring/conventions |
-| `jabgui/.../git/GitPullAction.java` | `jablib/.../logic/git/status/GitStatusChecker.java` | **6** | 8 / 12 | **75.0%** | 50.0% | UI action & status checker co-evolve across service boundary (`GitSyncService`) |
-| `jabgui/.../git/GitPullAction.java` | `jablib/.../logic/git/GitHandler.java` | **6** | 8 / 19 | **75.0%** | 31.6% | UI pull workflow & low-level git handler co-evolving across service boundary |
-| `jablib/.../git/GitHandler.java` | `jablib/.../git/io/GitRevisionLocator.java` | **5** | 19 / 6 | 26.3% | **83.3%** | Split git plumbing conventions |
-| `jabgui/.../preferences/ocr/OcrTabViewModel.java` | `jablib/.../logic/ocr/OcrMyPdfEngine.java` | **5** | 7 / 8 | **71.4%** | 62.5% | UI VM & OCR engine indirectly coupled via `OcrPreferences` |
-| `jabgui/.../git/GitPullAction.java` | `jabgui/.../git/GitPushAction.java` | **5** | 8 / 7 | 62.5% | **71.4%** | Symmetric Git UI actions lacking shared template/coordinator |
-| `jabgui/.../git/GitPushAction.java` | `jablib/.../logic/git/GitHandler.java` | **5** | 7 / 19 | **71.4%** | 26.3% | UI push workflow & low-level git handler |
-| `jabgui/.../git/GitPushAction.java` | `jablib/.../logic/git/status/GitStatusChecker.java` | **5** | 7 / 12 | **71.4%** | 41.7% | UI push workflow & status checker |
-| `jabgui/.../openoffice/OOBibBase.java` | `jablib/.../openoffice/oocsltext/BSTReferenceMarkManager.java` | **5** | 33 / 7 | 15.2% | **71.4%** | OpenOffice UI bridge & CSL/BST reference mark logic |
-| `jabsrv/.../cayw/CAYWResource.java` | `jabsrv/.../cayw/format/BibLatexFormatter.java` | **5** | 19 / 7 | 26.3% | **71.4%** | HTTP endpoint & formatter contract |
+**Method.**
+- **Confidence** of a pair A, B = shared commits / commits of A (and of B). A pair qualifies if either direction is above 70%.
+- **Direct dependency** is checked in both directions on the baseline source, after stripping comments and string literals:
+  - `import` (including static and wildcard);
+  - simple-name references to classes of the same package;
+  - fully qualified references.
+- **Pairs without a direct dependency** were searched for an indirect link in the same import graph: a two-hop path (A → X → B), shared dependencies, or common dependents.
 
-- **Removed after bot filtering:** `JournalListMvGenerator.java` <-> `LtwaListMvGenerator.java` was the strongest pair before (`22` shared commits, `84.6%` / `71.0%`), but `15` of the `22` shared commits were Renovate bumping the duplicated `//DEPS` dependency headers of these JBang scripts. With human commits only it has `7` shared commits and `63.6%` / `43.8%` confidence, below the threshold. The real hidden coupling there is a **duplicated dependency list in build scripts** (build configuration), not a design dependency between the generators. The other 10 pairs had no bot commits and are unchanged.
-- **Git integration cluster:** 5 of the 10 pairs (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`) form one cluster that crosses the `jabgui` / `jablib` boundary.
+**Selection funnel** (`07_coupling_funnel_sensitivity.png`, `stage2_logical_coupling_gt70.csv`):
+
+| Step | Rule | Pairs |
+| :---: | :--- | ---: |
+| 1 | Java file pairs changed together in ≥ 1 non-bulk human commit | 24,979 |
+| 2 | Support: ≥ 5 shared commits | 303 |
+| 3 | Confidence > 70% in at least one direction | 50 |
+| 4 | Both files production code (24 test pairs removed) | 26 |
+| 5 | No build manifests (5 `module-info` pairs removed) | 21 |
+| 6 | **No direct static dependency in either direction** | **10** |
+
+- **Why support ≥ 5.** Without it the 70% rule is meaningless: `3,996` pairs reach > 70% with fewer than 5 shared commits, `3,818` of them with only 1–2. For example, two files created in the same commit and never touched again score 100%.
+- **Sensitivity** (hidden pairs for each threshold combination, `stage2_coupling_sensitivity.csv`):
+  - At 5 shared commits the count goes 35 / 19 / **10** / 1 / 0 for confidence > 50 / 60 / **70** / 80 / 90%.
+  - At 3 shared commits it rises to 60 at 70%, added by pairs with only 3–4 shared commits (weaker evidence).
+
+  The chosen setting is in the stable middle: tightening to > 80% leaves a single pair, and loosening to > 60% adds 9 pairs with weaker evidence.
+- **The 10 hidden-coupling pairs** (`08_coupling_pairs.png`):
+
+| File A | File B | Modules | Shared | Commits A / B | A→B | B→A | Indirect link found in the import graph |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| `jabkit/…/Convert` | `jabkit/…/GenerateBibFromAux` | jabkit | 7 | 13 / 9 | 54% | **78%** | both registered in `JabKit` (two-hop path); 9 shared dependencies |
+| `jabgui/…/GitPullAction` | `jablib/…/GitHandler` | jabgui ↔ jablib | 6 | 8 / 19 | **75%** | 32% | via `GitSyncService`, `GitStatusViewModel`, `GitHandlerRegistry` |
+| `jabgui/…/GitPullAction` | `jablib/…/GitStatusChecker` | jabgui ↔ jablib | 6 | 8 / 12 | **75%** | 50% | via `GitSyncService`, `GitStatusViewModel` |
+| `jablib/…/GitHandler` | `jablib/…/GitRevisionLocator` | jablib | 5 | 19 / 6 | 26% | **83%** | both used by `GitSyncService`, `MergeBookkeeper` |
+| `jabgui/…/GitPullAction` | `jabgui/…/GitPushAction` | jabgui | 5 | 8 / 7 | 63% | **71%** | 13 shared dependencies (same structure, no shared base class) |
+| `jabgui/…/GitPushAction` | `jablib/…/GitHandler` | jabgui ↔ jablib | 5 | 7 / 19 | **71%** | 26% | via `GitSyncService`, `GitStatusViewModel`, `GitHandlerRegistry` |
+| `jabgui/…/GitPushAction` | `jablib/…/GitStatusChecker` | jabgui ↔ jablib | 5 | 7 / 12 | **71%** | 42% | via `GitSyncService`, `GitStatusViewModel` |
+| `jabgui/…/OcrTabViewModel` | `jablib/…/OcrMyPdfEngine` | jabgui ↔ jablib | 5 | 7 / 8 | **71%** | 63% | shared `OcrPreferences`, `OcrLanguage` |
+| `jabgui/…/OOBibBase` | `jablib/…/BSTReferenceMarkManager` | jabgui ↔ jablib | 5 | 33 / 7 | 15% | **71%** | via `BSTCitationOOAdapter` |
+| `jabsrv/…/CAYWResource` | `jabsrv/…/BibLatexFormatter` | jabsrv | 5 | 19 / 7 | 26% | **71%** | via `FormatterService` |
+
+**Interpretation.**
+- None of the 10 pairs is an unexplained "action at a distance". Each is coupled through an intermediary or a shared data structure, and a change to that shared contract has to be repeated on both sides.
+- **6 of the 10 pairs cross a module boundary.**
+- **Git integration: 6 of the 10 pairs.** The cluster is `GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker` and `GitRevisionLocator`.
+  - The UI actions and the low-level Git classes change together although the UI is supposed to talk only to `GitSyncService` / `GitStatusViewModel`.
+  - Pull and push are two near-copies that evolve in step.
+- **Excluded pairs.** The other 11 pairs above 70% are explained by a direct dependency and are not reported as hidden. Examples: `JabRefCliPreferences` → `OpenOfficePreferences`, and `OcrTab` → `OcrTabViewModel`.
+- **Removed by bot filtering.** `JournalListMvGenerator` ↔ `LtwaListMvGenerator` was previously the strongest pair (22 shared commits). However, 15 of those commits were Renovate bumping the duplicated `//DEPS` headers of these JBang scripts. With human commits only it falls to 7 shared commits and 64% / 44%.
 
 ---
 
-### 2.3 Knowledge Loss Risk (`Bus Factor = 1` & Inactive Maintainers)
-Knowledge-loss risk in JabRef appears in **two distinct patterns**:
+### 2.3 Knowledge Loss Risk (Bus Factor = 1 and Inactive Owners)
 
-1. **Inactive Single/Dominant-Owner Subsystems (main author inactive > 6 months, `>= 100` SLOC, `>= 65%` share — `8` files):**
-   - **Guided Walkthrough (`walkthrough/`, `Yubo Cao` — last commit Oct 2025, 5 of the 8 files):**
-     - `PanelStep.java` (`182` SLOC, `100%` share, 24m BF=1) & `TooltipStep.java` (`180` SLOC, `CBO=14`, **all-time BF=1**). *Compounded risk:* both files share **two duplicated CPD clones** (`52` and `44` lines)!
-     - `Walkthrough.java` (`173` SLOC, `Cog=18`, `66.7%` `Yubo Cao`), `SideEffectExecutor.java` (`120` SLOC, `Cog=18`, `100%`; enters the list after bot filtering), `OnlineServicesDialogViewModel.java` (`100` SLOC, `100%` `Yubo Cao`).
-   - **Language Server (`jabls`, `Philip` — last commit Mar 2026):**
-     - `DefinitionProvider.java` (`118` SLOC, **Cog `32`**, `100%` share, 24m BF=1) & `LspDiagnosticHandler.java` (`103` SLOC, `CBO=15`, `80%` share).
-   - **Context Menu (`MoveFileSubmenuFactory.java`):** `135` SLOC, `Cog=13`, `100%` `Ganesh` (last commit May 2026).
+**Method.** Two levels.
 
-2. **All-Time `Bus Factor = 1` Complex Components (even if author is currently active):**
-   - **Single-PR Large Feature Drops:**
-     - `CitationEntryReviewDialog.java` (`491` SLOC, Cog **`49`**, `CBO=51`, **1 all-time commit** by `yquanjun` — AND shares the #1 largest CPD clone [`47` lines / `251` tokens] with `AllFieldsTab.java`!)
-     - `MarkdownPublicationExporter.java` (`427` SLOC, Cog `29`, `CBO=18`, `1` commit by `Ujjwal Surabhi`)
-     - `BibframeImporter.java` (`417` SLOC, Cog **`59`**, `1` commit by `Christoph`) & `BibframeExporter.java` (`363` SLOC, Cog `39`, `Christoph`)
-   - **Lead-Maintainer Concentration (`Oliver Kopp` = 100% all-time owner):**
-     - `Authors.java` (`247` SLOC, Cog **`120`**), `DBMSConnectionUrl.java` (`179` SLOC, Cog **`76`**), `SharedDatabasePreferences.java` (`312` SLOC, Cog `36`), `OfflineChanges.java` (`243` SLOC, Cog `31`).
+*File level:* a funnel where each step is one explicit criterion (`09_knowledge_loss.png`, `stage2_knowledge_loss_all.csv` has a flag column `c_*` per step).
+- **Ownership** = share of the file's non-bulk human commits in the last 24 months. Files whose 24m history consists only of bulk commits fall back to all commits (`855` files, see `ownership_basis`).
+- **Whole-history confirmation** follows renames (`git log -M`). This matters because the 2025 split into `jablib` / `jabgui` / … moved every file, and a path-only history would make every file look young and single-authored.
+- **Inactive** = no commit in the last 182 days before the baseline (since `2026-05-20`).
 
-### Stage 2 Artifacts & Interactive Visuals
-- Datasets (`PROGRESS/stage2/`): `stage2_hotspots_top25.csv`, `stage2_logical_coupling_gt70.csv`, `stage2_knowledge_loss_risk.csv`, `stage2_summary.json`, `analyze_stage2.py`
-- Visuals (`PROGRESS/charts/`): `01_hotspot_matrix.png`, `02_code_smell_distribution.png`, `03_logical_coupling_and_bus_factor.png`, `04_module_health_overview.png`, `jabref_audit_charts.pdf`
-- **Interactive Explorer:** [`PROGRESS/dashboard.html`](./dashboard.html) *(open directly in any browser — search, filter, sort all 2,298 production classes, coupling pairs, Bus Factor risks, smells & clones, or print to PDF)*
-  - **3D Metric Explorer tab:** pick any of 30 per-file metrics (incl. Shotgun Surgery co-change partners / cross-module share and Feature Envy ATFD) (scc / CK / PMD / CPD / Git) for X, Y, Z, color and bubble size, with log axes, presets (hotspot, coupling, knowledge risk, cohesion, smells, size), module/GodClass/inactive-owner filters and class search; clicking a point (or a row in the class tables) shows all metrics of that class with percentiles, its >70% co-change partners, knowledge-loss flags and CPD clones. Spearman rho between the plotted axes is recomputed live for the filtered files.
-  - **Metric Correlations tab:** Spearman correlation heatmap of all 30 metrics (click a cell to open the pair in 3D) + ranking of the strongest cross-family relationships. Notable: change frequency follows size and coupling (rho(commits 24m, SLOC) = 0.62, vs. CBO = 0.54, vs. fan-out = 0.55), and ownership concentration falls as files grow (rho(main author share, SLOC) = -0.51).
-  - *Note:* these two tabs load Plotly.js 2.35.2 from the jsDelivr CDN, so they need an internet connection; the other tabs work offline. Source: `charts/generate_dashboard.py` + `charts/explorer3d_panel.html` + `charts/explorer3d.js`.
+| Step | Rule | Files | With bulk commits counted |
+| :---: | :--- | ---: | ---: |
+| 1 | Production code files | 2,291 | 2,291 |
+| 2 | Substantial: SLOC ≥ 100 | 604 | 604 |
+| 3 | Complex: Cognitive sum ≥ 10 or CBO ≥ 11 (both P75) | 558 | 558 |
+| 4 | Concentrated: one author ≥ 80% of the 24m commits | 146 | 49 |
+| 5 | Confirmed: the **same** author ≥ 80% of the whole history | 63 | 39 |
+| 6 | **That owner inactive > 6 months** | **9** | 6 |
+
+- The last column shows why bulk commits are removed. Mass refactorings by maintainers (`4,749` of Oliver Kopp's `6,359` Java file changes in 24 months come from bulk commits) would make him the "co-author" of hundreds of files he did not design. With them excluded, three more files with genuinely single-author knowledge appear: `WalkthroughResolver`, `CitationKeyPatternSuggestionCell` and `BibtexTextDocumentService`.
+- **The 9 files whose only knowledgeable author is inactive** (sorted by `risk_score` = complexity × size × inactive / core bonus):
+
+| File | Module | SLOC | Cog | CBO | Owner (whole history) | Last commit of owner |
+| :--- | :---: | ---: | ---: | ---: | :--- | :--- |
+| `gui/walkthrough/utils/WalkthroughResolver` | jabgui | 165 | 25 | 17 | Yubo Cao 100% (1 author) | 2025-10-20 |
+| `languageserver/util/definition/DefinitionProvider` | jabls | 118 | **32** | 12 | Philip 100% (1 author) | 2026-03-10 |
+| `gui/walkthrough/declarative/sideeffect/SideEffectExecutor` | jabgui | 120 | 18 | 11 | Yubo Cao 100% (1 author) | 2025-10-20 |
+| `gui/commonfxcontrols/CitationKeyPatternSuggestionCell` | jabgui | 157 | 25 | 3 | Priyanshu gupta 100% (1 author) | 2026-03-12 |
+| `gui/fieldeditors/contextmenu/MoveFileSubmenuFactory` | jabgui | 135 | 13 | 12 | Ganesh 100% (1 author) | 2026-05-18 |
+| `gui/walkthrough/declarative/step/TooltipStep` | jabgui | 180 | 3 | 14 | Yubo Cao 100% (1 author) | 2025-10-20 |
+| `gui/welcome/quicksettings/viewmodel/OnlineServicesDialogViewModel` | jabgui | 100 | 3 | 11 | Yubo Cao 100% (1 author) | 2025-10-20 |
+| `languageserver/BibtexTextDocumentService` | jabls | 107 | 5 | **23** | Philip 80% (2 authors) | 2026-03-10 |
+| `languageserver/util/LspDiagnosticHandler` | jabls | 103 | 5 | 15 | Philip 80% (2 authors) | 2026-03-10 |
+
+- 7 of the 9 files belong to **two orphaned features**:
+  - the **guided walkthrough / welcome screen** of Yubo Cao (4 files; `TooltipStep` also shares two CPD clones with `PanelStep`);
+  - the **language server `jabls`** of Philip (3 files).
+- Only `1` file at the confirmed step is also a core file (static fan-in ≥ P90 = 10): `gui/entryeditor/EntryEditorTabModel` (fan-in 19, Oliver Kopp 100%, active).
+- **Bus factor 1 with an active owner** is still a risk if that person leaves. Examples at the confirmed step: single-commit feature drops such as
+  - `CitationEntryReviewDialog` (491 SLOC, Cog 49, yquanjun);
+  - `BibframeImporter` (417 SLOC, Cog 59) and `BibframeExporter` (363 SLOC, Cog 39, both by Christoph);
+  - `MarkdownPublicationExporter` (427 SLOC, Ujjwal Surabhi);
+
+  and the shared-database classes `DBMSConnectionUrl` (Cog 76) and `OfflineChanges` (Oliver Kopp). The Decision Lab lists all 63.
+
+*Component level (package):*
+- **Component Bus Factor** = the smallest number of authors who together made ≥ 50% of the package's non-bulk file changes in 24 months. It is computed for `110` packages with ≥ 3 files, ≥ 300 SLOC and ≥ 10 changes (`stage2_component_bus_factor.csv`, right panel of figure 09).
+- **`28` of the `110` packages have Bus Factor = 1.**
+  - **`6` of them have an inactive top author:** `gui.walkthrough.declarative`, `gui.welcome.quicksettings`, `gui.welcome.components` (Yubo Cao), and `languageserver`, `languageserver.util`, `http.server.cayw.gui` (Philip). This is the same two features as at file level, now confirmed at package level.
+  - **Complex packages** (Cognitive sum ≥ P75 = 200) **with Bus Factor = 1 and an active owner:**
+    - `gui.openoffice` (Cog 465, Subhramit Basu Bhowmick 54%);
+    - `logic.openoffice.style` (430, same author 68%);
+    - `logic.shared` (358, Oliver Kopp 77%);
+    - `gui.util.component` (295, Oliver Kopp 64%);
+    - `logic.openoffice` (201, Hancong Zhang 61%).
+
+    The OpenOffice/LibreOffice integration therefore depends on one or two people in both its UI and its logic.
+
+**Corrections to the earlier version of this section.** The first Stage 2 pass used path-only history, counted bulk commits, and mixed thresholds (65% share in the summary, 80% in the script). The following earlier claims do not hold:
+- `Authors.java` (Cog 120) is **not** a bus factor 1 file. It has 7 authors over its whole history; the top author has 32%, and Oliver Kopp's 100% is only the 24-month view.
+- `SharedDatabasePreferences.java` has 6 authors over its whole history (top author 30%).
+- `PanelStep.java` does not pass the complexity step (Cog 8, CBO < 11).
+- `Walkthrough.java` has a 50% / 50% 24-month ownership.
+
+The single-commit feature drops listed earlier are confirmed as bus factor 1, but with **active** owners.
+
+---
+
+### 2.4 Bridge to Stage 3: Candidate Issue Areas
+
+Each Stage 2 signal was mapped onto 9 candidate areas, defined as file groups in `CANDIDATE_AREAS` of the script (`stage2_stage3_candidates.csv`, `10_stage3_evidence_matrix.png`). An area hits a signal if:
+- **hotspot:** a file ranks ≤ 10;
+- **change coupling:** a Shotgun Surgery file or a hidden pair;
+- **design smell:** a God class or a method with Cog ≥ 25;
+- **knowledge loss:** a confirmed bus factor 1 file;
+- **duplication:** a CPD clone.
+
+| Area | Files | SLOC | Best hotspot rank | Commits 24m | God classes | Shotgun Surgery files | Hidden pairs | BF 1 files (inactive) | Dup. lines | Signals (of 5) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
+| Preferences subsystem | 100 | 16,451 | **1** | **253** | **8** | **5** | 1 | 1 (0) | 0 | **4** |
+| Citation relations tab | 7 | 1,921 | 5 | 57 | 3 | 0 | 0 | 1 (0) | 47 | **4** |
+| LibraryTab | 1 | 1,217 | 2 | 65 | 1 | 1 | 0 | 0 | 0 | 3 |
+| External file import (`ImportHandler`) | 1 | 738 | 6 | 43 | 1 | 1 | 0 | 0 | 0 | 3 |
+| Legacy import parsers | 5 | 3,914 | 8 | 54 | 5 | 1 | 0 | 0 | 0 | 3 |
+| Git integration | 61 | 4,459 | 43 | 51 | 1 | 0 | **6** | 2 (0) | 0 | 3 |
+| Guided walkthrough | 42 | 3,968 | 141 | 33 | 0 | 0 | 0 | **5 (3)** | **326** | 3 |
+| Main window (`JabRefFrame`) | 2 | 1,307 | 4 | 76 | 1 | 0 | 0 | 0 | 0 | 2 |
+| Language server (`jabls`) | 18 | 1,201 | 309 | 23 | 0 | 0 | 0 | 3 (3) | 0 | 1 |
+
+This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Preferences subsystem** is the strongest candidate: rank #1 and #3 hotspots, 8 God classes, 5 Shotgun Surgery files, and 253 commits in 24 months.
+
+### Stage 2 Artifacts, Figures & Tools
+- **Script:** `stage2/analyze_stage2.py` (about 15 s; all thresholds in `PARAMS`).
+- **Decision log:** `stage2/stage2_decisions.json` (parameters, funnels, exclusions, robustness, sensitivity, bulk comparison) and `stage2/stage2_summary.json`.
+- **Data, Task 2.1:** `stage2_hotspots_all.csv` (all 2,291 files with M1–M6 ranks and quadrant), `stage2_hotspots_top25.csv`, `stage2_hotspot_robustness.csv`, `stage2_package_hotspots.csv`.
+- **Data, Task 2.2:** `stage2_logical_coupling_gt70.csv` (21 production pairs above the thresholds, with dependency and mediator evidence), `stage2_coupling_candidates.csv` (456 pairs for what-if analysis), `stage2_coupling_sensitivity.csv`.
+- **Data, Task 2.3:** `stage2_knowledge_loss_all.csv` (every file with every criterion flag), `stage2_knowledge_loss_risk.csv` (the 146 files passing step 4), `stage2_component_bus_factor.csv`.
+- **Bridge to Stage 3:** `stage2_stage3_candidates.csv`.
+- **Figures** (`charts/`, generated by `generate_visuals.py`, which calls `generate_stage2_charts.py`; all in `jabref_audit_charts.pdf`):
+
+  | Figure | Shows | Task |
+  | :--- | :--- | :---: |
+  | `01_hotspot_matrix.png` | Complexity × change frequency, log axes, P90 quadrants, top 5 labelled | 2.1 |
+  | `02_code_smell_distribution.png` | PMD + derived smell distribution | 1.2 |
+  | `04_module_health_overview.png` | Module comparison | 1.x |
+  | `05_hotspot_robustness.png` | Rank of every top-10 candidate under M1–M6 | 2.1 |
+  | `06_hotspot_profile.png` | Percentile profile of the top 10 + package hotspots | 2.1 |
+  | `07_coupling_funnel_sensitivity.png` | Selection funnel + threshold grid with the chosen cell | 2.2 |
+  | `08_coupling_pairs.png` | All 21 pairs: confidence in both directions vs. 70%, dependency status | 2.2 |
+  | `09_knowledge_loss.png` | File-level funnel + the 28 packages with Bus Factor 1 | 2.3 |
+  | `10_stage3_evidence_matrix.png` | Candidate areas × signals | 2.4 |
+
+- **Interactive explorer:** [`dashboard.html`](./dashboard.html) (open directly in any browser). Its tabs:
+  - **Hotspot Matrix:** Hotspot score taken from Stage 2.
+  - **All Classes Explorer:** all `2,291` files.
+  - **Logical Coupling.**
+  - **Knowledge Loss:** steps 4–6 of the 2.3 funnel, with whole-history and inactive filters.
+  - **Code Smells & CPD.**
+  - **3D Explorer:** any of 30 per-file metrics on X, Y, Z, colour and size, with presets and a per-class detail view. Spearman rho is recomputed live.
+  - **Metric Correlations:** Spearman heatmap of the 30 metrics. Change frequency follows size and coupling: rho(commits 24m, SLOC) = 0.62, rho(commits 24m, CBO) = 0.54. Ownership concentration falls as files grow: rho(main author share, SLOC) = −0.51.
+  - **Decision Lab:** live re-computation of the three Stage 2 decisions:
+    - hotspot weights and window, with rank changes against M1;
+    - coupling support and confidence, with funnel and pair list;
+    - knowledge-loss criteria (SLOC, Cognitive, CBO, owner share, whole-history confirmation, inactive owner), with funnel and file list.
+
+    A green / amber box shows whether the controls are on the report setting.
+  - *Note:* the 3D Explorer and Metric Correlations tabs load Plotly.js 2.35.2 from the jsDelivr CDN and need an internet connection; all other tabs, including the Decision Lab, work offline. Sources: `charts/generate_dashboard.py`, `charts/explorer3d_panel.html` + `explorer3d.js`, `charts/decision_lab_panel.html` + `decision_lab.js`.
 
 ---
 

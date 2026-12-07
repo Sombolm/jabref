@@ -67,10 +67,11 @@ Select **top 3 to 5 most critical issues** from Stage 2:
   - [x] Task 1.1: Static Code Metrics (`scc` v4.1.0, `CK` 0.7.0, `PMD` 7.29.0)
   - [x] Task 1.2: Code Smells & Duplication Detection (`PMD` 3,007 smells, `PMD CPD` 28 clone groups, derived detectors: `15` Shotgun Surgery files, `7` Feature Envy methods — all 5 smells named in the assignment covered)
   - [x] Task 1.3: Repository Evolution Metrics (`PyDriller` 2.12 — 4,330 non-merge commits over 24m; 1,352 bot commits excluded and e-mail aliases merged via `git_identity.py` → 2,978 human commits, 360 authors)
-- [x] **Stage 2: Data Correlation & Hotspot Analysis** *(completed — outputs in `PROGRESS/stage2/`, charts in `PROGRESS/charts/`, interactive explorer in `PROGRESS/dashboard.html` incl. 3D Metric Explorer & Spearman correlation matrix, summary in [`PROGRESS/SUMMARY.md`](./PROGRESS/SUMMARY.md))*
-  - [x] Task 2.1: Hotspot Identification (Top 5 hotspots: `JabRefCliPreferences`, `LibraryTab`, `JabRefGuiPreferences`, `JabRefFrame`, `CitationRelationsTab`)
-  - [x] Task 2.2: Logical Coupling Analysis (`10` non-manifest production pairs >70% co-change without direct dependency; bot-driven `JournalListMvGenerator`/`LtwaListMvGenerator` pair removed)
-  - [x] Task 2.3: Knowledge Loss Risk (`8` inactive-owner files >=100 SLOC + all-time Bus Factor = 1 complex components)
+- [x] **Stage 2: Data Correlation & Hotspot Analysis** *(completed and reworked for reporting — `PROGRESS/stage2/analyze_stage2.py` (all thresholds in `PARAMS`, decision log `stage2_decisions.json`), decision charts `01`, `05`–`10` via `PROGRESS/charts/generate_stage2_charts.py` (all in `jabref_audit_charts.pdf`), `PROGRESS/dashboard.html` incl. Decision Lab tab (live re-run of the Stage 2 rules), summary in [`PROGRESS/SUMMARY.md`](./PROGRESS/SUMMARY.md))*
+  - [x] Task 2.1: Hotspot Identification (Top 5 by M1: `JabRefCliPreferences`, `LibraryTab`, `JabRefGuiPreferences`, `JabRefFrame`, `CitationRelationsTab`; all robust, in top 10 of >= 5/6 alternative definitions; runner-up `ImportHandler` 6/6; P90 quadrants: 116 hotspots / 120 latent debt)
+  - [x] Task 2.2: Logical Coupling Analysis (funnel 24,979 -> 303 -> 50 -> 26 -> 21 -> `10` hidden pairs, support >= 5 + confidence > 70%, sensitivity grid; 6 of 10 are the Git cluster, 6 cross a module boundary, each has an indirect mediator; bot-driven `JournalListMvGenerator`/`LtwaListMvGenerator` pair removed)
+  - [x] Task 2.3: Knowledge Loss Risk (non-bulk, rename-following ownership; funnel 2,291 -> 604 -> 558 -> 146 -> 63 -> `9` files whose same >= 80% owner is inactive > 6m: walkthrough/welcome (Yubo Cao) and `jabls` (Philip); component Bus Factor: 28 of 110 packages = 1, 6 with inactive owner; earlier `Authors.java` / lead-maintainer BF=1 claims corrected)
+  - [x] Bridge: Stage 3 candidate matrix (`stage2_stage3_candidates.csv`, 9 areas x 5 signals; Preferences subsystem and Citation relations tab hit 4/5)
 - [ ] **Stage 3: Root Cause Analysis (RCA) & Action Plan**
   - [ ] Task 3.1: Symptoms vs. Root Causes (Top 3–5 issues)
   - [ ] Task 3.2: Refactoring Solutions

@@ -4,6 +4,8 @@ Embeds Stage 1 & Stage 2 datasets directly into static HTML/JS/CSS so the user c
 search, filter, sort, and inspect hotspots, coupling pairs, knowledge loss risks, code smells, and clones
 locally in any browser. The "3D Explorer" and "Metric Correlations" tabs (explorer3d_panel.html +
 explorer3d.js) use Plotly.js from the jsDelivr CDN, so those two tabs need an internet connection.
+The "Decision Lab" tab (decision_lab_panel.html + decision_lab.js) re-applies the Stage 2 selection rules
+(hotspot weights, coupling thresholds, knowledge-loss criteria) in the browser; it works offline.
 """
 
 from __future__ import annotations
@@ -114,6 +116,48 @@ def build_explorer(df: pd.DataFrame) -> dict:
     }
 
 
+def build_lab(hs: pd.DataFrame, pairs: pd.DataFrame, kl: pd.DataFrame, decisions: dict) -> dict:
+    """Compact rows for the Decision Lab tab (decision_lab.js re-applies the Stage 2 rules in the browser)."""
+    p = decisions["params"]
+    thr = decisions["task_2_3"]["thresholds"]
+    hs_rows = [
+        {
+            "f": r.file_path, "n": Path(r.file_path).stem, "m": r.module, "q": r.quadrant, "m1": int(r.rank_M1),
+            "cog": int(r.pmd_cog_sum), "sloc": int(r.scc_sloc), "cbo": int(0 if pd.isna(r.ck_primary_cbo) else r.ck_primary_cbo),
+            "c24": int(r.commits_24m), "c12": int(r.commits_12m),
+        }
+        for r in hs.itertuples()
+    ]
+    pair_rows = [
+        {
+            "a": Path(r.file_a).stem, "b": Path(r.file_b).stem, "ma": r.file_a.split("/")[0], "mb": r.file_b.split("/")[0],
+            "s": int(r.shared_commits), "cab": float(r.confidence_a_to_b), "cba": float(r.confidence_b_to_a),
+            "dep": bool(r.has_direct_dep), "why": "" if pd.isna(r.dep_reason) else str(r.dep_reason),
+        }
+        for r in pairs.itertuples()
+    ]
+    kl_rows = [
+        {
+            "f": r.file_path, "n": Path(r.file_path).stem, "m": r.module, "sloc": int(r.scc_sloc), "cog": int(r.pmd_cog_sum),
+            "cbo": int(0 if pd.isna(r.ck_primary_cbo) else r.ck_primary_cbo), "fanin": int(r.static_fan_in),
+            "owner": "" if pd.isna(r.nb_owner_24m) else str(r.nb_owner_24m), "own": float(0 if pd.isna(r.nb_owner_share_24m) else r.nb_owner_share_24m),
+            "act": bool(r.nb_owner_active_6m), "at": float(0 if pd.isna(r.all_time_top_share) else r.all_time_top_share),
+            "atAuthor": "" if pd.isna(r.all_time_top_author) else str(r.all_time_top_author), "atAuthors": int(r.all_time_authors),
+        }
+        for r in kl.itertuples()
+    ]
+    return {
+        "defaults": {
+            "w_cog": p["hotspot_weights"]["cog"], "w_sloc": p["hotspot_weights"]["sloc"], "w_cbo": p["hotspot_weights"]["cbo"],
+            "sup": p["coupling_min_shared"], "conf": p["coupling_min_confidence"],
+            "sloc": p["kl_min_sloc"], "cog": int(thr["cognitive_sum_p75"]), "cbo": int(thr["cbo_p75"]), "own": p["kl_min_owner_share"],
+        },
+        "hs": hs_rows,
+        "pairs": pair_rows,
+        "kl": kl_rows,
+    }
+
+
 def main() -> None:
     master = pd.read_csv(STAGE1_DIR / "stage1_master_java_metrics.csv")
     s1_stats = json.loads((STAGE1_DIR / "stage1_summary_stats.json").read_text(encoding="utf-8"))
@@ -123,16 +167,18 @@ def main() -> None:
     kl_df = pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_risk.csv")
     clones = load_cpd_clones()
 
-    # Recompute hotspot_score for all code files so every row in explorer has it
+    hs_all = pd.read_csv(STAGE2_DIR / "stage2_hotspots_all.csv")
+    kl_all = pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_all.csv")
+    cand_pairs = pd.read_csv(STAGE2_DIR / "stage2_coupling_candidates.csv")
+    decisions = json.loads((STAGE2_DIR / "stage2_decisions.json").read_text(encoding="utf-8"))
+
+    # Hotspot score is taken from Stage 2 (single source of truth: analyze_stage2.py, method M1)
     df = master[
         ~master["file_path"].str.endswith("module-info.java")
         & ~master["file_path"].str.endswith("package-info.java")
     ].copy()
-    norm_cog = np.log1p(df["pmd_cog_sum"]) / np.log1p(df["pmd_cog_sum"].max())
-    norm_sloc = np.log1p(df["scc_sloc"]) / np.log1p(df["scc_sloc"].max())
-    norm_cbo = np.log1p(df["ck_primary_cbo"].fillna(0)) / np.log1p(df["ck_primary_cbo"].fillna(0).max())
-    norm_churn = np.log1p(df["commits_24m"]) / np.log1p(df["commits_24m"].max())
-    df["hotspot_score"] = ((0.50 * norm_cog + 0.30 * norm_sloc + 0.20 * norm_cbo) * norm_churn * 100.0).round(2)
+    df = df.merge(hs_all[["file_path", "hotspot_score"]], on="file_path", how="left")
+    df["hotspot_score"] = df["hotspot_score"].fillna(0.0)
 
     classes_records = []
     for r in df.sort_values("hotspot_score", ascending=False).itertuples(index=False):
@@ -160,8 +206,8 @@ def main() -> None:
             }
         )
 
-    coupling_records = coupling.fillna("").to_dict(orient="records")
-    kl_records = kl_df.fillna("").to_dict(orient="records")
+    coupling_records = coupling.astype(object).fillna("").to_dict(orient="records")
+    kl_records = kl_df.astype(object).fillna("").to_dict(orient="records")
 
     payload = {
         "meta": {
@@ -186,9 +232,16 @@ def main() -> None:
         "knowledge_loss": kl_records,
         "clones": clones,
         "explorer": build_explorer(df),
+        "lab": build_lab(hs_all, cand_pairs, kl_all, decisions),
+        "decisions": {
+            "inactive_owner_files": len(decisions["task_2_3"]["inactive_owner_files"]),
+            "hidden_pairs": decisions["task_2_2"]["funnel"][-1]["pairs"],
+        },
     }
     explorer_panel = (CHARTS_DIR / "explorer3d_panel.html").read_text(encoding="utf-8")
     explorer_js = (CHARTS_DIR / "explorer3d.js").read_text(encoding="utf-8")
+    lab_panel = (CHARTS_DIR / "decision_lab_panel.html").read_text(encoding="utf-8")
+    lab_js = (CHARTS_DIR / "decision_lab.js").read_text(encoding="utf-8")
 
     data_json = json.dumps(payload, separators=(",", ":"))
 
@@ -268,12 +321,13 @@ def main() -> None:
 
   <div class="tabs">
     <button class="tab active" onclick="showTab('matrix', this)">Hotspot Matrix &amp; Top 5</button>
-    <button class="tab" onclick="showTab('classes', this)">All Classes Explorer (2,298)</button>
+    <button class="tab" onclick="showTab('classes', this)">All Classes Explorer ({len(df):,})</button>
     <button class="tab" onclick="showTab('coupling', this)">Logical Coupling (&gt;70%)</button>
     <button class="tab" onclick="showTab('bus', this)">Knowledge Loss (Bus Factor = 1)</button>
     <button class="tab" onclick="showTab('smells', this)">Code Smells &amp; CPD Clones</button>
     <button class="tab" id="tabbtn-explorer3d" onclick="showTab('explorer3d', this)">3D Explorer</button>
     <button class="tab" id="tabbtn-corr" onclick="showTab('corr', this)">Metric Correlations</button>
+    <button class="tab" id="tabbtn-lab" onclick="showTab('lab', this)">Decision Lab (Stage 2 thresholds)</button>
   </div>
 
   <section id="panel-matrix" class="panel active">
@@ -342,8 +396,8 @@ def main() -> None:
   <section id="panel-bus" class="panel">
     <div class="card">
       <div class="controls">
-        <label class="chk"><input type="checkbox" id="kl-inactive" onchange="renderKL()"> Inactive main author (&gt;6m) only</label>
-        <label class="chk"><input type="checkbox" id="kl-bf1" onchange="renderKL()"> All-time Bus Factor = 1 only</label>
+        <label class="chk"><input type="checkbox" id="kl-bf1" checked onchange="renderKL()"> Confirmed: same owner &gt;= 80% of whole history</label>
+        <label class="chk"><input type="checkbox" id="kl-inactive" onchange="renderKL()"> Owner inactive (&gt;6m) only</label>
         <span class="sub" id="kl-count"></span>
       </div>
       <div class="table-wrap">
@@ -365,6 +419,7 @@ def main() -> None:
     </div>
   </section>
 {explorer_panel}
+{lab_panel}
 </main>
 
 <div id="tooltip"></div>
@@ -389,8 +444,8 @@ function initKPIs() {{
     ['PMD Code Smells', m.total_smells.toLocaleString(), m.god_classes + ' God Classes | ' + m.cpd_clones + ' CPD clones'],
     ['24m Human Commits', m.commits_24m.toLocaleString(), m.authors_24m + ' authors (' + m.active_authors_6m + ' active <=6m), ' + m.bot_commits_excluded.toLocaleString() + ' bot commits excluded'],
     ['Top Hotspot Score', DATA.classes[0].hs, DATA.classes[0].n + ' (' + DATA.classes[0].c24 + 'c, ' + DATA.classes[0].sloc + ' SLOC)'],
-    ['Hidden Coupling (>70%)', DATA.coupling.filter(r => !r.has_direct_dep && !r.is_module_info).length, 'non-manifest pairs w/o direct dep'],
-    ['Inactive Single-Owner', DATA.classes.filter(c => !c.act && c.share >= 65 && c.sloc >= 100).length, 'files >=100 SLOC, owner inactive >6m']
+    ['Hidden Coupling (>70%)', DATA.decisions.hidden_pairs, 'production pairs, >=5 shared commits, no direct dependency'],
+    ['Inactive Single-Owner', DATA.decisions.inactive_owner_files, 'complex files, >=80% one owner (24m and whole history), owner inactive >6m']
   ];
   document.getElementById('kpis').innerHTML = kpis.map(([l,v,s]) =>
     `<div class="kpi"><div class="lbl">${{l}}</div><div class="val">${{v}}</div><div class="sub">${{s}}</div></div>`
@@ -532,17 +587,19 @@ function renderCoupling() {{
 
 function renderKL() {{
   const inact = document.getElementById('kl-inactive').checked;
-  const bf1 = document.getElementById('kl-bf1').checked;
-  const rows = DATA.knowledge_loss.filter(r => (!inact || !r.all_time_top_active_6m || !r.main_author_active_6m) && (!bf1 || r.all_time_authors === 1));
-  document.getElementById('kl-count').textContent = `${{rows.length}} components shown`;
+  const conf = document.getElementById('kl-bf1').checked;
+  const rows = DATA.knowledge_loss.filter(r => (!inact || r.c_owner_inactive) && (!conf || r.c_confirmed_all_time));
+  document.getElementById('kl-count').textContent = `${{rows.length}} of ${{DATA.knowledge_loss.length}} files that pass steps 1-4 (SLOC >= 100, complex, 24m owner >= 80% of non-bulk commits)`;
+  const pc = v => v === '' ? '-' : (v*100).toFixed(0) + '%';
   document.getElementById('kl-table').innerHTML =
-    `<thead><tr><th>Component</th><th>SLOC</th><th>Cog</th><th>CBO</th><th>24m Authors</th><th>All-Time Authors</th><th>Top Owner</th><th>All-Time Share</th><th>Active <=6m?</th></tr></thead><tbody>` +
+    `<thead><tr><th>File</th><th>Stage</th><th>SLOC</th><th>Cog</th><th>CBO</th><th>Fan-in</th><th>24m owner (non-bulk)</th><th>Whole history (renames followed)</th><th>Owner active &lt;=6m?</th></tr></thead><tbody>` +
     rows.map(r => `<tr>
       <td><div class="path" title="${{r.file_path}}">${{r.file_path}}</div></td>
-      <td>${{r.scc_sloc}}</td><td>${{r.pmd_cog_sum}}</td><td>${{r.ck_primary_cbo || '-'}}</td>
-      <td>${{r.distinct_authors_24m}}</td><td><strong>${{r.all_time_authors}}</strong></td>
-      <td>${{r.all_time_top_author}}</td><td>${{(r.all_time_top_share*100).toFixed(1)}}%</td>
-      <td>${{r.all_time_top_active_6m ? '<span class="badge b-ok">Active</span>' : '<span class="badge b-red">Inactive</span>'}}</td>
+      <td>${{r.kl_stage}}</td>
+      <td>${{r.scc_sloc}}</td><td>${{r.pmd_cog_sum}}</td><td>${{r.ck_primary_cbo || '-'}}</td><td>${{r.static_fan_in}}</td>
+      <td>${{r.nb_owner_24m}} ${{pc(r.nb_owner_share_24m)}} (${{r.nb_authors_24m}} authors)</td>
+      <td>${{r.all_time_top_author}} ${{pc(r.all_time_top_share)}} (${{r.all_time_authors}} authors)</td>
+      <td>${{r.c_owner_inactive ? '<span class="badge b-red">Inactive</span>' : '<span class="badge b-ok">Active</span>'}}</td>
     </tr>`).join('') + `</tbody>`;
 }}
 
@@ -569,6 +626,7 @@ renderKL();
 renderSmells();
 
 {explorer_js}
+{lab_js}
 </script>
 </body>
 </html>

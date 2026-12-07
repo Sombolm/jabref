@@ -1,11 +1,10 @@
-"""Generate publication-quality PNG charts and combined PDF for JabRef Maintainability Audit.
+"""Generate all report charts (PNG) and the combined PDF for the JabRef Maintainability Audit.
 
 Outputs (saved in PROGRESS/charts/):
-- 01_hotspot_matrix.png
-- 02_code_smell_distribution.png
-- 03_logical_coupling_and_bus_factor.png
-- 04_module_health_overview.png
-- jabref_audit_charts.pdf
+- 02_code_smell_distribution.png         Stage 1 smell distribution (PMD + derived Shotgun Surgery / Feature Envy)
+- 04_module_health_overview.png          Stage 1 module comparison
+- 01, 05-10 (Stage 2 decision charts)    produced by generate_stage2_charts.py
+- jabref_audit_charts.pdf                all of the above, in file-name order
 """
 
 from __future__ import annotations
@@ -20,6 +19,8 @@ import seaborn as sns
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Patch
 
+import generate_stage2_charts
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE1_DIR = REPO_ROOT / "PROGRESS" / "stage1"
 STAGE2_DIR = REPO_ROOT / "PROGRESS" / "stage2"
@@ -33,138 +34,6 @@ plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "Arial", "Segoe UI"]
 
 def short_name(path: str) -> str:
     return Path(path).stem
-
-
-def make_hotspot_matrix(master: pd.DataFrame, hotspots: pd.DataFrame) -> plt.Figure:
-    df = master[
-        ~master["file_path"].str.endswith("module-info.java")
-        & ~master["file_path"].str.endswith("package-info.java")
-    ].copy()
-    df["cbo_clean"] = df["ck_primary_cbo"].fillna(0).clip(upper=110)
-
-    fig, ax = plt.subplots(figsize=(12, 7.5))
-    sc = ax.scatter(
-        df["commits_24m"],
-        df["pmd_cog_sum"],
-        s=(df["scc_sloc"].clip(lower=20) / 10.0) + 12,
-        c=df["cbo_clean"],
-        cmap="YlOrRd",
-        alpha=0.68,
-        edgecolors="#222222",
-        linewidths=0.4,
-    )
-    cbar = plt.colorbar(sc, ax=ax, pad=0.02)
-    cbar.set_label("CK Coupling Between Objects (CBO)", fontsize=10)
-
-    # Quadrant reference lines (90th percentiles)
-    x_q90 = float(df["commits_24m"].quantile(0.95))
-    y_q90 = float(df["pmd_cog_sum"].quantile(0.95))
-    ax.axvline(x_q90, color="#555555", linestyle="--", linewidth=1.1, alpha=0.7)
-    ax.axhline(y_q90, color="#555555", linestyle="--", linewidth=1.1, alpha=0.7)
-
-    # Quadrant labels
-    ax.text(
-        0.98,
-        0.96,
-        f"CRITICAL HOTSPOTS\n(Churn >= {x_q90:.0f} & Cog >= {y_q90:.0f})",
-        transform=ax.transAxes,
-        ha="right",
-        va="top",
-        fontsize=9.5,
-        fontweight="bold",
-        color="#990000",
-        bbox=dict(boxstyle="round,pad=0.35", facecolor="#fff0f0", edgecolor="#cc0000", alpha=0.9),
-    )
-    ax.text(
-        0.02,
-        0.86,
-        "HIGH COMPLEXITY / LOW CHURN\n(Latent Technical Debt)",
-        transform=ax.transAxes,
-        ha="left",
-        va="top",
-        fontsize=9,
-        color="#444444",
-        bbox=dict(boxstyle="round,pad=0.3", facecolor="#f7f7f7", edgecolor="#aaaaaa", alpha=0.85),
-    )
-
-    # Annotate Top 5 Hotspots + key runner-up + top complexity outliers
-    top5_paths = hotspots["file_path"].head(5).tolist()
-    offsets = {
-        "JabRefCliPreferences": (-165, 22),
-        "LibraryTab": (-40, 48),
-        "JabRefGuiPreferences": (24, -36),
-        "JabRefFrame": (32, 24),
-        "CitationRelationsTab": (-155, -36),
-        "ImportHandler": (-25, 16),
-        "MedlineImporter": (14, -4),
-        "BracketedPattern": (12, 4),
-        "RisImporter": (12, 4),
-        "BibtexParser": (12, -10),
-    }
-
-    for rank, path in enumerate(top5_paths, start=1):
-        row = df[df["file_path"] == path].iloc[0]
-        name = short_name(path)
-        dx, dy = offsets.get(name, (8, 8))
-        ax.scatter(
-            [row["commits_24m"]],
-            [row["pmd_cog_sum"]],
-            s=(row["scc_sloc"] / 10.0) + 45,
-            facecolors="none",
-            edgecolors="#0033cc",
-            linewidths=2.0,
-            zorder=5,
-        )
-        ax.annotate(
-            f"#{rank} {name}\n({int(row['commits_24m'])}c, Cog {int(row['pmd_cog_sum'])}, {int(row['scc_sloc'])} SLOC)",
-            xy=(row["commits_24m"], row["pmd_cog_sum"]),
-            xytext=(dx, dy),
-            textcoords="offset points",
-            fontsize=8.5,
-            fontweight="bold",
-            color="#002288",
-            arrowprops=dict(arrowstyle="->", color="#0033cc", lw=1.0),
-            bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="#0033cc", alpha=0.9),
-            zorder=6,
-        )
-
-    # Annotate notable high-complexity outliers & ImportHandler
-    for extra in [
-        "jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java",
-        "jablib/src/main/java/org/jabref/logic/importer/fileformat/MedlineImporter.java",
-        "jablib/src/main/java/org/jabref/logic/citationkeypattern/BracketedPattern.java",
-        "jablib/src/main/java/org/jabref/logic/importer/fileformat/RisImporter.java",
-        "jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java",
-    ]:
-        sub = df[df["file_path"] == extra]
-        if sub.empty:
-            continue
-        row = sub.iloc[0]
-        name = short_name(extra)
-        dx, dy = offsets.get(name, (8, 6))
-        ax.annotate(
-            f"{name} ({int(row['commits_24m'])}c, Cog {int(row['pmd_cog_sum'])})",
-            xy=(row["commits_24m"], row["pmd_cog_sum"]),
-            xytext=(dx, dy),
-            textcoords="offset points",
-            fontsize=8,
-            color="#333333",
-            arrowprops=dict(arrowstyle="->", color="#666666", lw=0.8),
-        )
-
-    ax.set_title(
-        "JabRef Hotspot Matrix: Cognitive Complexity vs. 24-Month Change Frequency\n"
-        "(2,298 Production Java Files | Bubble Size = SLOC, Color = CBO)",
-        fontsize=12.5,
-        fontweight="bold",
-        pad=12,
-    )
-    ax.set_xlabel("24-Month Change Frequency (Commits Modifying File)", fontsize=11)
-    ax.set_ylabel("Total Cognitive Complexity (PMD Method Sum)", fontsize=11)
-    ax.set_xlim(-3, df["commits_24m"].max() + 14)
-    ax.set_ylim(-15, df["pmd_cog_sum"].max() + 45)
-    fig.tight_layout()
-    return fig
 
 
 def make_code_smells_chart(smells_raw: pd.DataFrame, derived: pd.DataFrame | None = None) -> plt.Figure:
@@ -242,102 +111,6 @@ def make_code_smells_chart(smells_raw: pd.DataFrame, derived: pd.DataFrame | Non
     return fig
 
 
-def make_coupling_and_bus_factor_chart(coupling: pd.DataFrame, kl_df: pd.DataFrame, master: pd.DataFrame) -> plt.Figure:
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.5, 6.8))
-
-    # Left: Logical Coupling (>70% without direct architectural dependency)
-    no_dep = coupling[(coupling["has_direct_dep"] == False) & (coupling["is_module_info"] == False)].copy()
-    no_dep = no_dep.sort_values(["shared_commits", "max_confidence"], ascending=[True, True]).tail(12)
-    pair_labels = [f"{short_name(r.file_a)} <-> {short_name(r.file_b)}" for r in no_dep.itertuples()]
-
-    y_pos = np.arange(len(pair_labels))
-    h = 0.36
-    ax1.barh(y_pos + h / 2, no_dep["confidence_a_to_b"] * 100, height=h, label="Conf(A -> B) %", color="#3b7dd8")
-    ax1.barh(y_pos - h / 2, no_dep["confidence_b_to_a"] * 100, height=h, label="Conf(B -> A) %", color="#f39c12")
-    ax1.axvline(70, color="#c0392b", linestyle="--", linewidth=1.2, label="70% Threshold")
-
-    for i, r in enumerate(no_dep.itertuples()):
-        mx = max(r.confidence_a_to_b, r.confidence_b_to_a) * 100
-        ax1.text(mx + 1.5, i, f"{r.shared_commits} shared", va="center", fontsize=8, fontweight="bold")
-
-    ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(pair_labels, fontsize=8.5)
-    ax1.set_xlim(0, 112)
-    ax1.set_xlabel("Co-Change Confidence (%)", fontsize=10)
-    ax1.set_title(
-        f"Logical Coupling >70% Without Direct Dependency\n({len(no_dep)} Non-Manifest Production Pairs, human commits only)",
-        fontsize=11,
-        fontweight="bold",
-    )
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.09), ncol=3, fontsize=8.5, frameon=False)
-
-    # Right: Knowledge Loss Risk (Main Author Share vs Cognitive Complexity for SLOC >= 100)
-    m = master[
-        ~master["file_path"].str.endswith("module-info.java")
-        & ~master["file_path"].str.endswith("package-info.java")
-        & (master["scc_sloc"] >= 100)
-    ].copy()
-    active_m = m[m["main_author_active_6m"] == True]
-    inactive_m = m[m["main_author_active_6m"] == False]
-
-    ax2.scatter(
-        active_m["main_author_share"] * 100,
-        active_m["pmd_cog_sum"],
-        s=active_m["scc_sloc"] / 8.0 + 10,
-        alpha=0.45,
-        color="#4a90d9",
-        label="Main Author Active (<6m)",
-    )
-    ax2.scatter(
-        inactive_m["main_author_share"] * 100,
-        inactive_m["pmd_cog_sum"],
-        s=inactive_m["scc_sloc"] / 6.0 + 35,
-        alpha=0.88,
-        color="#d9381e",
-        edgecolors="black",
-        linewidths=0.7,
-        label="Main Author Inactive (>6m)",
-        zorder=5,
-    )
-    ax2.axvline(80, color="#7f8c8d", linestyle="--", linewidth=1.1)
-    ax2.text(81, m["pmd_cog_sum"].max() * 0.92, "High Concentration\n(>=80% 1 Author)", fontsize=8.5, color="#555555")
-
-    # Annotate notable BF=1 / inactive risk files with clean non-overlapping positions
-    highlight_offsets = {
-        "Authors.java": (-18, 8),
-        "DBMSConnectionUrl.java": (-22, 12),
-        "BibframeImporter.java": (-95, 38),
-        "CitationEntryReviewDialog.java": (-110, 12),
-        "DefinitionProvider.java": (-20, 26),
-        "PanelStep.java": (-20, -4),
-        "TooltipStep.java": (-20, -24),
-        "WalkthroughAction.java": (12, 24),
-    }
-    for r in m[m["file_path"].apply(lambda p: Path(p).name in highlight_offsets)].itertuples():
-        fname = Path(r.file_path).name
-        dx, dy = highlight_offsets[fname]
-        lbl = f"{short_name(r.file_path)} ({int(r.main_author_share*100)}%)"
-        ax2.annotate(
-            lbl,
-            xy=(r.main_author_share * 100, r.pmd_cog_sum),
-            xytext=(dx, dy),
-            textcoords="offset points",
-            ha="right" if dx < 0 else "left",
-            fontsize=7.8,
-            arrowprops=dict(arrowstyle="->", lw=0.7, color="#444444"),
-            bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="#cccccc", alpha=0.85),
-        )
-
-    ax2.set_title("Knowledge Loss Risk (SLOC >= 100): Ownership vs. Complexity\n(Bus Factor = 1 & Inactive Maintainers Highlighted)", fontsize=11, fontweight="bold")
-    ax2.set_xlabel("Main Author Commit Share (%, 24m)", fontsize=10)
-    ax2.set_ylabel("Cognitive Complexity (File Sum)", fontsize=10)
-    ax2.set_xlim(10, 108)
-    ax2.legend(loc="upper left", fontsize=8.5)
-
-    fig.tight_layout()
-    return fig
-
-
 def make_module_health_chart(master: pd.DataFrame) -> plt.Figure:
     df = master[
         master["module"].isin(["jablib", "jabgui", "jabsrv", "jabkit", "jabls"])
@@ -401,27 +174,26 @@ def main() -> None:
             pd.DataFrame({"Rule": "Feature Envy* (methods)", "file_path": fe["file_path"]}),
         ]
     )
-    hotspots = pd.read_csv(STAGE2_DIR / "stage2_hotspots_top25.csv")
-    coupling = pd.read_csv(STAGE2_DIR / "stage2_logical_coupling_gt70.csv")
-    kl_df = pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_risk.csv")
 
+    # Stage 1 overview charts (this module) + Stage 2 decision charts (generate_stage2_charts.py).
     figs = [
-        ("01_hotspot_matrix.png", make_hotspot_matrix(master, hotspots)),
         ("02_code_smell_distribution.png", make_code_smells_chart(smells_raw, derived)),
-        ("03_logical_coupling_and_bus_factor.png", make_coupling_and_bus_factor_chart(coupling, kl_df, master)),
         ("04_module_health_overview.png", make_module_health_chart(master)),
     ]
+    figs += generate_stage2_charts.build_all()
+    order = {name: i for i, name in enumerate(sorted(name for name, _ in figs))}
+    figs.sort(key=lambda nf: order[nf[0]])
 
     pdf_path = CHARTS_DIR / "jabref_audit_charts.pdf"
     with PdfPages(pdf_path) as pdf:
         for fname, fig in figs:
             out_png = CHARTS_DIR / fname
-            fig.savefig(out_png, bbox_inches="tight")
-            pdf.savefig(fig, bbox_inches="tight")
+            fig.savefig(out_png, bbox_inches="tight", facecolor="white")
+            pdf.savefig(fig, bbox_inches="tight", facecolor="white")
             plt.close(fig)
             print(f"Saved {out_png}")
 
-    print(f"Saved combined PDF: {pdf_path}")
+    print(f"Saved combined PDF: {pdf_path} ({len(figs)} pages)")
 
 
 if __name__ == "__main__":

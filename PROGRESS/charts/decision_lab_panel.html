@@ -1,0 +1,101 @@
+  <section id="panel-lab" class="panel">
+    <style>
+      .lab-grid { display: grid; grid-template-columns: 330px 1fr; gap: 18px; }
+      .lab-grid > div { min-width: 0; }
+      @media (max-width: 980px) { .lab-grid { grid-template-columns: 1fr; } }
+      .lab-ctl { display: flex; flex-direction: column; gap: 12px; }
+      .lab-ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 0.84rem; color: var(--muted); }
+      .lab-ctl label.chk { flex-direction: row; }
+      .lab-ctl .rowv { display: flex; justify-content: space-between; }
+      .lab-ctl .rowv strong { color: var(--text); }
+      .lab-ctl input[type=range] { width: 100%; accent-color: #38bdf8; padding: 0; }
+      .lab-state { font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; }
+      .lab-state.same { background: rgba(74,222,128,0.12); color: var(--ok); }
+      .lab-state.diff { background: rgba(251,191,36,0.14); color: var(--warn); }
+      .lab-funnel .fr { display: grid; grid-template-columns: 300px 1fr 70px; gap: 10px; align-items: center; font-size: 0.84rem; margin-bottom: 6px; }
+      .lab-funnel .ft { background: #0f172a; border-radius: 4px; height: 16px; overflow: hidden; }
+      .lab-funnel .ff { background: #38bdf8; height: 100%; }
+      .lab-funnel .fr.last .ff { background: #f87171; }
+      .lab-funnel .fv { text-align: right; font-weight: 700; }
+      .lab-note { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+      .delta-up { color: var(--ok); font-weight: 700; }
+      .delta-down { color: var(--danger); font-weight: 700; }
+      .lab-h { margin: 0 0 4px; font-size: 1.02rem; }
+    </style>
+
+    <div class="card">
+      <h3 class="lab-h">Decision Lab: change a Stage 2 threshold and see what changes</h3>
+      <div class="sub">Every number in the report comes from the settings marked <span class="badge b-ok">report setting</span>.
+        Move a control to test how sensitive a conclusion is; the green / amber box says whether you are still on the report setting.
+        Same formulas as <code>PROGRESS/stage2/analyze_stage2.py</code>; data: <code>stage2_hotspots_all.csv</code>,
+        <code>stage2_coupling_candidates.csv</code>, <code>stage2_knowledge_loss_all.csv</code>.</div>
+    </div>
+
+    <!-- 2.1 -->
+    <div class="card">
+      <h3 class="lab-h">Task 2.1 · Hotspot definition</h3>
+      <div class="lab-grid">
+        <div class="lab-ctl">
+          <label><span class="rowv">Weight: Cognitive Complexity <strong id="lab-wcog-v"></strong></span><input type="range" id="lab-wcog" min="0" max="1" step="0.05"></label>
+          <label><span class="rowv">Weight: SLOC <strong id="lab-wsloc-v"></strong></span><input type="range" id="lab-wsloc" min="0" max="1" step="0.05"></label>
+          <label><span class="rowv">Weight: CBO <strong id="lab-wcbo-v"></strong></span><input type="range" id="lab-wcbo" min="0" max="1" step="0.05"></label>
+          <label>Change-frequency window
+            <select id="lab-win"><option value="c24">24 months</option><option value="c12">12 months</option></select></label>
+          <label>Show top
+            <select id="lab-topn"><option>5</option><option selected>10</option><option>15</option><option>25</option></select></label>
+          <button class="btn" id="lab-hs-reset" type="button">Reset to report setting</button>
+          <div id="lab-hs-state" class="lab-state"></div>
+          <div class="lab-note">score = (w<sub>cog</sub>·n(Cog) + w<sub>sloc</sub>·n(SLOC) + w<sub>cbo</sub>·n(CBO)) / Σw × n(commits) × 100,
+            n(x) = log(1+x) / log(1+max). Report setting: 0.5 / 0.3 / 0.2, 24 months (M1).</div>
+        </div>
+        <div>
+          <div id="lab-hs-summary" class="sub" style="margin-bottom:8px;"></div>
+          <div class="table-wrap" style="max-height:470px;"><table id="lab-hs-table"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2 -->
+    <div class="card">
+      <h3 class="lab-h">Task 2.2 · Logical coupling thresholds</h3>
+      <div class="lab-grid">
+        <div class="lab-ctl">
+          <label><span class="rowv">Minimum shared commits (support) <strong id="lab-sup-v"></strong></span><input type="range" id="lab-sup" min="3" max="12" step="1"></label>
+          <label><span class="rowv">Co-change confidence &gt; <strong id="lab-conf-v"></strong></span><input type="range" id="lab-conf" min="0.5" max="0.95" step="0.05"></label>
+          <label class="chk"><input type="checkbox" id="lab-cross"> Cross-module pairs only</label>
+          <button class="btn" id="lab-cpl-reset" type="button">Reset to report setting</button>
+          <div id="lab-cpl-state" class="lab-state"></div>
+          <div class="lab-note">Universe: production, non-manifest pairs with &ge; 3 shared non-bulk commits and &ge; 50% confidence
+            (earlier funnel steps: 24,979 co-changed pairs, 24 test pairs and 5 manifest pairs removed at the report setting).
+            Confidence = shared / commits of a file; a pair passes when either direction is above the threshold.</div>
+        </div>
+        <div>
+          <div id="lab-cpl-funnel" class="lab-funnel"></div>
+          <div class="table-wrap" style="max-height:360px;margin-top:10px;"><table id="lab-cpl-table"></table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 -->
+    <div class="card">
+      <h3 class="lab-h">Task 2.3 · Knowledge-loss criteria</h3>
+      <div class="lab-grid">
+        <div class="lab-ctl">
+          <label><span class="rowv">Substantial: SLOC &ge; <strong id="lab-sloc-v"></strong></span><input type="range" id="lab-sloc" min="0" max="500" step="25"></label>
+          <label><span class="rowv">Complex: Cognitive sum &ge; <strong id="lab-cog-v"></strong></span><input type="range" id="lab-cog" min="0" max="60" step="1"></label>
+          <label><span class="rowv">… or CBO &ge; <strong id="lab-cbo-v"></strong></span><input type="range" id="lab-cbo" min="0" max="40" step="1"></label>
+          <label><span class="rowv">Owner share (24m, non-bulk) &ge; <strong id="lab-own-v"></strong></span><input type="range" id="lab-own" min="0.5" max="1" step="0.05"></label>
+          <label class="chk"><input type="checkbox" id="lab-conf-at"> Require whole-history confirmation (same owner, same share threshold)</label>
+          <label class="chk"><input type="checkbox" id="lab-inact"> Owner inactive &gt; 6 months</label>
+          <button class="btn" id="lab-kl-reset" type="button">Reset to report setting</button>
+          <div id="lab-kl-state" class="lab-state"></div>
+          <div class="lab-note">Report setting: SLOC &ge; 100, Cognitive &ge; 10 or CBO &ge; 11 (both P75), owner &ge; 80%, the same owner confirmed over the whole
+            (rename-following) history, owner inactive for more than 182 days.</div>
+        </div>
+        <div>
+          <div id="lab-kl-funnel" class="lab-funnel"></div>
+          <div class="table-wrap" style="max-height:360px;margin-top:10px;"><table id="lab-kl-table"></table></div>
+        </div>
+      </div>
+    </div>
+  </section>

@@ -1,0 +1,10 @@
+area,pattern,files,sloc,best_hotspot_rank,files_in_hotspot_quadrant,distinct_commits_24m,cog_sum,max_method_cog,god_classes,shotgun_surgery_files,hidden_coupling_pairs,knowledge_loss_files,inactive_owner_files,duplicated_lines,signal_hotspot,signal_change_coupling,signal_design_smell,signal_knowledge_loss,signal_duplication,signals_hit
+Preferences subsystem,/logic/preferences/|/gui/preferences/|/migrations/PreferencesMigrations,100,16451,1,9,253,1330,39,8,5,1,1,0,0,True,True,True,True,False,4
+Citation relations tab,/citationrelationtab/,7,1921,5,2,57,196,22,3,0,0,1,0,47,True,False,True,True,True,4
+LibraryTab,/gui/LibraryTab\.java$,1,1217,2,1,65,137,23,1,1,0,0,0,0,True,True,True,False,False,3
+External file import (ImportHandler),/gui/externalfiles/ImportHandler\.java$,1,738,6,1,43,205,72,1,1,0,0,0,0,True,True,True,False,False,3
+Legacy import parsers,/importer/fileformat/(MedlineImporter|RisImporter|ModsImporter|BibtexParser)\.java$|/BracketedPattern\.java$,5,3914,8,5,54,1760,304,5,1,0,0,0,0,True,True,True,False,False,3
+Git integration,/git/,61,4459,43,1,51,444,22,1,0,6,2,0,0,False,True,True,True,False,3
+Guided walkthrough,/gui/walkthrough/,42,3968,141,0,33,455,25,0,0,0,5,3,326,False,False,True,True,True,3
+Main window (JabRefFrame),/gui/frame/JabRefFrame(ViewModel)?\.java$,2,1307,4,2,76,182,23,1,0,0,0,0,0,True,False,True,False,False,2
+Language server (jabls),^jabls/,18,1201,309,0,23,144,24,0,0,0,3,3,0,False,False,False,True,False,1

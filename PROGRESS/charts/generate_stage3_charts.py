@@ -1,7 +1,9 @@
-"""Stage 3.2 charts: the evidence behind two refactoring proposals, drawn from PROGRESS/stage3/.
+"""Stage 3.2 / 3.3 charts: the evidence behind two refactoring proposals, drawn from PROGRESS/stage3/.
 
 11_preferences_injection.png   R1.2: how classes receive preferences per layer, and how many groups a consumer reads
 12_git_pull_protocol.png       R2.1: the pull protocol is assembled in three UI places, not in the same order
+13_coverage_risk.png           3.3: unit-test coverage of the issue areas and of the code each refactoring changes
+14_prioritization_matrix.png   3.3: cost vs. impact, coloured by risk
 
 Style and palette are shared with generate_stage2_charts.py (validated palette, no dual axes, direct labels).
 Run:  .venv/Scripts/python PROGRESS/charts/generate_stage3_charts.py   (also called by generate_visuals.py)
@@ -25,13 +27,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE3_DIR = REPO_ROOT / "PROGRESS" / "stage3"
 CHARTS_DIR = REPO_ROOT / "PROGRESS" / "charts"
 LIGHT_BLUE = RANK_RAMP[3]
+RISK_COLORS = {1: RANK_RAMP[3], 2: RANK_RAMP[1], 3: RANK_RAMP[0]}  # ordinal: light = low risk, dark = high risk
+RISK_NAMES = {1: "low", 2: "medium", 3: "high"}
 
 
 def load() -> dict:
-    return {
+    d = {
         "scope": json.loads((STAGE3_DIR / "refactoring_scope.json").read_text(encoding="utf-8")),
         "steps": pd.read_csv(STAGE3_DIR / "refactoring_git_pull_steps.csv"),
     }
+    if (STAGE3_DIR / "prioritization.csv").exists():
+        d["prio"] = pd.read_csv(STAGE3_DIR / "prioritization.csv")
+        d["prio_json"] = json.loads((STAGE3_DIR / "prioritization.json").read_text(encoding="utf-8"))
+    return d
 
 
 def preferences_injection(d: dict) -> plt.Figure:
@@ -94,6 +102,98 @@ def preferences_injection(d: dict) -> plt.Figure:
     return fig
 
 
+def coverage_risk(d: dict) -> plt.Figure:
+    pr = d["prio"]
+    areas = d["prio_json"]["area_line_coverage"]
+    mods = d["prio_json"]["module_line_coverage"]
+    fig, (a, b) = plt.subplots(1, 2, figsize=(15, 6), gridspec_kw={"width_ratios": [1, 1], "wspace": 0.62})
+
+    # A: coverage of the areas behind the three issues, with the module averages as reference
+    names = list(areas.keys())
+    vals = [areas[n]["line_coverage"] or 0 for n in names]
+    lines = [areas[n]["executable_lines"] for n in names]
+    y = range(len(names))
+    a.barh(y, vals, color=BLUE, height=0.56, edgecolor="white", linewidth=2)
+    for i, (v, n) in enumerate(zip(vals, lines)):
+        a.text(v + 0.01, i, f"{v:.0%}  ({n:,} lines)", va="center", fontsize=9.5, color=INK)
+    for m, v in mods.items():
+        a.axvline(v, color=AXIS, lw=1, ls="--", zorder=0)
+        a.text(v, -0.62, f"{m} {v:.0%}", ha="center", va="bottom", fontsize=8.5, color=INK2)
+    a.set_yticks(list(y), names)
+    a.set_ylim(len(names) - 0.5, -1)
+    a.set_xlim(0, 1)
+    a.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    a.grid(axis="y", visible=False)
+    a.set_axisbelow(True)
+    a.set_xlabel("Line coverage by unit tests (JaCoCo)")
+    a.set_title("A · Coverage of the code behind the three issues\n(dashed: module averages)", loc="left")
+
+    # B: coverage of the code each refactoring changes, against the risk thresholds
+    sub = pr[pr.touched_line_coverage.notna()].sort_values("touched_line_coverage")
+    yb = range(len(sub))
+    cols = [RISK_COLORS[int(r)] for r in sub.risk]
+    b.barh(yb, sub.touched_line_coverage, color=cols, height=0.56, edgecolor="white", linewidth=2)
+    for i, r in enumerate(sub.itertuples()):
+        b.text(r.touched_line_coverage + 0.01, i, f"{r.touched_line_coverage:.0%} · risk {RISK_NAMES[int(r.risk)]}", va="center", fontsize=9.5, color=INK)
+    for x, lab in ((0.30, "30%"), (0.60, "60%")):
+        b.axvline(x, color=AXIS, lw=1, ls="--", zorder=0)
+        b.text(x, -0.75, lab, ha="center", fontsize=8.5, color=INK2)
+    b.set_yticks(list(yb), [f"{r.id}  {r.short_name}" for r in sub.itertuples()])
+    b.set_xlim(0, 1)
+    b.set_ylim(len(sub) - 0.5, -1)
+    b.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    b.grid(axis="y", visible=False)
+    b.set_axisbelow(True)
+    b.set_xlabel("Line coverage of the classes the refactoring changes")
+    b.set_title("B · Risk: how well the changed code is protected\n(refactorings that change production code)", loc="left")
+    fig.suptitle("3.3 · Unit-test coverage decides the risk of each refactoring",
+                 fontsize=12.5, fontweight="bold", color=INK, y=1.02)
+    fig.text(0.5, 0.955, "Risk rule: high < 30% < medium < 60% <= low; a user-visible behaviour that must be decided raises risk to at least medium. "
+             "Unit tests only (no fetcher / database suites).", ha="center", fontsize=9.5, color=INK2)
+    return fig
+
+
+def short_title(s: str, n: int = 46) -> str:
+    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+
+
+def prioritization_matrix(d: dict) -> plt.Figure:
+    pr = d["prio"]
+    fig, ax = plt.subplots(figsize=(13, 7))
+    ax.set_xlim(0.5, 3.5)
+    ax.set_ylim(0.5, 3.5)
+    zones = [((0.5, 1.5), (1.5, 3.5), "QUICK WINS", "#eef6ff"), ((1.5, 3.5), (1.5, 3.5), "STRATEGIC", "#f6f6f6"),
+             ((0.5, 1.5), (0.5, 1.5), "FILL-INS", "white"), ((1.5, 3.5), (0.5, 1.5), "LATER", "white")]
+    for (x0, x1), (y0, y1), lab, col in zones:
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, color=col, zorder=0, lw=0))
+        ax.text(x0 + 0.04, y1 - 0.06, lab, fontsize=10, fontweight="bold", color=INK2, va="top", zorder=1)
+    ax.axvline(1.5, color=AXIS, lw=1)
+    ax.axhline(1.5, color=AXIS, lw=1)
+    cells = {}
+    for r in pr.itertuples():
+        cells.setdefault((r.cost, r.impact), []).append(r)
+    for (cx, cy), items in cells.items():
+        n = len(items)
+        for k, r in enumerate(sorted(items, key=lambda r: r.priority_rank)):
+            dy = (k - (n - 1) / 2) * 0.2
+            x, y = cx - 0.4, cy - dy
+            ax.scatter([x], [y], s=150, color=RISK_COLORS[int(r.risk)], zorder=3, edgecolors="white", linewidths=1.5)
+            ax.text(x + 0.07, y, f"{r.id}  {r.short_name}", va="center", fontsize=9.2, color=INK, zorder=4)
+    ax.set_xticks([1, 2, 3], ["S\n<= 5 files, one PR", "M\n6-30 files or cross-module API", "L\n> 30 files, many PRs"])
+    ax.set_yticks([1, 2, 3], ["1 local /\ninternal", "2 removes a cause\nbehind a Stage 2 signal /\nuser-visible", "3 #1 hotspot's churn /\nuser data or\nfirst-run experience"])
+    ax.set_xlabel("Cost (effort)")
+    ax.set_ylabel("Impact: higher of technical and business")
+    ax.grid(False)
+    handles = [plt.Line2D([], [], marker="o", ls="", markersize=10, color=RISK_COLORS[k]) for k in (1, 2, 3)]
+    ax.legend(handles, [f"risk {RISK_NAMES[k]}" for k in (1, 2, 3)], loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3)
+    fig.suptitle("3.3 · Prioritisation: cost vs. impact, coloured by risk (unit-test coverage of the changed code)",
+                 fontsize=12.5, fontweight="bold", color=INK, y=0.99)
+    fig.text(0.5, 0.935, "Scores follow the written rules in prioritization.py / SUMMARY 3.3. Within a cell, items are ordered by priority rank.",
+             ha="center", fontsize=9.5, color=INK2)
+    fig.subplots_adjust(top=0.9, bottom=0.2, left=0.15, right=0.98)
+    return fig
+
+
 STEP_ORDER = [
     "Fetch and compute the merge plan",
     "Apply automatic changes to the library",
@@ -144,13 +244,15 @@ def git_pull_protocol(d: dict) -> plt.Figure:
 FIGURES = [
     ("11_preferences_injection.png", preferences_injection),
     ("12_git_pull_protocol.png", git_pull_protocol),
+    ("13_coverage_risk.png", coverage_risk),
+    ("14_prioritization_matrix.png", prioritization_matrix),
 ]
 
 
 def build_all() -> list[tuple[str, plt.Figure]]:
     style()
     d = load()
-    return [(name, fn(d)) for name, fn in FIGURES]
+    return [(name, fn(d)) for name, fn in FIGURES if "prio" in d or name < "13"]
 
 
 def main() -> None:

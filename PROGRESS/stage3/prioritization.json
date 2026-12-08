@@ -1,0 +1,387 @@
+{
+  "module_line_coverage": {
+    "jablib": 0.645,
+    "jabgui": 0.41,
+    "jabls": 0.058
+  },
+  "test_runs": {
+    "jablib": {
+      "test_classes": 592,
+      "tests": 12486,
+      "skipped": 39,
+      "failed_or_error": 1
+    },
+    "jabgui": {
+      "test_classes": 237,
+      "tests": 2116,
+      "skipped": 32,
+      "failed_or_error": 11
+    },
+    "jabls": {
+      "test_classes": 2,
+      "tests": 3,
+      "skipped": 0,
+      "failed_or_error": 0
+    }
+  },
+  "area_line_coverage": {
+    "preferences hubs": {
+      "files_with_coverage_data": 2,
+      "files_requested": 2,
+      "executable_lines": 1988,
+      "line_coverage": 0.19,
+      "untested_files": 0,
+      "per_file": "JabRefGuiPreferences 8% of 648; JabRefCliPreferences 24% of 1340"
+    },
+    "git UI (jabgui gui.git)": {
+      "files_with_coverage_data": 15,
+      "files_requested": 15,
+      "executable_lines": 911,
+      "line_coverage": 0.257,
+      "untested_files": 9,
+      "per_file": ""
+    },
+    "git logic (jablib logic.git)": {
+      "files_with_coverage_data": 41,
+      "files_requested": 41,
+      "executable_lines": 1200,
+      "line_coverage": 0.782,
+      "untested_files": 3,
+      "per_file": ""
+    },
+    "walkthrough": {
+      "files_with_coverage_data": 39,
+      "files_requested": 39,
+      "executable_lines": 2295,
+      "line_coverage": 0.174,
+      "untested_files": 23,
+      "per_file": ""
+    },
+    "welcome tab": {
+      "files_with_coverage_data": 18,
+      "files_requested": 18,
+      "executable_lines": 849,
+      "line_coverage": 0.112,
+      "untested_files": 14,
+      "per_file": ""
+    },
+    "language server (jabls)": {
+      "files_with_coverage_data": 18,
+      "files_requested": 18,
+      "executable_lines": 584,
+      "line_coverage": 0.058,
+      "untested_files": 16,
+      "per_file": ""
+    }
+  },
+  "rules": {
+    "cost": {
+      "1": "S: <= 5 production files, one pull request, no API change between modules",
+      "2": "M: 6-30 files, or an API change between modules, or a new test suite for ~10 classes",
+      "3": "L: > 30 files or a migration in many pull requests"
+    },
+    "risk": {
+      "1": "low: process or test-only change, or changed code has >= 60% line coverage",
+      "2": "medium: 30-60% line coverage, or a user-visible behaviour must be decided",
+      "3": "high: < 30% line coverage of the changed code"
+    },
+    "technical_impact": {
+      "1": "local: one class or a duplicate",
+      "2": "removes a cause behind a Stage 2 signal (hidden coupling, Bus Factor 1, ISP violation on >= 50 files)",
+      "3": "removes the cause behind the #1 hotspot's churn (most of its commits)"
+    },
+    "business_impact": {
+      "1": "internal only",
+      "2": "user-visible: messages, behaviour consistency, or a feature users see keeps evolving safely",
+      "3": "user data correctness, or every new user's first-run experience"
+    }
+  },
+  "waves": {
+    "1": {
+      "name": "Now: cheap and independent",
+      "items": [
+        "R3.1",
+        "R3.4",
+        "R2.4",
+        "R2.2"
+      ]
+    },
+    "2": {
+      "name": "Safety nets for the strategic work",
+      "items": [
+        "R3.2"
+      ]
+    },
+    "3": {
+      "name": "Strategic refactoring",
+      "items": [
+        "R2.1",
+        "R1.1",
+        "R1.2"
+      ]
+    },
+    "4": {
+      "name": "Follow-ups and fill-ins",
+      "items": [
+        "R2.3",
+        "R1.3",
+        "R3.3"
+      ]
+    }
+  },
+  "prioritization": [
+    {
+      "id": "R3.1",
+      "issue": "#3",
+      "refactoring": "Hand over ownership of each orphaned feature",
+      "short_name": "Named owners + CODEOWNERS",
+      "cost": 1,
+      "cost_reason": "naming owners + CODEOWNERS file",
+      "risk": 1,
+      "risk_reason": "process change",
+      "touched_line_coverage": NaN,
+      "technical_impact": 2,
+      "technical_reason": "removes Bus Factor 1 with inactive owner for 7 of 9 files (3 features)",
+      "business_impact": 3,
+      "business_reason": "walkthrough and welcome tab are every new user's first run",
+      "impact": 3,
+      "quadrant": "Quick win",
+      "depends_on": "",
+      "mitigation": "",
+      "wave": 1,
+      "wave_name": "Now: cheap and independent",
+      "quadrant_changes_if_one_score_moves": "cost +1 -> Strategic",
+      "priority_rank": 1
+    },
+    {
+      "id": "R2.1",
+      "issue": "#2",
+      "refactoring": "Run the pull use case in the logic layer",
+      "short_name": "Pull use case in the logic layer",
+      "cost": 2,
+      "cost_reason": "new service method across jablib/jabgui, 3 call sites, threading",
+      "risk": 3,
+      "risk_reason": "24% line coverage of the changed code; order of 'apply automatic changes' vs. 'resolve conflicts' must be decided (it differs today)",
+      "touched_line_coverage": 0.245,
+      "technical_impact": 2,
+      "technical_reason": "removes the hidden-coupling cluster (6 of 10 pairs)",
+      "business_impact": 3,
+      "business_reason": "manual and automatic pull leave different library states on cancel",
+      "impact": 3,
+      "quadrant": "Strategic",
+      "depends_on": "service-level pull tests with a stub strategy",
+      "mitigation": "service-level pull tests first (up to date, fast-forward, merge, conflicts resolved, cancelled); decide the step order",
+      "wave": 3,
+      "wave_name": "Strategic refactoring",
+      "quadrant_changes_if_one_score_moves": "cost -1 -> Quick win",
+      "priority_rank": 2
+    },
+    {
+      "id": "R1.1",
+      "issue": "#1",
+      "refactoring": "Move each settings group out of the hub into its feature",
+      "short_name": "Preference groups move to their features",
+      "cost": 3,
+      "cost_reason": "migration of 60 feature regions (2,971 lines) in many PRs",
+      "risk": 3,
+      "risk_reason": "19% line coverage of the changed code",
+      "touched_line_coverage": 0.19,
+      "technical_impact": 3,
+      "technical_reason": "removes the reason for 91% of hub commits (69 of 76)",
+      "business_impact": 1,
+      "business_reason": "internal; settings behaviour unchanged by design",
+      "impact": 3,
+      "quadrant": "Strategic",
+      "depends_on": "round-trip test per group before it moves",
+      "mitigation": "write a save/load round-trip test for each group before moving it; keys stay unchanged",
+      "wave": 3,
+      "wave_name": "Strategic refactoring",
+      "quadrant_changes_if_one_score_moves": "",
+      "priority_rank": 3
+    },
+    {
+      "id": "R2.4",
+      "issue": "#2",
+      "refactoring": "Guard the boundary with an architecture rule",
+      "short_name": "ArchUnit rule for gui.git",
+      "cost": 1,
+      "cost_reason": "one ArchUnit rule (after R2.1)",
+      "risk": 1,
+      "risk_reason": "adds a test rule",
+      "touched_line_coverage": NaN,
+      "technical_impact": 2,
+      "technical_reason": "keeps the coupling from returning (GitAutoSync shows it can)",
+      "business_impact": 1,
+      "business_reason": "internal",
+      "impact": 2,
+      "quadrant": "Quick win",
+      "depends_on": "R2.1 for a strict rule; earlier with the 6 known violations frozen (ArchUnit FreezingArchRule)",
+      "mitigation": "",
+      "wave": 1,
+      "wave_name": "Now: cheap and independent",
+      "quadrant_changes_if_one_score_moves": "cost +1 -> Strategic; technical -1 -> Fill-in",
+      "priority_rank": 4
+    },
+    {
+      "id": "R3.4",
+      "issue": "#3",
+      "refactoring": "Make large feature contributions hand-over-ready",
+      "short_name": "PR checklist for new features",
+      "cost": 1,
+      "cost_reason": "PR template change",
+      "risk": 1,
+      "risk_reason": "process change",
+      "touched_line_coverage": NaN,
+      "technical_impact": 2,
+      "technical_reason": "prevents new orphaned features",
+      "business_impact": 1,
+      "business_reason": "internal",
+      "impact": 2,
+      "quadrant": "Quick win",
+      "depends_on": "",
+      "mitigation": "",
+      "wave": 1,
+      "wave_name": "Now: cheap and independent",
+      "quadrant_changes_if_one_score_moves": "cost +1 -> Strategic; technical -1 -> Fill-in",
+      "priority_rank": 5
+    },
+    {
+      "id": "R2.2",
+      "issue": "#2",
+      "refactoring": "Translate Git failures in one place",
+      "short_name": "One Git failure mapping",
+      "cost": 1,
+      "cost_reason": "3 UI files + one exception type",
+      "risk": 3,
+      "risk_reason": "5% line coverage of the changed code",
+      "touched_line_coverage": 0.053,
+      "technical_impact": 1,
+      "technical_reason": "5 handlers -> 1",
+      "business_impact": 2,
+      "business_reason": "consistent Git error messages",
+      "impact": 2,
+      "quadrant": "Quick win",
+      "depends_on": "",
+      "mitigation": "unit-test the new mapping class; today's handlers are not tested at all",
+      "wave": 1,
+      "wave_name": "Now: cheap and independent",
+      "quadrant_changes_if_one_score_moves": "cost +1 -> Strategic; business -1 -> Fill-in",
+      "priority_rank": 6
+    },
+    {
+      "id": "R3.2",
+      "issue": "#3",
+      "refactoring": "Encode the absent author's knowledge: characterisation tests and a developer how-to",
+      "short_name": "Characterisation tests + how-to",
+      "cost": 2,
+      "cost_reason": "tests for ~10 classes + one how-to page",
+      "risk": 1,
+      "risk_reason": "adds tests and docs",
+      "touched_line_coverage": NaN,
+      "technical_impact": 2,
+      "technical_reason": "encodes the absent authors' knowledge (jabls 2 of 20 classes tested)",
+      "business_impact": 2,
+      "business_reason": "language server keeps working for editor users",
+      "impact": 2,
+      "quadrant": "Strategic",
+      "depends_on": "",
+      "mitigation": "",
+      "wave": 2,
+      "wave_name": "Safety nets for the strategic work",
+      "quadrant_changes_if_one_score_moves": "cost -1 -> Quick win",
+      "priority_rank": 7
+    },
+    {
+      "id": "R1.2",
+      "issue": "#1",
+      "refactoring": "Inject the settings group a class needs, not the whole preferences object",
+      "short_name": "Inject a group, not the whole object",
+      "cost": 3,
+      "cost_reason": "229 consumer files, class by class",
+      "risk": 2,
+      "risk_reason": "33% line coverage of the changed code",
+      "touched_line_coverage": 0.33,
+      "technical_impact": 2,
+      "technical_reason": "ISP violation on 304 files; dependencies become visible and testable",
+      "business_impact": 1,
+      "business_reason": "internal",
+      "impact": 2,
+      "quadrant": "Strategic",
+      "depends_on": "done group by group with R1.1",
+      "mitigation": "constructor change only; compile errors show every call site",
+      "wave": 3,
+      "wave_name": "Strategic refactoring",
+      "quadrant_changes_if_one_score_moves": "technical -1 -> Later",
+      "priority_rank": 8
+    },
+    {
+      "id": "R2.3",
+      "issue": "#2",
+      "refactoring": "Share the action preconditions by composition",
+      "short_name": "Shared action preconditions",
+      "cost": 1,
+      "cost_reason": "4 UI files",
+      "risk": 2,
+      "risk_reason": "37% line coverage of the changed code",
+      "touched_line_coverage": 0.374,
+      "technical_impact": 1,
+      "technical_reason": "5 copies -> 1",
+      "business_impact": 1,
+      "business_reason": "internal",
+      "impact": 1,
+      "quadrant": "Fill-in (do when touching the code)",
+      "depends_on": "do in the same pull requests as R2.1 / R2.2",
+      "mitigation": "covered by the R2.1 / R2.2 tests of the same actions",
+      "wave": 4,
+      "wave_name": "Follow-ups and fill-ins",
+      "quadrant_changes_if_one_score_moves": "cost +1 -> Later; technical +1 -> Quick win; business +1 -> Quick win",
+      "priority_rank": 9
+    },
+    {
+      "id": "R3.3",
+      "issue": "#3",
+      "refactoring": "Remove the PanelStep / TooltipStep clone",
+      "short_name": "Remove the PanelStep / TooltipStep clone",
+      "cost": 1,
+      "cost_reason": "2 files",
+      "risk": 3,
+      "risk_reason": "0% line coverage of the changed code",
+      "touched_line_coverage": 0.0,
+      "technical_impact": 1,
+      "technical_reason": "326 duplicated lines -> 0",
+      "business_impact": 1,
+      "business_reason": "internal",
+      "impact": 1,
+      "quadrant": "Fill-in (do when touching the code)",
+      "depends_on": "R3.2 (tests of the walkthrough steps) and R3.1 (an owner to review it)",
+      "mitigation": "only after R3.2 adds tests of the walkthrough steps",
+      "wave": 4,
+      "wave_name": "Follow-ups and fill-ins",
+      "quadrant_changes_if_one_score_moves": "cost +1 -> Later; technical +1 -> Quick win; business +1 -> Quick win",
+      "priority_rank": 10
+    },
+    {
+      "id": "R1.3",
+      "issue": "#1",
+      "refactoring": "Compose GUI and CLI preferences instead of inheriting",
+      "short_name": "GUI preferences by delegation",
+      "cost": 2,
+      "cost_reason": "2 classes, but composition roots change; depends on R1.1",
+      "risk": 3,
+      "risk_reason": "19% line coverage of the changed code",
+      "touched_line_coverage": 0.19,
+      "technical_impact": 1,
+      "technical_reason": "12% of CLI-hub commits change both hubs",
+      "business_impact": 1,
+      "business_reason": "internal",
+      "impact": 1,
+      "quadrant": "Later",
+      "depends_on": "R1.1",
+      "mitigation": "after R1.1, the hubs are thin and covered by the round-trip tests",
+      "wave": 4,
+      "wave_name": "Follow-ups and fill-ins",
+      "quadrant_changes_if_one_score_moves": "cost -1 -> Fill-in; technical +1 -> Strategic; business +1 -> Strategic",
+      "priority_rank": 11
+    }
+  ]
+}

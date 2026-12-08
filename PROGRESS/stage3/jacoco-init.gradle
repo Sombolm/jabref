@@ -1,0 +1,35 @@
+// Stage 3.3: measure unit-test coverage with JaCoCo without changing JabRef's build files.
+// JabRef's own JaCoCo set-up is commented out (jablib/build.gradle.kts) and the CI coverage job is disabled.
+//
+// Usage (repository root):
+//   ./gradlew --init-script PROGRESS/stage3/jacoco-init.gradle --continue \
+//       :jabls:test :jabls:jacocoTestReport :jablib:test :jablib:jacocoTestReport :jabgui:test :jabgui:jacocoTestReport
+//
+// Only the default `test` task runs (unit tests). Fetcher, database and other tagged suites that need network or
+// services are not part of it. Test failures do not stop the run: coverage is recorded for every test that ran.
+
+def modules = [':jablib', ':jabgui', ':jabls'] as Set
+
+allprojects { p ->
+    if (!modules.contains(p.path)) {
+        return
+    }
+    p.pluginManager.withPlugin('java') {
+        p.pluginManager.apply('jacoco')
+        p.jacoco { toolVersion = '0.8.14' }   // first release that supports class files of Java 25
+        p.tasks.withType(Test).configureEach {
+            ignoreFailures = true
+            // LocalizationConsistencyTest (jablib) loads every FXML file off the JavaFX thread; on this machine it
+            // deadlocked in JavaFX class initialisation (StyleableObjectProperty) with the FX application thread and
+            // hung the run for 30 min. It checks translation keys, not behaviour, so it is excluded from the measurement.
+            filter { excludeTestsMatching '*LocalizationConsistencyTest' }
+        }
+        p.tasks.withType(JacocoReport).configureEach {
+            reports {
+                csv.required = true
+                xml.required = false
+                html.required = false
+            }
+        }
+    }
+}

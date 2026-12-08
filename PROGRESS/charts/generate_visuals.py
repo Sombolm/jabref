@@ -4,7 +4,7 @@ Outputs (saved in PROGRESS/charts/):
 - 02_code_smell_distribution.png         Stage 1 smell distribution (PMD + derived Shotgun Surgery / Feature Envy)
 - 04_module_health_overview.png          Stage 1 module comparison
 - 01, 05-10 (Stage 2 decision charts)    produced by generate_stage2_charts.py
-- 11-12 (Stage 3.2 refactoring evidence) produced by generate_stage3_charts.py
+- 11-14 (Stage 3.2 refactoring evidence, 3.3 coverage and prioritisation) produced by generate_stage3_charts.py
 - jabref_audit_charts.pdf                all of the above, in file-name order
 """
 

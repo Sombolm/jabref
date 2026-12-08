@@ -73,6 +73,7 @@ Select **top 3 to 5 most critical issues** from Stage 2:
   - [x] Task 2.3: Knowledge Loss Risk (non-bulk, rename-following ownership; funnel 2,291 -> 604 -> 558 -> 146 -> 63 -> `9` files whose same >= 80% owner is inactive > 6m: walkthrough/welcome (Yubo Cao) and `jabls` (Philip); component Bus Factor: 28 of 110 packages = 1, 6 with inactive owner; earlier `Authors.java` / lead-maintainer BF=1 claims corrected)
   - [x] Bridge: Stage 3 candidate matrix (`stage2_stage3_candidates.csv`, 9 areas x 5 signals; Preferences subsystem and Citation relations tab hit 4/5)
 - [ ] **Stage 3: Root Cause Analysis (RCA) & Action Plan**
+  - [x] 3.0: Issue selection (3 issues, one per risk type: #1 Preferences subsystem (2.1), #2 Git integration hidden coupling (2.2), #3 orphaned features walkthrough/welcome + `jabls` (2.3); GUI hotspots `LibraryTab` / `JabRefFrame` / `CitationRelationsTab` get a pattern check after deep-dive #1, since same symptoms do not prove the same cause)
   - [ ] Task 3.1: Symptoms vs. Root Causes (Top 3–5 issues)
   - [ ] Task 3.2: Refactoring Solutions
   - [ ] Task 3.3: Prioritization (test coverage check + impact)

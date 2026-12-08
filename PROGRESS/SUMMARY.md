@@ -446,4 +446,47 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
 
 ## Stage 3: Root Cause Analysis & Refactoring Plan
 
-*Status: Pending*
+*Status: in progress. 3.0 (issue selection) done; 3.1 deep-dives next; 3.3 (test coverage, prioritisation) at the end.*
+
+### 3.0 Selection of the Issues for the Deep-Dive
+
+**Decision: 3 issues, one per type of risk found in Stage 2.** The assignment allows 3–5 issues. Three issues of different types give deeper analyses and recommendations that do not repeat each other.
+
+**Selection criteria:**
+1. **Converging evidence:** each issue is backed by ≥ 2 independent Stage 2 signals (`stage2_stage3_candidates.csv`).
+2. **Coverage:** together the issues cover all three Stage 2 analyses (2.1 hotspots, 2.2 hidden coupling, 2.3 knowledge loss).
+3. **Within each type, the strongest case:** ranked by evidence first, then by change frequency, since frequent change means the cost is paid most often.
+
+| # | Type of risk | Issue | Why this one represents its type |
+| :---: | :--- | :--- | :--- |
+| **1** | Cost of change (hotspot, 2.1) | **Preferences subsystem**: `JabRefCliPreferences`, `JabRefGuiPreferences`, `PreferencesMigrations` | Hotspots #1 and #3 under all 6 definitions; 253 distinct commits in 24 months; 8 God classes; 5 Shotgun Surgery files; 4 of 5 signals |
+| **2** | Hidden coupling (2.2) | **Git integration** (`jabgui` ↔ `jablib`) | 6 of the 10 hidden-coupling pairs; the only cluster rather than a single pair; 4 of its pairs cross the module boundary despite the `GitSyncService` layer |
+| **3** | Knowledge loss (2.3) | **Orphaned features**: guided walkthrough / welcome screen (Yubo Cao) and language server `jabls` (Philip) | 7 of the 9 files whose only owner has been inactive > 6 months; confirmed at package level (6 packages with Bus Factor 1 and an inactive owner); 326 duplicated lines in the walkthrough |
+
+**Not deep-dived, but kept in the report:**
+
+| Area | Stage 2 evidence | Handling |
+| :--- | :--- | :--- |
+| `LibraryTab` (#2), `JabRefFrame` (#4), `CitationRelationsTab` (#5) | Same symptoms as issue #1: God class, high churn, many authors | **Pattern check** after deep-dive #1 (see below); own roadmap items |
+| Import path: `ImportHandler` (#6, robust 6/6), legacy parsers | Method Cognitive 72 (`ImportHandler`) and 304 (`RisImporter`, one method); importer packages are #1 and #2 at package level | Roadmap item (latent debt / complexity) |
+| OpenOffice integration | Complex packages with Bus Factor 1 and **active** owners | Note under issue #3 (future, not current, risk) |
+
+**Same symptoms ≠ same cause.**
+- The three GUI hotspots share the *measured symptoms* of issue #1: God class, high churn, many authors, LCOM* ≥ 0.88.
+- That they share its *root cause* is a **hypothesis, not a finding**. The data already shows one difference: `LibraryTab` is used by **58** classes (static fan-in), whereas `JabRefGuiPreferences`, `JabRefFrame` and `CitationRelationsTab` are used by 1–2. `LibraryTab` may therefore be a central API / coupling hub rather than a class that features are appended to.
+- **Planned check:** the evidence that identifies the root cause in deep-dive #1 will be measured on the three GUI classes with the same indicators. Each class then gets one of three verdicts: *same pattern confirmed*, *partly*, or *different cause*.
+
+| File | Hotspot rank | Commits 24m | Authors | SLOC | Cog. sum | WMC | CBO | Static fan-in | Static fan-out | LCOM* |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `JabRefCliPreferences` | 1 | 119 | 45 | 2,246 | 218 | 302 | 104 | 10 | 84 | 0.99 |
+| `JabRefGuiPreferences` | 3 | 69 | 33 | 1,130 | 118 | 126 | 46 | 2 | 56 | 0.98 |
+| `LibraryTab` | 2 | 65 | 19 | 1,217 | 137 | 188 | 102 | **58** | 92 | 0.94 |
+| `JabRefFrame` | 4 | 63 | 31 | 833 | 114 | 98 | 78 | 2 | 54 | 0.88 |
+| `CitationRelationsTab` | 5 | 53 | 31 | 911 | 96 | 106 | 71 | 1 | 50 | 0.89 |
+
+**Order of work:**
+1. 3.1 symptoms vs. root causes for issues #1–#3, plus the pattern check.
+2. 3.2 refactoring proposals.
+3. 3.3 prioritisation, including test coverage of the selected code.
+
+Test coverage is used only for ranking by cost and risk, so it is measured last.

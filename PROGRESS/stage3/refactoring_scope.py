@@ -303,37 +303,36 @@ def orphaned() -> dict:
 # ----------------------------------------------------------------------------------------------------------------
 def catalog(p: dict, g: dict, o: dict) -> pd.DataFrame:
     cli, gui, c = p["cli_hub"], p["gui_hub"], p["consumers"]
+    # commit-based baselines exclude the finished per-group reset/import series (resolved at the baseline, 3.1)
+    act = json.loads((OUT / "rca_evidence.json").read_text(encoding="utf-8"))["issue1_resolved_reset_import_series"]["cli_hub_without_series"]
     gui_inj = p["injection_by_layer"]["gui"]
     logic_inj = p["injection_by_layer"]["logic"]
     jabls = o["features"]["language server (jabls)"]
     walk = o["features"]["guided walkthrough"]
     rows = [
         ("R1.1", "#1", "Move each settings group out of the hub into its feature",
-         "Extract Class per group + Registry (feature-owned PreferenceGroup)", "1, 4",
+         "Extract Class per group + Registry (feature-owned PreferenceGroup); the registry also replaces the hand-kept group lists", "1, 3",
          f"{cli['feature_regions']} + {gui['feature_regions']} feature regions = {cli['lines_in_feature_regions']:,} + {gui['lines_in_feature_regions']:,} lines "
          f"({cli['share_in_feature_regions']:.0%} / {gui['share_in_feature_regions']:.0%} of the hubs); {cli['key_constants']} + {gui['key_constants']} key constants, "
-         f"{p['key_constants_used_outside_hubs']['references']} of them referenced by migrations",
-         "Share of hub commits that are other features' work", "71% (69 of 97)", "near 0 for migrated groups",
+         f"{p['key_constants_used_outside_hubs']['references']} of them referenced by migrations; initializeAll() lists "
+         f"{cli['initializeAll_entries']} + {gui['initializeAll_entries']} groups by hand, {len(p['group_getters_not_in_initializeAll'])} groups are special cases",
+         "Share of hub commits that are other features' work",
+         f"{act['feature_share']:.0%} ({act['feature_work']} of {act['commits']}, finished reset/import series excluded)", "near 0 for migrated groups",
          "Round-trip test per group (store -> import -> equal; reset -> defaults); stored key names unchanged"),
-        ("R1.2", "#1", "Let groups register themselves for reset / import",
-         "Replace hand-kept list with registry iteration (finish the 2025-26 campaign)", "2",
-         f"initializeAll() lists {cli['initializeAll_entries']} + {gui['initializeAll_entries']} groups by hand; "
-         f"{len(p['group_getters_not_in_initializeAll'])} groups handled as special cases",
-         "Groups that need a hand-written entry or special case for reset / import", f"{cli['initializeAll_entries'] + gui['initializeAll_entries']} entries + {len(p['group_getters_not_in_initializeAll'])} special cases", "0",
-         "Same round-trip test as R1.1"),
-        ("R1.3", "#1", "Inject the settings group a class needs, not the whole preferences object",
-         "Interface Segregation: narrow constructor parameters (extend the logic layer's convention to the GUI)", "3",
+        ("R1.2", "#1", "Inject the settings group a class needs, not the whole preferences object",
+         "Interface Segregation: narrow constructor parameters (extend the logic layer's convention to the GUI)", "2",
          f"{c['files']} consumers: {c['read_0_groups']} read no group (pass-through), {c['read_1_or_2_groups']} read 1-2; "
          f"GUI: {gui_inj.get('whole object only', 0)} files take the whole object vs {gui_inj.get('group only', 0)} a group; "
          f"logic: {logic_inj.get('whole object only', 0)} vs {logic_inj.get('group only', 0)}",
          "Consumers that receive the whole object but read <= 2 groups", f"{c['read_0_groups'] + c['read_1_or_2_groups']} of {c['files']}",
          f"only composition roots ({c['read_6_or_more_groups']} files read >= 6 groups)",
          "ArchUnit rule (freeze) on new whole-object dependencies; existing unit tests of the touched classes"),
-        ("R1.4", "#1", "Compose GUI and CLI preferences instead of inheriting",
-         "Replace Inheritance with Delegation", "3",
-         f"JabRefGuiPreferences extends JabRefCliPreferences ({gui['lines']:,} lines); 19% of CLI-hub commits also change the GUI hub",
-         "Commits that change both hubs", "19% of CLI-hub commits", "only commits to the shared store infrastructure",
-         "Depends on R1.1 / R1.2"),
+        ("R1.3", "#1", "Compose GUI and CLI preferences instead of inheriting",
+         "Replace Inheritance with Delegation", "2",
+         f"JabRefGuiPreferences extends JabRefCliPreferences ({gui['lines']:,} lines); {act['also_change_gui_hub_share']:.0%} of CLI-hub commits "
+         f"({act['also_change_gui_hub']} of {act['commits']}, series excluded) also change the GUI hub",
+         "Commits that change both hubs", f"{act['also_change_gui_hub_share']:.0%} of CLI-hub commits", "only commits to the shared store infrastructure",
+         "Depends on R1.1"),
         ("R2.1", "#2", "Run the pull use case in the logic layer",
          "Introduce Application Service method GitSyncService.pull(...) using the existing GitConflictResolverStrategy port", "1",
          f"pull protocol assembled in {g['pull_protocol_call_sites']} UI places; {g['ui_imports_from_logic_git_subpackages_total']} imports of Git internals in gui.git; "

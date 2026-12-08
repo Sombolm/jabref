@@ -1,6 +1,6 @@
 file,non_bulk_commits_24m,authors_24m,pct_commits_touching_other_packages,co_changed_packages,co_changed_production_files,pct_feature_commits,pct_fix_commits,lines_2024_11_18,lines_2026_11_18,growth_pct,top3_commits_share_of_added_lines,static_fan_in,static_fan_out,lcom_norm,verdict
-JabRefCliPreferences,97,45,94,175,478,63,28,2239,2943,31,38,10,84,0.99,reference case (issue #1)
-JabRefGuiPreferences,55,33,93,90,179,62,16,1220,1465,20,45,2,56,0.98,same pattern (part of issue #1)
+JabRefCliPreferences,76,45,92,162,427,71,17,2239,2943,31,51,10,84,0.99,reference case (issue #1)
+JabRefGuiPreferences,38,33,89,74,148,61,13,1220,1465,20,58,2,56,0.98,same pattern (part of issue #1)
 LibraryTab,48,19,83,78,160,67,23,1192,1607,35,29,58,92,0.94,"partly: same accretion, but also a hub used by 58 classes"
 JabRefFrame,47,31,74,71,189,57,28,655,1014,55,35,2,54,0.88,same pattern confirmed
 CitationRelationsTab,34,31,74,58,116,71,18,570,1149,102,38,1,50,0.89,"partly: same accretion, but growth driven by redesigns of a young feature"

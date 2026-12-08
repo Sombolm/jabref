@@ -1,6 +1,6 @@
 """Stage 3.2 charts: the evidence behind two refactoring proposals, drawn from PROGRESS/stage3/.
 
-11_preferences_injection.png   R1.3: how classes receive preferences per layer, and how many groups a consumer reads
+11_preferences_injection.png   R1.2: how classes receive preferences per layer, and how many groups a consumer reads
 12_git_pull_protocol.png       R2.1: the pull protocol is assembled in three UI places, not in the same order
 
 Style and palette are shared with generate_stage2_charts.py (validated palette, no dual axes, direct labels).
@@ -87,7 +87,7 @@ def preferences_injection(d: dict) -> plt.Figure:
     b.annotate("composition roots\n(JabRefGUI, LibraryTab, ...)", xy=(6, vals[-1] + 7), xytext=(4.75, max(vals) * 0.5), fontsize=9, color=INK2,
                arrowprops={"arrowstyle": "-", "color": AXIS, "lw": 1})
 
-    fig.suptitle("R1.3 · The logic layer already injects settings groups; the GUI passes the whole preferences object around",
+    fig.suptitle("R1.2 · The logic layer already injects settings groups; the GUI passes the whole preferences object around",
                  fontsize=12.5, fontweight="bold", color=INK, y=1.02)
     fig.text(0.5, 0.955, f"Median consumer reads 1 group; {cons['read_0_groups'] + cons['read_1_or_2_groups']} of {cons['files']} read at most 2. "
              "Reads are counted by method name, so the numbers are an upper bound.", ha="center", fontsize=9.5, color=INK2)

@@ -15,7 +15,14 @@
         },
         "co_changed_production_files": 478,
         "co_changed_packages": 176,
-        "median_files_per_commit": 9.0
+        "median_files_per_commit": 9.0,
+        "without_resolved_series": {
+          "non_bulk_commits": 76,
+          "co_changed_production_files": 427,
+          "co_changed_packages": 163,
+          "median_files_per_commit": 10.0,
+          "pct_commits_touching_other_packages": 92
+        }
       },
       "JabRefGuiPreferences": {
         "non_bulk_commits": 55,
@@ -29,7 +36,14 @@
         },
         "co_changed_production_files": 179,
         "co_changed_packages": 91,
-        "median_files_per_commit": 5.0
+        "median_files_per_commit": 5.0,
+        "without_resolved_series": {
+          "non_bulk_commits": 38,
+          "co_changed_production_files": 148,
+          "co_changed_packages": 75,
+          "median_files_per_commit": 7.5,
+          "pct_commits_touching_other_packages": 89
+        }
       }
     },
     "cli_commits_by_reason": [
@@ -182,6 +196,68 @@
         "gui_path": "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
         "total_lines": 4408
       }
+    ]
+  },
+  "issue1_resolved_reset_import_series": {
+    "cli_hub_all_commits": {
+      "commits": 97,
+      "feature_work": 69,
+      "feature_share": 0.711,
+      "also_change_gui_hub": 18,
+      "also_change_gui_hub_share": 0.186
+    },
+    "cli_hub_without_series": {
+      "commits": 76,
+      "feature_work": 69,
+      "feature_share": 0.908,
+      "also_change_gui_hub": 9,
+      "also_change_gui_hub_share": 0.118
+    },
+    "generic_mechanism": {
+      "commit": "246d7876a2",
+      "date": "2026-06-30",
+      "subject": "Introduce PreferencesBinding in JabRefCliPreferences, Comeback of PreferencesFilter (#16101)"
+    },
+    "series_distinct_commits": 29,
+    "series_first_last": [
+      "2025-11-20",
+      "2026-06-15"
+    ],
+    "series_commits_per_hub": {
+      "JabRefCliPreferences": 21,
+      "JabRefGuiPreferences": 17
+    },
+    "hub_commits_by_reason_before_after_fix": {
+      "A reset/import/export, fixed per preference group": {
+        "before": 29,
+        "after": 0
+      },
+      "B restructuring of the hub": {
+        "before": 6,
+        "after": 3
+      },
+      "C storage / migration": {
+        "before": 0,
+        "after": 1
+      },
+      "D feature work that needs a setting": {
+        "before": 67,
+        "after": 28
+      }
+    },
+    "hotspot_top5_stored": [
+      "JabRefCliPreferences",
+      "LibraryTab",
+      "JabRefGuiPreferences",
+      "JabRefFrame",
+      "CitationRelationsTab"
+    ],
+    "hotspot_top5_without_series": [
+      "JabRefCliPreferences",
+      "LibraryTab",
+      "JabRefFrame",
+      "JabRefGuiPreferences",
+      "CitationRelationsTab"
     ]
   },
   "issue2_git": {
@@ -679,17 +755,17 @@
   "pattern_check": [
     {
       "file": "JabRefCliPreferences",
-      "non_bulk_commits_24m": 97,
+      "non_bulk_commits_24m": 76,
       "authors_24m": 45,
-      "pct_commits_touching_other_packages": 94,
-      "co_changed_packages": 175,
-      "co_changed_production_files": 478,
-      "pct_feature_commits": 63,
-      "pct_fix_commits": 28,
+      "pct_commits_touching_other_packages": 92,
+      "co_changed_packages": 162,
+      "co_changed_production_files": 427,
+      "pct_feature_commits": 71,
+      "pct_fix_commits": 17,
       "lines_2024_11_18": 2239,
       "lines_2026_11_18": 2943,
       "growth_pct": 31,
-      "top3_commits_share_of_added_lines": 38,
+      "top3_commits_share_of_added_lines": 51,
       "static_fan_in": 10,
       "static_fan_out": 84,
       "lcom_norm": 0.99,
@@ -697,17 +773,17 @@
     },
     {
       "file": "JabRefGuiPreferences",
-      "non_bulk_commits_24m": 55,
+      "non_bulk_commits_24m": 38,
       "authors_24m": 33,
-      "pct_commits_touching_other_packages": 93,
-      "co_changed_packages": 90,
-      "co_changed_production_files": 179,
-      "pct_feature_commits": 62,
-      "pct_fix_commits": 16,
+      "pct_commits_touching_other_packages": 89,
+      "co_changed_packages": 74,
+      "co_changed_production_files": 148,
+      "pct_feature_commits": 61,
+      "pct_fix_commits": 13,
       "lines_2024_11_18": 1220,
       "lines_2026_11_18": 1465,
       "growth_pct": 20,
-      "top3_commits_share_of_added_lines": 45,
+      "top3_commits_share_of_added_lines": 58,
       "static_fan_in": 2,
       "static_fan_out": 56,
       "lcom_norm": 0.98,

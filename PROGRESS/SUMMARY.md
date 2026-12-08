@@ -425,7 +425,7 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
   | `08_coupling_pairs.png` | All 21 pairs: confidence in both directions vs. 70%, dependency status | 2.2 |
   | `09_knowledge_loss.png` | File-level funnel + the 28 packages with Bus Factor 1 | 2.3 |
   | `10_stage3_evidence_matrix.png` | Candidate areas × signals | 2.4 |
-  | `11_preferences_injection.png` | How classes receive preferences per layer; groups read per consumer | 3.2 (R1.3) |
+  | `11_preferences_injection.png` | How classes receive preferences per layer; groups read per consumer | 3.2 (R1.2) |
   | `12_git_pull_protocol.png` | Order of the pull steps in the three UI flows that assemble it | 3.2 (R2.1) |
 
 - **Interactive explorer:** [`dashboard.html`](./dashboard.html) (open directly in any browser). Its tabs:
@@ -507,6 +507,9 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
   - **[moderate]** inferred from several indicators or from a small sample;
   - **[hypothesis]** plausible, not verified.
 - Symptoms combine the Stage 1 static metrics (PMD, CK, CPD) with the Git history. Each issue shows only the static metrics that bear on its causes (`rca_static_symptoms.csv`).
+- **Only causes that are active at the baseline are reported.** The audit describes the current code; history is used as evidence, not as a subject:
+  - a cause found in the history must also be visible in the baseline code;
+  - if the project has already removed a cause, it is not listed. The commits it produced are only used to correct the churn numbers, and the correction is stated where those numbers appear.
 
 **Data and method.**
 - Script: [`stage3/rca_evidence.py`](./stage3/rca_evidence.py) (about 40 s).
@@ -522,10 +525,10 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 
 | Symptom | Evidence |
 | :--- | :--- |
-| Changes very often, by many people | `JabRefCliPreferences`: 119 commits / 45 authors in 24 months (97 non-bulk). `JabRefGuiPreferences`: 69 / 33. Over its whole life (renames followed back to `JabRefPreferences`, 2003) the class has **1,143 commits**. |
+| Changes very often, by many people | `JabRefCliPreferences`: 119 commits / 45 authors in 24 months (97 non-bulk). `JabRefGuiPreferences`: 69 / 33. Over its whole life (renames followed back to `JabRefPreferences`, 2003) the class has **1,143 commits**. *Correction:* 29 of the non-bulk hub commits were a finished series of per-group reset/import fixes (2025-11-20 → 2026-06-15), which ended when a generic mechanism was introduced (2026-06-30, #16101; 0 such fixes since). They are not evidence of a current cause. Without them the Stage 2 top 5 contains the same files (`JabRefGuiPreferences` and `JabRefFrame` swap places 3 and 4). |
 | Large and incoherent | 2,943 + 1,465 lines (SLOC 2,246 + 1,130); CBO 104 + 46; LCOM* 0.99 (methods share almost no fields). PMD reports the same class-level size and coupling smells in both classes: `GodClass`, `TooManyMethods`, `TooManyFields`, `ExcessiveImports` (134 / 79 imports), `CouplingBetweenObjects`; the CLI class also `ExcessivePublicCount` (58 public members). |
 | Complexity is wide, not deep | Cyclomatic 287 + 133 and Cognitive 218 + 118 in total, but the most complex method reaches only Cognitive 12 / cyclomatic 8 in the CLI class (`convertStringToList`) and Cognitive 16 in the GUI class (`parseCustomTabs`, its only method-level complexity smell). The classes are hard to change because of *how many* simple members they have, not because any single method is hard to understand. |
-| Every change spreads (Shotgun Surgery) | Its non-bulk commits touch a median of **9 files**. In 24 months it changed together with **478 production files in 176 packages**. 94% of its commits also touch another package. |
+| Every change spreads (Shotgun Surgery) | Without the finished reset/import series, its 76 non-bulk commits touch a median of **10 files**. In 24 months it changed together with **427 production files in 163 packages**, and 92% of its commits also touch another package. |
 | Keeps growing | Monolith 2,053 lines (2019) → 3,002 (2024). The 2024 split into CLI + GUI classes did not stop growth: 3,459 → **4,408** lines in 2 years (CLI +31%, GUI +20%). |
 
 **Probable root causes.**
@@ -540,17 +543,13 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
    - it violates the **Single Responsibility Principle**: it has as many reasons to change as there are feature groups.
 
    *Evidence:*
-   - **69 of the 97 commits (71%) are feature work in other areas** that needed a setting, by 34 different authors (OCR, AI, OpenOffice, shared database, fetchers, …).
+   - **69 of the 76 commits (91%) are feature work in other areas** that needed a setting, by 34 different authors (OCR, AI, OpenOffice, shared database, fetchers, …). The 76 exclude the finished reset/import series; counted over all 97 commits the share is 71%.
    - These commits also touch the feature's code (80%), its `*Preferences` model (72%) and a preferences UI tab (46%).
    - The hub changes because the rest of the program changes, not because of its own logic.
-2. **Cross-cutting behaviour implemented by hand for each group (structural) [strong].** Reset, import and export of preferences have no generic mechanism; each group's getter had to be made reset/import-safe separately.
-   *Evidence:*
-   - A campaign of **29 commits "Fix reset and import for X Preferences"** (2025-11-20 → 2026-06-15; 17 of them by one maintainer) fixed the groups one by one: Library, DOI, Owner, Timestamp, Remote, CitationKey, PushTo, Xmp, Grobid, AI, Search, OpenOffice, …
-   - In the CLI hub alone these were 21 commits but **2,141 of the 3,607 changed lines (59%)**.
-   - Feature work (69 commits) changed only 939 lines: many small additions.
-3. **Split by layer through inheritance instead of by feature (structural) [strong].**
+   - The cause is still active at the baseline: after the generic reset/import mechanism was introduced (2026-06-30), feature work still produced 28 hub commits, the same pattern as before.
+2. **Split by layer through inheritance instead of by feature (structural) [strong].**
    - In 2024 the monolith was split into `JabRefCliPreferences` and `JabRefGuiPreferences extends JabRefCliPreferences`. The registry was not removed, only cut in two:
-     - 19% of CLI-hub commits also change the GUI hub;
+     - 12% of CLI-hub commits (9 of 76, series excluded) also change the GUI hub;
      - both keep growing.
    - The interfaces act as a service locator and violate the **Interface Segregation Principle**. One object exposes **34 + 22 = 56 preference groups** and is passed to **304 production files**. Any class that receives it can read any setting, so a class's real settings dependencies cannot be seen in its constructor.
    - **ISP check** (`rca_issue1_isp_consumers.csv`): for every consumer we counted the groups it actually reads.
@@ -558,18 +557,16 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
      - **87 files (29%) read none**. They receive the object as a constructor parameter or `@Inject` field without reading any group themselves; in the files we sampled, it is only handed on to another class.
      - Only 18 files read 6 or more. They are the wiring points (`JabRefGUI` 19; `LibraryTab`, `ImportHandler`, `JabRefFrameViewModel` 10 each) and the general preferences tab, where a broad dependency is expected.
      - The counts are an upper bound: a call to a method of the same name on another object also counts as a read.
-4. **No extension point, so the convention is "add it to the hub" (process) [moderate].** The missing extension point is a fact; that contributors copy the hub pattern because of it is inferred from the indicators below.
+3. **No extension point, so the convention is "add it to the hub" (process) [moderate].** The missing extension point is a fact; that contributors copy the hub pattern because of it is inferred from the indicators below.
    - New contributors follow the existing pattern (34 authors in 24 months), and nothing in the architecture offers a feature-local alternative.
-   - The maintainers know the hub is a problem: there were campaigns such as "Observable Preferences", "Introduce PreferencesBinding" and the reset/import fixes.
-   - These campaigns made the hub *consistent*, not *smaller*: 28 of 29 getters now use the same `getDefault()` + binding pattern, while the CLI class grew by 704 lines over the 24 months.
+   - The maintainers work on the hub: series of changes such as "Observable Preferences", the per-group reset/import fixes and "Introduce PreferencesBinding" made it *consistent*, not *smaller*. 28 of 29 getters now use the same `getDefault()` + binding pattern, while the CLI class grew by 704 lines over the 24 months.
 
 **Symptom → cause.**
-- Churn and many authors come from causes 1 and 4.
-- Size, the class-level PMD smells and LCOM come from causes 1 and 3.
+- Churn and many authors come from causes 1 and 3 (after removing the finished reset/import series, see the correction above).
+- Size, the class-level PMD smells and LCOM come from causes 1 and 2.
 - The "wide, not deep" complexity comes from cause 1: one small getter and binding block per group.
 - The co-change spread (Shotgun Surgery) comes from cause 1.
-- The hub's own bug churn comes from cause 2.
-- The broad, mostly unused dependency of 304 files on the interfaces comes from cause 3.
+- The broad, mostly unused dependency of 304 files on the interfaces comes from cause 2.
 
 #### Issue #2: Git integration (hidden coupling)
 
@@ -590,6 +587,7 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
    - `GitPullAction` runs the whole pull protocol itself: `GitSyncService.prepareMerge` → `GitMergeApplier.applyAutoPlan` → conflict dialog → `applyResolved` → `GitFileWriter.write` → `finalizeMerge` → status refresh.
    - To do this it imports **10 types (2 static) from `logic.git`**: plans, conflicts, bookkeeping results, the writer and the registry.
    - The service exposes steps, not the use case, so any change to the merge protocol must be made on both sides of the module boundary. That is the hidden contract behind the co-change.
+   - Still active at the baseline: `GitAutoSync` (2026-09-06) assembles the pull protocol twice more in the UI layer, and not in the same order (3.2, figure `12`).
    - In design terms this is a **layering violation**: application logic (the order of the pull steps and their failure handling) lives in the presentation layer, and the logic layer offers no single entry point for the use case.
 2. **Cross-cutting concerns are threaded through every layer (structural) [moderate: 4 of 6 commits, a small sample].** Error handling, authentication, repository detection and file synchronisation have no single home.
    - `GitPullAction` and `GitPushAction` each have their own error dispatch (3 exception branches each, the same dialogs).
@@ -603,10 +601,10 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 3. **Two parallel actions without a shared abstraction (structural) [moderate: the shared skeleton is read from the code, its effect rests on 5 commits].**
    - Pull and push repeat the same skeleton: check the open library and file path, create `GitStatusViewModel`, create `GitSyncService`, run a `BackgroundTask`, show error dialogs.
    - They share 13 dependencies and no base class, so changes are mirrored by hand (5 shared commits, 63% / 71%). The same skeleton is maintained twice (a DRY violation at the level of structure, not of copied lines: CPD finds no clone).
-4. **The feature and its API between layers were built together, in one month, by one person (process) [strong for the timing; the conclusion below is moderate].**
-   - 7 of the 8 cluster classes were created between **2025-08-01 and 2025-08-29**, all by one contributor (Wanling). The 2021 `GitHandler`, originally for systematic literature reviews, was extended for the new use cases.
-   - 4 of the 10 shared commits fall in these first 30 days. **This part of the coupling is the normal cost of a new feature.**
-   - The other 6 commits (2025-09 → 2026-09, 5 different authors) show that **the coupling persisted after the feature stabilised**. The orchestration design (causes 1–3) is therefore the lasting cause, not the initial development.
+**Note on the data: the initial build is not counted as evidence.**
+- 7 of the 8 cluster classes were created between **2025-08-01 and 2025-08-29** by one contributor (Wanling); the 2021 `GitHandler`, originally for systematic literature reviews, was extended for the new use cases.
+- 4 of the 10 shared commits fall in these first 30 days. Co-changes while a feature is being built are its normal cost, not a cause that is active today.
+- The other 6 commits (2025-09 → 2026-09, 5 different authors) show that **the coupling persisted after the feature stabilised**. They carry the evidence for causes 1–3.
 
 #### Issue #3: Orphaned features (knowledge loss)
 
@@ -659,17 +657,17 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 
 | File | Non-bulk commits | Commits touching other packages | Co-changed packages | Feature / fix commits | Lines 2024-11 → 2026-11 | Top 3 commits' share of growth | Static fan-in | Verdict |
 | :--- | ---: | ---: | ---: | :---: | :--- | ---: | ---: | :--- |
-| `JabRefCliPreferences` | 97 | 94% | 176 | 63% / 28% | 2,239 → 2,943 (+31%) | 38% | 10 | reference case |
-| `JabRefGuiPreferences` | 55 | 93% | 90 | 62% / 16% | 1,220 → 1,465 (+20%) | 45% | 2 | same pattern (part of #1) |
+| `JabRefCliPreferences` | 76 | 92% | 162 | 71% / 17% | 2,239 → 2,943 (+31%) | 51% | 10 | reference case |
+| `JabRefGuiPreferences` | 38 | 89% | 74 | 61% / 13% | 1,220 → 1,465 (+20%) | 58% | 2 | same pattern (part of #1) |
 | `LibraryTab` | 48 | 83% | 78 | 67% / 23% | 1,192 → 1,607 (+35%) | 29% | **58** | **partly** |
 | `JabRefFrame` | 47 | 74% | 71 | 57% / 28% | 655 → 1,014 (+55%) | 35% | 2 | **same pattern confirmed** |
 | `CitationRelationsTab` | 34 | 74% | 58 | 71% / 18% | 570 → 1,149 (+102%) | 38% | 1 | **partly** |
 
+- *Reading the reference rows:* all rows leave out the finished reset/import series. Without it, the largest remaining commits of the two preferences hubs are restructurings that rewrite existing lines (e.g. "Migrate JabRefGuiPreferences to PreferenceBindings", 459 lines added and 476 removed), so the growth column says little about the hubs themselves. For them the decisive indicator is the share of feature work.
 - **Shared by all three:** they change mainly for feature work elsewhere (57–71% of commits), most commits also touch other packages (74–83%), and they grow by many small additions (the 3 largest commits explain only 29–38% of the growth). This is the *accretion* cause of issue #1.
 - **`JabRefFrame`** shows the same pattern. As the main window it is where features are wired in (menus, dialogs, shared-database reconnection, key bindings), and it is a sink (fan-in 2).
 - **`LibraryTab`** differs in one important way: **58 classes depend on it**. It is also a central API, so changes ripple *outwards*, not only in. The refactoring has to handle its consumers (e.g. narrower interfaces), not only split the class.
 - **`CitationRelationsTab`** doubled in two years mainly through product decisions about a young feature: it merged with "Citation information" (+212 lines), went through a "Rework Citations Tab" and gained DOI lookup and caching. Part of its churn is planned redesign, not uncontrolled accretion.
-- **Not shared:** cause 2 of issue #1 (the per-group reset/import campaign) is specific to preferences.
 
 **Artifacts (`PROGRESS/stage3/`):** `rca_evidence.py`, `rca_evidence.json`, `rca_static_symptoms.csv`, `rca_issue1_isp_consumers.csv`, `rca_issue1_hub_commits.csv`, `rca_issue1_size_history.csv`, `rca_issue2_git_shared_commits.csv`, `rca_issue3_feature_history.csv`, `rca_pattern_check.csv`.
 
@@ -685,19 +683,18 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 
 | Existing mechanism | Where | Reused by |
 | :--- | :--- | :--- |
-| Generic reset / import over registered property bindings (`bindCustom`, `allBindings`), the result of the 2025–26 reset/import campaign | `JabRefCliPreferences` | R1.1, R1.2 |
-| Injecting a single settings group (e.g. `FilePreferences`) instead of the whole preferences object. This is already the norm in the logic layer: 215 files take a group, 7 the whole object | logic layer | R1.3 |
+| Generic reset / import over registered property bindings (`bindCustom`, `allBindings`), introduced 2026-06-30 (#16101) | `JabRefCliPreferences` | R1.1 |
+| Injecting a single settings group (e.g. `FilePreferences`) instead of the whole preferences object. This is already the norm in the logic layer: 215 files take a group, 7 the whole object | logic layer | R1.2 |
 | A conflict-resolution port `GitConflictResolverStrategy` with a GUI and a CLI implementation; the CLI one is used nowhere | `logic.git.conflicts` | R2.1 |
-| ArchUnit layer rules (`doNotUseGuiInLogic`, …) in 3 architecture test classes | `test-support`, `jablib`, `jabgui`, `jabsrv` | R1.3, R2.4 |
+| ArchUnit layer rules (`doNotUseGuiInLogic`, …) in 3 architecture test classes | `test-support`, `jablib`, `jabgui`, `jabsrv` | R1.2, R2.4 |
 
 #### Overview
 
 | ID | Refactoring | Technique | Removes cause (3.1) | Success check: baseline → target |
 | :--- | :--- | :--- | :---: | :--- |
-| **R1.1** | Move each settings group out of the hub into its feature | Extract Class per group + registry | #1: 1, 4 | Hub commits that are other features' work: **71% → ≈ 0** for migrated groups |
-| **R1.2** | Let the groups register themselves for reset / import | Replace the hand-kept list by iterating the registry | #1: 2 | Hand-written entries / special cases: **49 + 2 → 0** |
-| **R1.3** | Inject the group a class needs, not the whole preferences object | Interface Segregation: narrow constructor parameters | #1: 3 | Whole-object consumers reading ≤ 2 groups: **229 of 304 → 0** (18 composition roots keep it) |
-| **R1.4** | Compose GUI and CLI preferences instead of inheriting | Replace Inheritance with Delegation | #1: 3 | Commits changing both hubs: **19% → only store infrastructure** |
+| **R1.1** | Move each settings group out of the hub into its feature | Extract Class per group + registry | #1: 1, 3 | Hub commits that are other features' work: **91% → ≈ 0** for migrated groups |
+| **R1.2** | Inject the group a class needs, not the whole preferences object | Interface Segregation: narrow constructor parameters | #1: 2 | Whole-object consumers reading ≤ 2 groups: **229 of 304 → 0** (18 composition roots keep it) |
+| **R1.3** | Compose GUI and CLI preferences instead of inheriting | Replace Inheritance with Delegation | #1: 2 | Commits changing both hubs: **12% → only store infrastructure** |
 | **R2.1** | Run the pull use case in the logic layer | Application-service method `GitSyncService.pull(…)` using the existing strategy port | #2: 1 | Places that assemble the pull protocol: **3 → 1** |
 | **R2.2** | Turn Git failures into user messages in one place | Extract Class (one failure mapping) | #2: 2 | Places that map a Git failure to a message: **5 → 1** |
 | **R2.3** | Share the action preconditions by composition | Extract helper object (no new base class) | #2: 3 | Copies of the "No library open" check: **5 → 1** |
@@ -709,7 +706,7 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 
 #### Issue #1: Preferences subsystem
 
-**Today and proposed** (R1.1–R1.4):
+**Today and proposed** (R1.1–R1.3):
 
 ```mermaid
 flowchart LR
@@ -739,8 +736,9 @@ flowchart LR
 - *Migration (Strangler).*
   - One group per pull request, starting with small leaf groups (DOI, Owner, Timestamp) and ending with the large ones.
   - The hub and the registry coexist until the last group has moved, so every step can ship.
-- *Safety net.* One round-trip test per group, written before the move: store → import → equal, and reset → defaults. It also pins the behaviour that the reset/import campaign fixed.
-- *Success check.* The share of hub commits that are other features' work, 71% today, falls to ≈ 0 for migrated groups. A new setting then touches the feature and its preferences tab, not the hub.
+- *Side effect.* The registry also replaces the two lists that name every group by hand today (`initializeAll()`: 29 + 20 groups) and the 2 groups handled as special cases in `clear()` / `importPreferences()` (CiteDrive, SharedDatabase).
+- *Safety net.* One round-trip test per group, written before the move: store → import → equal, and reset → defaults.
+- *Success check.* The share of hub commits that are other features' work, 91% today (finished reset/import series excluded), falls to ≈ 0 for migrated groups. A new setting then touches the feature and its preferences tab, not the hub.
 
 ```java
 // jablib, next to DOIPreferences: the feature owns its keys, defaults and bindings
@@ -761,14 +759,7 @@ public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences
 }
 ```
 
-**R1.2 Let the groups register themselves for reset / import.**
-- *What is left of cause 2.* The 2025–26 campaign already built the generic mechanism (`allBindings`), so cause 2 is largely mitigated. What remains is bookkeeping:
-  - `initializeAll()` lists **29 + 20 groups by hand**, so that bulk reset / import sees them;
-  - **2 groups are special cases** written by hand: CiteDrive (the token is in the keyring; handled in `clear()` and `importPreferences()`) and SharedDatabase (handled in `clear()` only).
-- *Change.* With R1.1 the registry iterates its groups, so the lists disappear. The two special cases implement the same reset / import hooks as every other group.
-- *Size.* Small. It falls out of R1.1 and is listed separately only because it removes a different cause.
-
-**R1.3 Inject the group a class needs, not the whole preferences object.**
+**R1.2 Inject the group a class needs, not the whole preferences object.**
 - *Change.*
   - A class's constructor takes the `XxxPreferences` it reads instead of `CliPreferences` / `GuiPreferences`.
   - A class that only passes the object on stops receiving it; its children get their group from the place that creates them.
@@ -783,14 +774,14 @@ public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences
 - *Guard.* An ArchUnit rule that allows the whole object only in the composition roots, with today's violations listed as known exceptions and removed as the work proceeds.
 - *Success check.* Whole-object consumers that read ≤ 2 groups: 229 of 304 → 0.
 
-**R1.4 Compose GUI and CLI preferences instead of inheriting.**
+**R1.3 Compose GUI and CLI preferences instead of inheriting.**
 - *Change.* After R1.1, `JabRefGuiPreferences` no longer needs to extend `JabRefCliPreferences`:
   - the GUI module registers its groups in the same registry;
   - `GuiPreferences` keeps its getters as a thin facade for the composition roots.
-- *Success check.* Commits that change both hubs (19% of CLI-hub commits today) are limited to the shared store code.
+- *Success check.* Commits that change both hubs (12% of CLI-hub commits today, series excluded) are limited to the shared store code.
 
 **Not proposed for #1:**
-- *A big-bang rewrite or a new persistence library.* The hub works and the campaign made it consistent, so moving one group at a time keeps every step shippable.
+- *A big-bang rewrite or a new persistence library.* The hub works and is consistent, so moving one group at a time keeps every step shippable.
 - *A plugin mechanism (`ServiceLoader`) for the groups.* Explicit registration in the two composition roots is enough and keeps the start-up order visible.
 
 #### Issue #2: Git integration
@@ -920,7 +911,7 @@ The causes of #3 are mostly about process, so two of the four proposals change p
 #### Follow-ups for the GUI hotspots from the pattern check (not designed here)
 
 - **`JabRefFrame`** shows the same accretion as the preferences hub. R1.1's idea (features register, the central class iterates) carries over to menus and actions, but it needs its own deep-dive.
-- **`LibraryTab`** has 58 dependents. R1.3's idea (narrow interfaces for consumers) carries over.
+- **`LibraryTab`** has 58 dependents. R1.2's idea (narrow interfaces for consumers) carries over.
 - **`CitationRelationsTab`**: no refactoring is proposed, because its churn is mostly planned redesign of a young feature.
 
-**Artifacts (`PROGRESS/stage3/`):** `refactoring_scope.py`, `refactoring_scope.json`, `refactoring_catalog.csv` (all 12 refactorings with scope, success check and safety net), `refactoring_git_pull_steps.csv`, `refactoring_test_gaps.csv`. **Figures:** `charts/11_preferences_injection.png`, `charts/12_git_pull_protocol.png` (also in `jabref_audit_charts.pdf`; generated by `charts/generate_stage3_charts.py`).
+**Artifacts (`PROGRESS/stage3/`):** `refactoring_scope.py`, `refactoring_scope.json`, `refactoring_catalog.csv` (all 11 refactorings with scope, success check and safety net), `refactoring_git_pull_steps.csv`, `refactoring_test_gaps.csv`. **Figures:** `charts/11_preferences_injection.png`, `charts/12_git_pull_protocol.png` (also in `jabref_audit_charts.pdf`; generated by `charts/generate_stage3_charts.py`).

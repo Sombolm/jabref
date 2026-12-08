@@ -7,6 +7,7 @@ Issue #1  Preferences subsystem      why the hub classes change, what changes wi
 Issue #2  Git integration coupling   what the shared commits of the hidden-coupling cluster were about
 Issue #3  Orphaned features          who wrote the code, who touched it after the author left, tests, docs
 Pattern check                        indicators of issue #1 measured on the GUI hotspots #2, #4, #5
+Resolved series check (#1)           the per-group reset/import fixes ended with a generic mechanism; effect on Stage 2 ranks
 Static symptoms                      Stage 1 metrics and PMD/CPD smells, per file (#1, #2) or per feature (#3)
 ISP check (#1)                       how many settings groups each consumer of the preferences interfaces reads
 
@@ -32,6 +33,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
@@ -127,6 +129,18 @@ def issue1(cf: pd.DataFrame, resolver) -> dict:
             "co_changed_packages": int(prod.file_path.map(package).nunique()),
             "median_files_per_commit": float(files.groupby("commit_hash").size().median()),
         }
+        # the same without the finished per-group reset/import series (resolved at the baseline, see resolved_series_check)
+        active = [h for h in hashes if not reason(subject(h)).startswith("A")]
+        af = cf[cf.commit_hash.isin(active)]
+        aprod = af[af.file_path.str.contains("/src/main/java/") & (af.file_path != target)]
+        aother = aprod[aprod.file_path.map(package) != package(target)]
+        cochange[Path(target).stem]["without_resolved_series"] = {
+            "non_bulk_commits": len(active),
+            "co_changed_production_files": int(aprod.file_path.nunique()),
+            "co_changed_packages": int(aprod.file_path.map(package).nunique()),
+            "median_files_per_commit": float(af.groupby("commit_hash").size().median()),
+            "pct_commits_touching_other_packages": round(aother.commit_hash.nunique() / len(active) * 100),
+        }
         for h in hashes:
             msg = subject(h)
             d, e, n = meta(h)
@@ -201,6 +215,53 @@ def issue1(cf: pd.DataFrame, resolver) -> dict:
             "production_files_referencing": users,
         },
         "size_history": hist,
+    }
+
+
+def resolved_series_check() -> dict:
+    """The per-group reset/import fixes (category A) are a finished series: a generic mechanism replaced them.
+
+    Checks, on the baseline history, (1) when the generic mechanism was introduced, (2) hub commits by reason before and
+    after it, and (3) whether the Stage 2 hotspot top 5 changes when the series is removed from the commit counts.
+    A cause that is resolved at the baseline is not reported as a root cause; the series only corrects the churn numbers.
+    """
+    intro = git("log", BASE, "--reverse", "--format=%h|%ad|%s", "--date=short", "-S", "allBindings", "--", CLI).splitlines()[0]
+    h, fix_date, fix_subject = intro.split("|", 2)
+    c = pd.read_csv(OUT / "rca_issue1_hub_commits.csv")
+    distinct = c.drop_duplicates("commit")
+    series = c[c.reason.str.startswith("A")]
+    by_reason = pd.crosstab(distinct.reason, distinct.date >= fix_date).rename(columns={False: "before", True: "after"})
+
+    hs = pd.read_csv(STAGE2 / "stage2_hotspots_all.csv")
+    removed = series.groupby("hub").commit.nunique()
+    adj = hs.copy()
+    for hub, path in (("JabRefCliPreferences", CLI), ("JabRefGuiPreferences", GUI)):
+        adj.loc[adj.file_path == path, "commits_24m"] -= int(removed.get(hub, 0))
+    # M1 of Stage 2: complexity index x log-normalised commit count (reproduces the stored top 10 exactly)
+    norm = lambda s: np.log1p(s) / np.log1p(s.max())  # noqa: E731
+    stored = hs.assign(s=hs.complexity_index * hs.norm_churn).sort_values("s", ascending=False).file_path.head(5).map(lambda f: Path(f).stem).tolist()
+    adj["s"] = adj.complexity_index * norm(adj.commits_24m)
+    top5 = adj.sort_values("s", ascending=False).file_path.head(5).map(lambda f: Path(f).stem).tolist()
+
+    gui_commits = set(c[c.hub == "JabRefGuiPreferences"].commit)
+    cli = c[c.hub == "JabRefCliPreferences"]
+    active = cli[~cli.reason.str.startswith("A")]
+
+    def hub_view(d: pd.DataFrame) -> dict:
+        return {"commits": int(len(d)), "feature_work": int(d.reason.str.startswith("D").sum()),
+                "feature_share": round(float(d.reason.str.startswith("D").mean()), 3),
+                "also_change_gui_hub": int(d.commit.isin(gui_commits).sum()),
+                "also_change_gui_hub_share": round(float(d.commit.isin(gui_commits).mean()), 3)}
+    return {
+        "cli_hub_all_commits": hub_view(cli),
+        "cli_hub_without_series": hub_view(active),
+        "generic_mechanism": {"commit": h, "date": fix_date, "subject": fix_subject},
+        "series_distinct_commits": int(series.commit.nunique()),
+        "series_first_last": [series.date.min(), series.date.max()],
+        "series_commits_per_hub": {k: int(v) for k, v in removed.items()},
+        "hub_commits_by_reason_before_after_fix": {r: {k: int(v) for k, v in row.items()} for r, row in by_reason.iterrows()},
+        "hotspot_top5_stored": stored,
+        "hotspot_top5_without_series": top5,
     }
 
 
@@ -405,7 +466,12 @@ def kind(msg: str) -> str:
 
 
 def pattern_check(cf: pd.DataFrame) -> list[dict]:
+    """Issue #1 indicators on the GUI hotspots. Commits of the finished per-group reset/import series are left out
+    (a cause resolved at the baseline is not evidence; see resolved_series_check)."""
     hs = pd.read_csv(STAGE2 / "stage2_hotspots_all.csv").set_index("file_path")
+    hub = pd.read_csv(OUT / "rca_issue1_hub_commits.csv")
+    resolved = tuple(hub[hub.reason.str.startswith("A")].commit.astype(str).unique())
+    cf = cf[~cf.commit_hash.str.startswith(resolved)]
     rows = []
     for name, path in PATTERN_FILES.items():
         hashes = set(cf[cf.file_path == path].commit_hash)
@@ -415,9 +481,13 @@ def pattern_check(cf: pd.DataFrame) -> list[dict]:
         l0, _ = lines_at(path, "2024-11-18")
         l1, _ = lines_at(path, "2026-11-18")
         added = []
-        for line in git("log", BASE, "--since=2024-11-18", "--no-merges", "--follow", "-M", "--format=", "--numstat", "--", path).splitlines():
+        skip = False
+        for line in git("log", BASE, "--since=2024-11-18", "--no-merges", "--follow", "-M", "--format=C %H", "--numstat", "--", path).splitlines():
+            if line.startswith("C "):
+                skip = line[2:].startswith(resolved)
+                continue
             p = line.split("\t")
-            if len(p) == 3 and p[0].isdigit():
+            if not skip and len(p) == 3 and p[0].isdigit():
                 added.append(int(p[0]))
         added.sort(reverse=True)
         r = hs.loc[path]
@@ -524,6 +594,7 @@ def main() -> None:
         "baseline": BASE,
         "basis": "human non-bulk commits (<= 30 Java files) of the 24-month window; renames followed for history",
         "issue1_preferences": issue1(cf, resolver),
+        "issue1_resolved_reset_import_series": resolved_series_check(),
         "issue2_git": issue2(cf, resolver),
         "issue3_orphaned_features": issue3(resolver),
         "pattern_check": pattern_check(cf),
@@ -537,6 +608,7 @@ def main() -> None:
     print(pd.DataFrame(evidence["pattern_check"]).drop(columns=["verdict"]).to_string(index=False))
     print(pd.read_csv(OUT / "rca_static_symptoms.csv").to_string(index=False))
     print(json.dumps(evidence["issue1_isp_check"], indent=1))
+    print(json.dumps(evidence["issue1_resolved_reset_import_series"], indent=1))
 
 
 if __name__ == "__main__":

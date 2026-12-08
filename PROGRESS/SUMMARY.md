@@ -500,6 +500,11 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 - A **symptom** is what the metrics show.
 - A **root cause** is the structural or process reason that produces the symptom.
 - Every root cause cites the evidence that supports it.
+- Root causes are **probable**, not proven. Each carries an evidence label:
+  - **[strong]** measured over all relevant commits or all relevant code;
+  - **[moderate]** inferred from several indicators or from a small sample;
+  - **[hypothesis]** plausible, not verified.
+- Symptoms combine the Stage 1 static metrics (PMD, CK, CPD) with the Git history. Each issue shows only the static metrics that bear on its causes (`rca_static_symptoms.csv`).
 
 **Data and method.**
 - Script: [`stage3/rca_evidence.py`](./stage3/rca_evidence.py) (about 40 s).
@@ -516,38 +521,53 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 | Symptom | Evidence |
 | :--- | :--- |
 | Changes very often, by many people | `JabRefCliPreferences`: 119 commits / 45 authors in 24 months (97 non-bulk). `JabRefGuiPreferences`: 69 / 33. Over its whole life (renames followed back to `JabRefPreferences`, 2003) the class has **1,143 commits**. |
-| Large and incoherent | 2,943 + 1,465 lines; WMC 302; CBO 104; LCOM* 0.99 (methods share almost no fields); `GodClass` in both. |
+| Large and incoherent | 2,943 + 1,465 lines (SLOC 2,246 + 1,130); CBO 104 + 46; LCOM* 0.99 (methods share almost no fields). PMD reports the same class-level size and coupling smells in both classes: `GodClass`, `TooManyMethods`, `TooManyFields`, `ExcessiveImports` (134 / 79 imports), `CouplingBetweenObjects`; the CLI class also `ExcessivePublicCount` (58 public members). |
+| Complexity is wide, not deep | Cyclomatic 287 + 133 and Cognitive 218 + 118 in total, but the most complex method reaches only Cognitive 12 / cyclomatic 8 in the CLI class (`convertStringToList`) and Cognitive 16 in the GUI class (`parseCustomTabs`, its only method-level complexity smell). The classes are hard to change because of *how many* simple members they have, not because any single method is hard to understand. |
 | Every change spreads (Shotgun Surgery) | Its non-bulk commits touch a median of **9 files**. In 24 months it changed together with **478 production files in 176 packages**. 94% of its commits also touch another package. |
 | Keeps growing | Monolith 2,053 lines (2019) → 3,002 (2024). The 2024 split into CLI + GUI classes did not stop growth: 3,459 → **4,408** lines in 2 years (CLI +31%, GUI +20%). |
 
-**Root causes.**
+**Probable root causes.**
 
-1. **A central settings registry (structural).** The persistence of *every* feature's settings lives in one class:
+1. **A central settings registry (structural) [strong].** The persistence of *every* feature's settings lives in one class:
    - 101 + 17 key constants;
    - 29 group getters that build each feature's `*Preferences` object;
    - the code that binds every property to the backing store.
 
-   A feature cannot add a setting without editing the hub, the hub's interface, its own `*Preferences` model and usually a preferences UI tab. That is the Shotgun Surgery pattern by construction.
+   A feature cannot add a setting without editing the hub, the hub's interface, its own `*Preferences` model and usually a preferences UI tab. That is the Shotgun Surgery pattern by construction. In design-principle terms:
+   - the hub violates the **Open/Closed Principle**: it is never closed for modification, because each new feature setting is a modification of it;
+   - it violates the **Single Responsibility Principle**: it has as many reasons to change as there are feature groups.
+
    *Evidence:*
    - **69 of the 97 commits (71%) are feature work in other areas** that needed a setting, by 34 different authors (OCR, AI, OpenOffice, shared database, fetchers, …).
    - These commits also touch the feature's code (80%), its `*Preferences` model (72%) and a preferences UI tab (46%).
    - The hub changes because the rest of the program changes, not because of its own logic.
-2. **Cross-cutting behaviour implemented by hand for each group (structural).** Reset, import and export of preferences have no generic mechanism; each group's getter had to be made reset/import-safe separately.
+2. **Cross-cutting behaviour implemented by hand for each group (structural) [strong].** Reset, import and export of preferences have no generic mechanism; each group's getter had to be made reset/import-safe separately.
    *Evidence:*
    - A campaign of **29 commits "Fix reset and import for X Preferences"** (2025-11-20 → 2026-06-15; 17 of them by one maintainer) fixed the groups one by one: Library, DOI, Owner, Timestamp, Remote, CitationKey, PushTo, Xmp, Grobid, AI, Search, OpenOffice, …
    - In the CLI hub alone these were 21 commits but **2,141 of the 3,607 changed lines (59%)**.
    - Feature work (69 commits) changed only 939 lines: many small additions.
-3. **Split by layer through inheritance instead of by feature (structural).**
+3. **Split by layer through inheritance instead of by feature (structural) [strong].**
    - In 2024 the monolith was split into `JabRefCliPreferences` and `JabRefGuiPreferences extends JabRefCliPreferences`. The registry was not removed, only cut in two:
      - 19% of CLI-hub commits also change the GUI hub;
      - both keep growing.
-   - The interfaces act as a service locator: one object exposes **34 + 22 = 56 preference groups** and is passed to 93 + 219 production files. Any class that receives it can read any setting, so dependencies on settings are invisible in constructors.
-4. **No extension point, so the convention is "add it to the hub" (process).**
+   - The interfaces act as a service locator and violate the **Interface Segregation Principle**. One object exposes **34 + 22 = 56 preference groups** and is passed to **304 production files**. Any class that receives it can read any setting, so a class's real settings dependencies cannot be seen in its constructor.
+   - **ISP check** (`rca_issue1_isp_consumers.csv`): for every consumer we counted the groups it actually reads.
+     - The **median consumer reads 1** of the 56 groups; 229 files (75%) read at most 2.
+     - **87 files (29%) read none**. They receive the object as a constructor parameter or `@Inject` field without reading any group themselves; in the files we sampled, it is only handed on to another class.
+     - Only 18 files read 6 or more. They are the wiring points (`JabRefGUI` 19; `LibraryTab`, `ImportHandler`, `JabRefFrameViewModel` 10 each) and the general preferences tab, where a broad dependency is expected.
+     - The counts are an upper bound: a call to a method of the same name on another object also counts as a read.
+4. **No extension point, so the convention is "add it to the hub" (process) [moderate].** The missing extension point is a fact; that contributors copy the hub pattern because of it is inferred from the indicators below.
    - New contributors follow the existing pattern (34 authors in 24 months), and nothing in the architecture offers a feature-local alternative.
    - The maintainers know the hub is a problem: there were campaigns such as "Observable Preferences", "Introduce PreferencesBinding" and the reset/import fixes.
    - These campaigns made the hub *consistent*, not *smaller*: 28 of 29 getters now use the same `getDefault()` + binding pattern, while the CLI class grew by 704 lines over the 24 months.
 
-**Symptom → cause.** Churn and many authors come from causes 1 and 4. Size, WMC and LCOM come from causes 1 and 3. The co-change spread (Shotgun Surgery) comes from cause 1. The hub's own bug churn comes from cause 2.
+**Symptom → cause.**
+- Churn and many authors come from causes 1 and 4.
+- Size, the class-level PMD smells and LCOM come from causes 1 and 3.
+- The "wide, not deep" complexity comes from cause 1: one small getter and binding block per group.
+- The co-change spread (Shotgun Surgery) comes from cause 1.
+- The hub's own bug churn comes from cause 2.
+- The broad, mostly unused dependency of 304 files on the interfaces comes from cause 3.
 
 #### Issue #2: Git integration (hidden coupling)
 
@@ -555,14 +575,21 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 - 6 of the 10 hidden-coupling pairs from Stage 2 involve 5 files: `GitPullAction`, `GitPushAction` (jabgui), `GitHandler`, `GitStatusChecker`, `GitRevisionLocator` (jablib).
 - 10 commits changed ≥ 2 of these files; they typically touch both modules (e.g. 15 jabgui + 11 jablib files for the PAT configuration).
 - 4 of the 6 hidden pairs cross the module boundary, although the UI is meant to reach Git through `GitSyncService` / `GitStatusViewModel`.
+- **Static analysis barely sees the problem** (`rca_static_symptoms.csv`):
+  - The five classes are small to mid-sized (60–425 SLOC).
+  - On the UI side the only complexity smell is `GitPullAction.execute()`: Cognitive Complexity 18 of the class's 22. This is the method that runs the pull protocol (cause 1).
+  - Its mirror `GitPushAction` has no PMD smell at all (SLOC 118, Cognitive 7).
+  - `GitHandler` carries the most smells (cyclomatic 92; `TooManyMethods`, `ExcessiveImports`, `CouplingBetweenObjects`, 3 × `CyclomaticComplexity`, e.g. `initAndCommit` with 14). These reflect its role as the general JGit wrapper rather than the pull/push contract.
+  - The coupling is therefore visible only in the history. A purely static audit would not flag this issue.
 
-**Root causes.**
+**Probable root causes.**
 
-1. **The use case is orchestrated in the UI action, not in the service (structural).**
+1. **The use case is orchestrated in the UI action, not in the service (structural) [strong].**
    - `GitPullAction` runs the whole pull protocol itself: `GitSyncService.prepareMerge` → `GitMergeApplier.applyAutoPlan` → conflict dialog → `applyResolved` → `GitFileWriter.write` → `finalizeMerge` → status refresh.
    - To do this it imports **10 types (2 static) from `logic.git`**: plans, conflicts, bookkeeping results, the writer and the registry.
    - The service exposes steps, not the use case, so any change to the merge protocol must be made on both sides of the module boundary. That is the hidden contract behind the co-change.
-2. **Cross-cutting concerns are threaded through every layer (structural).** Error handling, authentication, repository detection and file synchronisation have no single home.
+   - In design terms this is a **layering violation**: application logic (the order of the pull steps and their failure handling) lives in the presentation layer, and the logic layer offers no single entry point for the use case.
+2. **Cross-cutting concerns are threaded through every layer (structural) [moderate: 4 of 6 commits, a small sample].** Error handling, authentication, repository detection and file synchronisation have no single home.
    - `GitPullAction` and `GitPushAction` each have their own error dispatch (3 exception branches each, the same dialogs).
    - **4 of the 6 shared commits after the initial build were such concerns:**
      - "No exception if file is not within a git repository";
@@ -571,13 +598,13 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
      - "Gracefully handle JGit errors".
 
      Each changed UI actions and library classes together.
-3. **Two parallel actions without a shared abstraction (structural).**
+3. **Two parallel actions without a shared abstraction (structural) [moderate: the shared skeleton is read from the code, its effect rests on 5 commits].**
    - Pull and push repeat the same skeleton: check the open library and file path, create `GitStatusViewModel`, create `GitSyncService`, run a `BackgroundTask`, show error dialogs.
-   - They share 13 dependencies and no base class, so changes are mirrored by hand (5 shared commits, 63% / 71%).
-4. **The feature and its API between layers were built together, in one month, by one person (process).**
+   - They share 13 dependencies and no base class, so changes are mirrored by hand (5 shared commits, 63% / 71%). The same skeleton is maintained twice (a DRY violation at the level of structure, not of copied lines: CPD finds no clone).
+4. **The feature and its API between layers were built together, in one month, by one person (process) [strong for the timing; the conclusion below is moderate].**
    - 7 of the 8 cluster classes were created between **2025-08-01 and 2025-08-29**, all by one contributor (Wanling). The 2021 `GitHandler`, originally for systematic literature reviews, was extended for the new use cases.
    - 4 of the 10 shared commits fall in these first 30 days. **This part of the coupling is the normal cost of a new feature.**
-   - The other 6 commits (2025-09 → 2026-09, 5 different authors) show that **the coupling persisted after the feature stabilised**. The orchestration design of causes 1–3 is therefore the lasting cause, not the initial development.
+   - The other 6 commits (2025-09 → 2026-09, 5 different authors) show that **the coupling persisted after the feature stabilised**. The orchestration design (causes 1–3) is therefore the lasting cause, not the initial development.
 
 #### Issue #3: Orphaned features (knowledge loss)
 
@@ -590,21 +617,36 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 | Language server `jabls` | 20 / **2** | Philip, **95%** | 2025-08-01 → 2025-12-24 | 51% | 12 commits, **+69 lines**, median 5 |
 | CAYW picker GUI (`jabsrv`) | 7 / 3 | Philip, 78% | 2025-07-01 → 2025-07-11 | 82% | 6 commits, +127 lines, median 3.5 |
 
-**Root causes.**
+**Static view per feature** (`rca_static_symptoms.csv`):
 
-1. **Features arrive as large one-off contributions (process).**
+| Feature | SLOC | Most complex method (Cognitive / cyclomatic) | Methods over the Cognitive threshold (15) | CPD duplicated lines |
+| :--- | ---: | :--- | ---: | ---: |
+| Guided walkthrough | 3,968 | `NodeResolver.action()` 25 / 1 | 3 | **326** |
+| Welcome tab / quick settings | 1,617 | `EntryTableConfigurationDialogViewModel.saveSettings()` 6 / 5 | 0 | 0 |
+| Language server `jabls` | 1,217 | `BibDefinitionProvider.provideDefinition()` 24 / 11 | 2 | 0 |
+| CAYW picker GUI (`jabsrv`) | 374 | `SelectedItemsContainer.setup()` 8 / 1 | 0 | 0 |
+
+- The code is not unusually complex. A few methods exceed the Cognitive threshold, and none of the 85 files falls in the Stage 2 hotspot quadrant: 74 are stable & simple, 6 are latent debt, 5 change often without being complex.
+- The risk is **code without an owner**:
+  - the walkthrough is almost 4,000 SLOC;
+  - in `jabls`, two methods above the Cognitive threshold sit next to only 2 test files.
+- The only static smell that bears on a cause is the walkthrough's duplication (cause 4).
+
+**Probable root causes.**
+
+1. **Features arrive as large one-off contributions (process) [strong for authorship and commit sizes; the explanation by student programmes is a hypothesis].**
    - Each feature was written almost entirely by one person (78–95% of all added lines) in a few large commits; the two largest carry 51–82% of the code. For example, the walkthrough's "Implementation of walkthrough infrastructure" added 2,461 lines and "Walkthrough fixes" 3,409 lines in 37 files.
    - Both authors stopped contributing about **4 months (Yubo Cao) and 6 months (Philip) after their first commit**.
    - The pattern is typical of time-boxed contributions such as student programmes; we did not verify the authors' affiliation.
-2. **No ownership hand-over after the author leaves (process).**
+2. **No ownership hand-over after the author leaves (process) [moderate: the later commits are measured, the missing working knowledge is inferred from them].**
    - The later commits by others are small and mostly mechanical: typo checks, OpenRewrite recipes, theme and CSS sweeps, single bug fixes. For `jabls` that is 12 commits and 69 lines in 11 months.
    - Nobody has built up working knowledge of the feature's design, so the code is maintained but not owned.
    - **Exception:** in September 2026 several maintainers started a walkthrough improvement batch (Christoph, Carl Christian Snethlage, Oliver Kopp, Marius Hanl). This is the beginning of a hand-over for the walkthrough, but not for `jabls`.
-3. **Little encoded knowledge to fall back on (structural).**
+3. **Little encoded knowledge to fall back on (structural) [strong].**
    - `jabls` has 2 test files for 20 production files and no developer documentation in `docs/`.
    - The walkthrough is better off: 10 test files and a 75-line how-to (`docs/code-howtos/walkthrough.md`).
    - Tests and docs are the only form in which an absent author's knowledge survives. (Actual test *coverage* is measured in 3.3.)
-4. **Duplication raises the entry cost (structural, walkthrough).** 326 duplicated lines (CPD), e.g. `PanelStep` / `TooltipStep` share two clones, so a newcomer has to understand and change several near-copies.
+4. **Duplication raises the entry cost (structural, walkthrough) [moderate: the clones are measured, the higher entry cost is inferred].** 326 duplicated lines (CPD), e.g. `PanelStep` / `TooltipStep` share two clones, so a newcomer has to understand and change several near-copies.
 
 #### Pattern check: do the GUI hotspots share the cause of issue #1?
 
@@ -627,4 +669,4 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 - **`CitationRelationsTab`** doubled in two years mainly through product decisions about a young feature: it merged with "Citation information" (+212 lines), went through a "Rework Citations Tab" and gained DOI lookup and caching. Part of its churn is planned redesign, not uncontrolled accretion.
 - **Not shared:** cause 2 of issue #1 (the per-group reset/import campaign) is specific to preferences.
 
-**Artifacts (`PROGRESS/stage3/`):** `rca_evidence.py`, `rca_evidence.json`, `rca_issue1_hub_commits.csv`, `rca_issue1_size_history.csv`, `rca_issue2_git_shared_commits.csv`, `rca_issue3_feature_history.csv`, `rca_pattern_check.csv`.
+**Artifacts (`PROGRESS/stage3/`):** `rca_evidence.py`, `rca_evidence.json`, `rca_static_symptoms.csv`, `rca_issue1_isp_consumers.csv`, `rca_issue1_hub_commits.csv`, `rca_issue1_size_history.csv`, `rca_issue2_git_shared_commits.csv`, `rca_issue3_feature_history.csv`, `rca_pattern_check.csv`.

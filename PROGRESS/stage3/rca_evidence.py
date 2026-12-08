@@ -7,6 +7,8 @@ Issue #1  Preferences subsystem      why the hub classes change, what changes wi
 Issue #2  Git integration coupling   what the shared commits of the hidden-coupling cluster were about
 Issue #3  Orphaned features          who wrote the code, who touched it after the author left, tests, docs
 Pattern check                        indicators of issue #1 measured on the GUI hotspots #2, #4, #5
+Static symptoms                      Stage 1 metrics and PMD/CPD smells, per file (#1, #2) or per feature (#3)
+ISP check (#1)                       how many settings groups each consumer of the preferences interfaces reads
 
 Outputs (PROGRESS/stage3/):
     rca_issue1_hub_commits.csv       every non-bulk commit touching a preferences hub, with its reason category
@@ -14,6 +16,8 @@ Outputs (PROGRESS/stage3/):
     rca_issue2_git_shared_commits.csv commits touching >= 2 files of the Git cluster, phase and concern
     rca_issue3_feature_history.csv   authorship and maintenance per orphaned feature
     rca_pattern_check.csv            issue #1 indicators for the five GUI / preferences hotspots, with verdict
+    rca_static_symptoms.csv          static metrics, most complex method and smells per issue file / feature
+    rca_issue1_isp_consumers.csv     every consumer of CliPreferences / GuiPreferences and the groups it reads
     rca_evidence.json                all headline numbers
 
 Run from the repository root:  .venv/Scripts/python PROGRESS/stage3/rca_evidence.py
@@ -197,6 +201,59 @@ def issue1(cf: pd.DataFrame, resolver) -> dict:
             "production_files_referencing": users,
         },
         "size_history": hist,
+    }
+
+
+PREF_INTERFACES = {
+    "CliPreferences": "jablib/src/main/java/org/jabref/logic/preferences/CliPreferences.java",
+    "GuiPreferences": "jabgui/src/main/java/org/jabref/gui/preferences/GuiPreferences.java",
+}
+NOT_A_GROUP = {"getPreferences", "getDefaults"}  # raw key/value maps, not a feature's settings group
+
+
+def code_only(src: str) -> str:
+    """Source without import lines and comment lines (//, ///, /* */ blocks), so a type named only there is ignored."""
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return "\n".join(l for l in src.splitlines() if not l.lstrip().startswith(("//", "import ")))
+
+
+def isp_check() -> dict:
+    """Interface Segregation check: how many settings groups does each consumer of the preferences interfaces read?
+
+    A consumer is a production file (outside the hubs and the interfaces) whose code names CliPreferences or
+    GuiPreferences. A group accessor is an interface method `get...` except the raw maps. A file "reads" a group if
+    it calls it (`.getX(` or `::getX`). Calls on other objects with the same method name are counted too, so the
+    numbers are an upper bound of what each consumer reads (conservative for the ISP claim).
+    """
+    decl = re.compile(r"^    (?:default )?[A-Z][\w<>,?\s]*?\s(\w+)\([^)]*\)\s*[;{]", re.M)
+    methods = {k: set(decl.findall((REPO / p).read_text(encoding="utf-8"))) for k, p in PREF_INTERFACES.items()}
+    groups = {m for ms in methods.values() for m in ms if m.startswith("get") and m not in NOT_A_GROUP}
+    skip = {Path(CLI).name, Path(GUI).name} | {Path(p).name for p in PREF_INTERFACES.values()}
+    rows = []
+    for p in sorted(REPO.glob("*/src/main/java/**/*.java")):
+        if p.name in skip:
+            continue
+        code = code_only(p.read_text(encoding="utf-8", errors="replace"))
+        types = [t for t in PREF_INTERFACES if re.search(rf"\b{t}\b", code)]
+        if not types:
+            continue
+        used = sorted(m for m in groups if re.search(rf"(?:\.|::){m}\b", code))
+        rows.append({"file": p.relative_to(REPO).as_posix(), "types": ";".join(types),
+                     "groups_read": len(used), "groups": ";".join(used)})
+    df = pd.DataFrame(rows).sort_values(["groups_read", "file"], ascending=[False, True])
+    df.to_csv(OUT / "rca_issue1_isp_consumers.csv", index=False)
+    g = df.groups_read
+    return {
+        "group_accessors_offered": len(groups),
+        "consumer_files": int(len(df)),
+        "median_groups_read": float(g.median()),
+        "mean_groups_read": round(float(g.mean()), 2),
+        "files_reading_0_groups_pass_through": int((g == 0).sum()),
+        "files_reading_1_or_2_groups": int(g.between(1, 2).sum()),
+        "files_reading_at_most_2_groups": int((g <= 2).sum()),
+        "files_reading_6_or_more_groups": int((g >= 6).sum()),
+        "distribution": {str(k): int(v) for k, v in g.clip(upper=6).value_counts().sort_index().items()},
+        "broadest_consumers": df.head(8)[["file", "groups_read"]].to_dict(orient="records"),
     }
 
 
@@ -387,6 +444,77 @@ def pattern_check(cf: pd.DataFrame) -> list[dict]:
     return rows
 
 
+# ----------------------------------------------------------------------------------------------------------------
+# Static symptoms (Stage 1 metrics, chosen per issue: only those that speak to the issue's causes)
+# ----------------------------------------------------------------------------------------------------------------
+STATIC_FILES = {
+    "issue1": [CLI, GUI],
+    "issue2": [f"{m}/src/main/java/org/jabref/{p}/{n}.java" for m, p, n in [
+        ("jabgui", "gui/git", "GitPullAction"), ("jabgui", "gui/git", "GitPushAction"),
+        ("jablib", "logic/git", "GitHandler"), ("jablib", "logic/git/status", "GitStatusChecker"),
+        ("jablib", "logic/git/io", "GitRevisionLocator")]],
+}
+
+
+def method_complexity() -> pd.DataFrame:
+    """Per-method cognitive and cyclomatic complexity from the PMD metrics run (threshold 1 = every method)."""
+    raw = pd.read_csv(STAGE1 / "pmd_complexity_main.csv")
+    raw["file"] = raw.File.str.replace("\\", "/", regex=False)
+    rx = re.compile(r"The (?:method|constructor) '([^']+)' has a (cognitive|cyclomatic) complexity of (\d+)")
+    rec = []
+    for f, d in zip(raw.file, raw.Description):
+        m = rx.search(d)
+        if m:
+            rec.append({"file": f, "method": m.group(1).split("(")[0], "metric": m.group(2), "value": int(m.group(3))})
+    return pd.DataFrame(rec).pivot_table(index=["file", "method"], columns="metric", values="value", aggfunc="max").reset_index()
+
+
+def static_symptoms() -> dict:
+    m = pd.read_csv(STAGE1 / "stage1_master_java_metrics.csv")
+    smell_cols = [c for c in m.columns if c.startswith("smell_")]
+    meth = method_complexity()
+
+    def smells(rows: pd.DataFrame) -> dict:
+        s = rows[smell_cols].sum()
+        return {c.removeprefix("smell_"): int(v) for c, v in s[s > 0].sort_values(ascending=False).items()}
+
+    def top_method(files: list[str]) -> dict:
+        t = meth[meth.file.isin(files)].sort_values("cognitive", ascending=False).head(1)
+        if t.empty:
+            return {}
+        r = t.iloc[0]
+        return {"method": f"{Path(r.file).stem}.{r.method}()", "cognitive": int(r.cognitive), "cyclomatic": int(r.cyclomatic)}
+
+    rows, out = [], {}
+    for issue, files in STATIC_FILES.items():
+        for f in files:
+            r = m[m.file_path == f]
+            assert len(r) == 1, f
+            x = r.iloc[0]
+            rec = {"issue": issue, "level": "file", "name": Path(f).stem, "files": 1, "sloc": int(x.scc_sloc),
+                   "cyclomatic_total": int(x.pmd_cyclo_class_total), "cyclomatic_max_method": int(x.pmd_cyclo_method_max),
+                   "cognitive_total": int(x.pmd_cog_sum), "cognitive_max_method": int(x.pmd_cog_max),
+                   "cbo": int(x.ck_primary_cbo), "commits_24m": int(x.commits_24m),
+                   "cpd_duplicated_lines": int(x.cpd_duplicated_lines), "smells": smells(r), "top_method": top_method([f])}
+            rows.append(rec)
+    for name, (src, _test, _doc) in FEATURES.items():
+        r = m[m.file_path.str.startswith(src + "/")]
+        rows.append({"issue": "issue3", "level": "feature", "name": name, "files": int(len(r)), "sloc": int(r.scc_sloc.sum()),
+                     "cyclomatic_total": int(r.pmd_cyclo_class_total.sum()), "cyclomatic_max_method": int(r.pmd_cyclo_method_max.max()),
+                     "cognitive_total": int(r.pmd_cog_sum.sum()), "cognitive_max_method": int(r.pmd_cog_max.max()),
+                     "cbo": int(r.ck_primary_cbo.max()), "commits_24m": int(r.commits_24m.sum()),
+                     "cpd_duplicated_lines": int(r.cpd_duplicated_lines.sum()), "smells": smells(r),
+                     "top_method": top_method(r.file_path.tolist())})
+    df = pd.DataFrame(rows)
+    flat = df.assign(smells=df.smells.map(lambda d: "; ".join(f"{k}x{v}" for k, v in d.items())),
+                     top_method=df.top_method.map(lambda d: f"{d['method']} cog {d['cognitive']} / cyc {d['cyclomatic']}" if d else ""))
+    flat = flat.rename(columns={"cbo": "cbo (feature: max)"})
+    flat.to_csv(OUT / "rca_static_symptoms.csv", index=False)
+    for issue in df.issue.unique():
+        out[issue] = df[df.issue == issue].drop(columns="issue").to_dict(orient="records")
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     resolver = build_resolver(REPO, BASE)
@@ -399,12 +527,16 @@ def main() -> None:
         "issue2_git": issue2(cf, resolver),
         "issue3_orphaned_features": issue3(resolver),
         "pattern_check": pattern_check(cf),
+        "static_symptoms": static_symptoms(),
+        "issue1_isp_check": isp_check(),
     }
     (OUT / "rca_evidence.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     print(json.dumps({k: v for k, v in evidence["issue1_preferences"].items() if k != "size_history"}, indent=1, ensure_ascii=False, default=str)[:3500])
     print(json.dumps({k: v for k, v in evidence["issue2_git"].items() if k != "files"}, indent=1, ensure_ascii=False, default=str)[:2000])
     print(pd.DataFrame(evidence["issue3_orphaned_features"]["features"]).drop(columns=["dev_doc"]).to_string(index=False))
     print(pd.DataFrame(evidence["pattern_check"]).drop(columns=["verdict"]).to_string(index=False))
+    print(pd.read_csv(OUT / "rca_static_symptoms.csv").to_string(index=False))
+    print(json.dumps(evidence["issue1_isp_check"], indent=1))
 
 
 if __name__ == "__main__":

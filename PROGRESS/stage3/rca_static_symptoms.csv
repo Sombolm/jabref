@@ -1,0 +1,12 @@
+issue,level,name,files,sloc,cyclomatic_total,cyclomatic_max_method,cognitive_total,cognitive_max_method,cbo (feature: max),commits_24m,cpd_duplicated_lines,smells,top_method
+issue1,file,JabRefCliPreferences,1,2246,287,8,218,12,104,119,0,LawOfDemeterx4; CouplingBetweenObjectsx1; CyclomaticComplexityx1; ExcessivePublicCountx1; ExcessiveImportsx1; GodClassx1; NPathComplexityx1; TooManyFieldsx1; TooManyMethodsx1,JabRefCliPreferences.convertStringToList() cog 12 / cyc 8
+issue1,file,JabRefGuiPreferences,1,1130,133,13,118,16,46,69,0,CyclomaticComplexityx2; AvoidDeeplyNestedIfStmtsx1; CognitiveComplexityx1; CouplingBetweenObjectsx1; ExcessiveImportsx1; GodClassx1; LawOfDemeterx1; TooManyFieldsx1; TooManyMethodsx1,JabRefGuiPreferences.parseCustomTabs() cog 16 / cyc 6
+issue2,file,GitPullAction,1,169,10,4,22,18,22,8,0,CognitiveComplexityx1,GitPullAction.execute() cog 18 / cyc 3
+issue2,file,GitPushAction,1,118,7,3,7,5,12,7,0,,GitPushAction.execute() cog 5 / cyc 3
+issue2,file,GitHandler,1,425,92,14,67,12,26,19,0,CyclomaticComplexityx3; LawOfDemeterx2; CouplingBetweenObjectsx1; ExcessiveImportsx1; TooManyMethodsx1,GitHandler.initAndCommit() cog 12 / cyc 14
+issue2,file,GitStatusChecker,1,151,26,8,21,8,15,12,0,LawOfDemeterx5,GitStatusChecker.determineSyncStatus() cog 8 / cyc 8
+issue2,file,GitRevisionLocator,1,60,11,9,7,7,10,6,0,,GitRevisionLocator.locateMergeCommits() cog 7 / cyc 9
+issue3,feature,guided walkthrough,42,3968,507,10,455,25,27,137,326,TooManyMethodsx9; LawOfDemeterx6; CognitiveComplexityx3; AvoidDeeplyNestedIfStmtsx2; ExcessiveImportsx2; CouplingBetweenObjectsx1; CyclomaticComplexityx1; DataClassx1,NodeResolver.action() cog 25 / cyc 1
+issue3,feature,welcome tab / quick settings,18,1617,195,11,86,6,43,106,0,UnusedPrivateMethodx8; LawOfDemeterx4; TooManyMethodsx3; ExcessiveImportsx2; CouplingBetweenObjectsx1; CyclomaticComplexityx1; ExcessiveParameterListx1,EntryTableConfigurationDialogViewModel.saveSettings() cog 6 / cyc 5
+issue3,feature,language server (jabls),20,1217,177,11,144,24,24,86,0,UnusedPrivateFieldx4; CyclomaticComplexityx3; CognitiveComplexityx2; AvoidDeeplyNestedIfStmtsx1; CouplingBetweenObjectsx1; TooManyMethodsx1,BibDefinitionProvider.provideDefinition() cog 24 / cyc 11
+issue3,feature,CAYW picker GUI (jabsrv),7,374,31,4,36,8,16,27,0,,SelectedItemsContainer.setup() cog 8 / cyc 1

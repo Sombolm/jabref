@@ -767,5 +767,329 @@
       "lcom_norm": 0.89,
       "verdict": "partly: same accretion, but growth driven by redesigns of a young feature"
     }
-  ]
+  ],
+  "static_symptoms": {
+    "issue1": [
+      {
+        "level": "file",
+        "name": "JabRefCliPreferences",
+        "files": 1,
+        "sloc": 2246,
+        "cyclomatic_total": 287,
+        "cyclomatic_max_method": 8,
+        "cognitive_total": 218,
+        "cognitive_max_method": 12,
+        "cbo": 104,
+        "commits_24m": 119,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "LawOfDemeter": 4,
+          "CouplingBetweenObjects": 1,
+          "CyclomaticComplexity": 1,
+          "ExcessivePublicCount": 1,
+          "ExcessiveImports": 1,
+          "GodClass": 1,
+          "NPathComplexity": 1,
+          "TooManyFields": 1,
+          "TooManyMethods": 1
+        },
+        "top_method": {
+          "method": "JabRefCliPreferences.convertStringToList()",
+          "cognitive": 12,
+          "cyclomatic": 8
+        }
+      },
+      {
+        "level": "file",
+        "name": "JabRefGuiPreferences",
+        "files": 1,
+        "sloc": 1130,
+        "cyclomatic_total": 133,
+        "cyclomatic_max_method": 13,
+        "cognitive_total": 118,
+        "cognitive_max_method": 16,
+        "cbo": 46,
+        "commits_24m": 69,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "CyclomaticComplexity": 2,
+          "AvoidDeeplyNestedIfStmts": 1,
+          "CognitiveComplexity": 1,
+          "CouplingBetweenObjects": 1,
+          "ExcessiveImports": 1,
+          "GodClass": 1,
+          "LawOfDemeter": 1,
+          "TooManyFields": 1,
+          "TooManyMethods": 1
+        },
+        "top_method": {
+          "method": "JabRefGuiPreferences.parseCustomTabs()",
+          "cognitive": 16,
+          "cyclomatic": 6
+        }
+      }
+    ],
+    "issue2": [
+      {
+        "level": "file",
+        "name": "GitPullAction",
+        "files": 1,
+        "sloc": 169,
+        "cyclomatic_total": 10,
+        "cyclomatic_max_method": 4,
+        "cognitive_total": 22,
+        "cognitive_max_method": 18,
+        "cbo": 22,
+        "commits_24m": 8,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "CognitiveComplexity": 1
+        },
+        "top_method": {
+          "method": "GitPullAction.execute()",
+          "cognitive": 18,
+          "cyclomatic": 3
+        }
+      },
+      {
+        "level": "file",
+        "name": "GitPushAction",
+        "files": 1,
+        "sloc": 118,
+        "cyclomatic_total": 7,
+        "cyclomatic_max_method": 3,
+        "cognitive_total": 7,
+        "cognitive_max_method": 5,
+        "cbo": 12,
+        "commits_24m": 7,
+        "cpd_duplicated_lines": 0,
+        "smells": {},
+        "top_method": {
+          "method": "GitPushAction.execute()",
+          "cognitive": 5,
+          "cyclomatic": 3
+        }
+      },
+      {
+        "level": "file",
+        "name": "GitHandler",
+        "files": 1,
+        "sloc": 425,
+        "cyclomatic_total": 92,
+        "cyclomatic_max_method": 14,
+        "cognitive_total": 67,
+        "cognitive_max_method": 12,
+        "cbo": 26,
+        "commits_24m": 19,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "CyclomaticComplexity": 3,
+          "LawOfDemeter": 2,
+          "CouplingBetweenObjects": 1,
+          "ExcessiveImports": 1,
+          "TooManyMethods": 1
+        },
+        "top_method": {
+          "method": "GitHandler.initAndCommit()",
+          "cognitive": 12,
+          "cyclomatic": 14
+        }
+      },
+      {
+        "level": "file",
+        "name": "GitStatusChecker",
+        "files": 1,
+        "sloc": 151,
+        "cyclomatic_total": 26,
+        "cyclomatic_max_method": 8,
+        "cognitive_total": 21,
+        "cognitive_max_method": 8,
+        "cbo": 15,
+        "commits_24m": 12,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "LawOfDemeter": 5
+        },
+        "top_method": {
+          "method": "GitStatusChecker.determineSyncStatus()",
+          "cognitive": 8,
+          "cyclomatic": 8
+        }
+      },
+      {
+        "level": "file",
+        "name": "GitRevisionLocator",
+        "files": 1,
+        "sloc": 60,
+        "cyclomatic_total": 11,
+        "cyclomatic_max_method": 9,
+        "cognitive_total": 7,
+        "cognitive_max_method": 7,
+        "cbo": 10,
+        "commits_24m": 6,
+        "cpd_duplicated_lines": 0,
+        "smells": {},
+        "top_method": {
+          "method": "GitRevisionLocator.locateMergeCommits()",
+          "cognitive": 7,
+          "cyclomatic": 9
+        }
+      }
+    ],
+    "issue3": [
+      {
+        "level": "feature",
+        "name": "guided walkthrough",
+        "files": 42,
+        "sloc": 3968,
+        "cyclomatic_total": 507,
+        "cyclomatic_max_method": 10,
+        "cognitive_total": 455,
+        "cognitive_max_method": 25,
+        "cbo": 27,
+        "commits_24m": 137,
+        "cpd_duplicated_lines": 326,
+        "smells": {
+          "TooManyMethods": 9,
+          "LawOfDemeter": 6,
+          "CognitiveComplexity": 3,
+          "AvoidDeeplyNestedIfStmts": 2,
+          "ExcessiveImports": 2,
+          "CouplingBetweenObjects": 1,
+          "CyclomaticComplexity": 1,
+          "DataClass": 1
+        },
+        "top_method": {
+          "method": "NodeResolver.action()",
+          "cognitive": 25,
+          "cyclomatic": 1
+        }
+      },
+      {
+        "level": "feature",
+        "name": "welcome tab / quick settings",
+        "files": 18,
+        "sloc": 1617,
+        "cyclomatic_total": 195,
+        "cyclomatic_max_method": 11,
+        "cognitive_total": 86,
+        "cognitive_max_method": 6,
+        "cbo": 43,
+        "commits_24m": 106,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "UnusedPrivateMethod": 8,
+          "LawOfDemeter": 4,
+          "TooManyMethods": 3,
+          "ExcessiveImports": 2,
+          "CouplingBetweenObjects": 1,
+          "CyclomaticComplexity": 1,
+          "ExcessiveParameterList": 1
+        },
+        "top_method": {
+          "method": "EntryTableConfigurationDialogViewModel.saveSettings()",
+          "cognitive": 6,
+          "cyclomatic": 5
+        }
+      },
+      {
+        "level": "feature",
+        "name": "language server (jabls)",
+        "files": 20,
+        "sloc": 1217,
+        "cyclomatic_total": 177,
+        "cyclomatic_max_method": 11,
+        "cognitive_total": 144,
+        "cognitive_max_method": 24,
+        "cbo": 24,
+        "commits_24m": 86,
+        "cpd_duplicated_lines": 0,
+        "smells": {
+          "UnusedPrivateField": 4,
+          "CyclomaticComplexity": 3,
+          "CognitiveComplexity": 2,
+          "AvoidDeeplyNestedIfStmts": 1,
+          "CouplingBetweenObjects": 1,
+          "TooManyMethods": 1
+        },
+        "top_method": {
+          "method": "BibDefinitionProvider.provideDefinition()",
+          "cognitive": 24,
+          "cyclomatic": 11
+        }
+      },
+      {
+        "level": "feature",
+        "name": "CAYW picker GUI (jabsrv)",
+        "files": 7,
+        "sloc": 374,
+        "cyclomatic_total": 31,
+        "cyclomatic_max_method": 4,
+        "cognitive_total": 36,
+        "cognitive_max_method": 8,
+        "cbo": 16,
+        "commits_24m": 27,
+        "cpd_duplicated_lines": 0,
+        "smells": {},
+        "top_method": {
+          "method": "SelectedItemsContainer.setup()",
+          "cognitive": 8,
+          "cyclomatic": 1
+        }
+      }
+    ]
+  },
+  "issue1_isp_check": {
+    "group_accessors_offered": 56,
+    "consumer_files": 304,
+    "median_groups_read": 1.0,
+    "mean_groups_read": 1.8,
+    "files_reading_0_groups_pass_through": 87,
+    "files_reading_1_or_2_groups": 142,
+    "files_reading_at_most_2_groups": 229,
+    "files_reading_6_or_more_groups": 18,
+    "distribution": {
+      "0": 87,
+      "1": 91,
+      "2": 51,
+      "3": 32,
+      "4": 14,
+      "5": 11,
+      "6": 18
+    },
+    "broadest_consumers": [
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/JabRefGUI.java",
+        "groups_read": 19
+      },
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
+        "groups_read": 10
+      },
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java",
+        "groups_read": 10
+      },
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/frame/JabRefFrameViewModel.java",
+        "groups_read": 10
+      },
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/preferences/general/GeneralTabViewModel.java",
+        "groups_read": 9
+      },
+      {
+        "file": "jablib/src/main/java/org/jabref/logic/exporter/ExporterFactory.java",
+        "groups_read": 9
+      },
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/frame/MainMenu.java",
+        "groups_read": 8
+      },
+      {
+        "file": "jabgui/src/main/java/org/jabref/gui/exporter/SaveDatabaseAction.java",
+        "groups_read": 7
+      }
+    ]
+  }
 }

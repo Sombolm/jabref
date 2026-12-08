@@ -1,0 +1,771 @@
+{
+  "baseline": "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b",
+  "basis": "human non-bulk commits (<= 30 Java files) of the 24-month window; renames followed for history",
+  "issue1_preferences": {
+    "cochange": {
+      "JabRefCliPreferences": {
+        "non_bulk_commits": 97,
+        "commits_also_touching": {
+          "feature code": 78,
+          "feature *Preferences model": 70,
+          "tests": 55,
+          "preferences UI tab": 45,
+          "other preferences hub": 18,
+          "migrations": 12
+        },
+        "co_changed_production_files": 478,
+        "co_changed_packages": 176,
+        "median_files_per_commit": 9.0
+      },
+      "JabRefGuiPreferences": {
+        "non_bulk_commits": 55,
+        "commits_also_touching": {
+          "feature *Preferences model": 41,
+          "feature code": 34,
+          "preferences UI tab": 26,
+          "tests": 22,
+          "other preferences hub": 18,
+          "migrations": 8
+        },
+        "co_changed_production_files": 179,
+        "co_changed_packages": 91,
+        "median_files_per_commit": 5.0
+      }
+    },
+    "cli_commits_by_reason": [
+      {
+        "reason": "A reset/import/export, fixed per preference group",
+        "commits": 21,
+        "authors": 5,
+        "lines_changed": 2141
+      },
+      {
+        "reason": "B restructuring of the hub",
+        "commits": 6,
+        "authors": 5,
+        "lines_changed": 416
+      },
+      {
+        "reason": "C storage / migration",
+        "commits": 1,
+        "authors": 1,
+        "lines_changed": 111
+      },
+      {
+        "reason": "D feature work that needs a setting",
+        "commits": 69,
+        "authors": 34,
+        "lines_changed": 939
+      }
+    ],
+    "reset_import_campaign": {
+      "commits": 29,
+      "first": "2025-11-20",
+      "last": "2026-06-15",
+      "authors": {
+        "Carl Christian Snethlage": 17,
+        "OnNorveg": 2,
+        "Shreyas Done": 2,
+        "German": 1,
+        "Lalit Kumar Verma": 1,
+        "RakockiW": 1,
+        "Yasindu Gamage": 1,
+        "Arya Patil": 1,
+        "annabel wang": 1,
+        "shubham kapoor": 1,
+        "adrosos89": 1
+      }
+    },
+    "feature_work_authors_cli": 34,
+    "keys_added_24m_cli": 118,
+    "all_time_commits_following_renames": 1143,
+    "structure_at_baseline": {
+      "cli_lines": 2943,
+      "gui_lines": 1465,
+      "cli_public_key_constants": 101,
+      "gui_public_key_constants": 17,
+      "cli_group_getters": 29,
+      "gui_extends_cli": true,
+      "groups_in_CliPreferences_interface": 34,
+      "groups_added_by_GuiPreferences_interface": 22,
+      "production_files_referencing": {
+        "CliPreferences": 93,
+        "GuiPreferences": 219
+      }
+    },
+    "size_history": [
+      {
+        "date": "2019-01-01",
+        "cli_or_monolith_lines": 2053,
+        "cli_path": "src/main/java/org/jabref/preferences/JabRefPreferences.java",
+        "gui_lines": 0,
+        "gui_path": "",
+        "total_lines": 2053
+      },
+      {
+        "date": "2020-01-01",
+        "cli_or_monolith_lines": 2129,
+        "cli_path": "src/main/java/org/jabref/preferences/JabRefPreferences.java",
+        "gui_lines": 0,
+        "gui_path": "",
+        "total_lines": 2129
+      },
+      {
+        "date": "2021-01-01",
+        "cli_or_monolith_lines": 2666,
+        "cli_path": "src/main/java/org/jabref/preferences/JabRefPreferences.java",
+        "gui_lines": 0,
+        "gui_path": "",
+        "total_lines": 2666
+      },
+      {
+        "date": "2022-01-01",
+        "cli_or_monolith_lines": 2872,
+        "cli_path": "src/main/java/org/jabref/preferences/JabRefPreferences.java",
+        "gui_lines": 0,
+        "gui_path": "",
+        "total_lines": 2872
+      },
+      {
+        "date": "2023-01-01",
+        "cli_or_monolith_lines": 2855,
+        "cli_path": "src/main/java/org/jabref/preferences/JabRefPreferences.java",
+        "gui_lines": 0,
+        "gui_path": "",
+        "total_lines": 2855
+      },
+      {
+        "date": "2024-01-01",
+        "cli_or_monolith_lines": 3002,
+        "cli_path": "src/main/java/org/jabref/preferences/JabRefPreferences.java",
+        "gui_lines": 0,
+        "gui_path": "",
+        "total_lines": 3002
+      },
+      {
+        "date": "2024-11-18",
+        "cli_or_monolith_lines": 2239,
+        "cli_path": "src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java",
+        "gui_lines": 1220,
+        "gui_path": "src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
+        "total_lines": 3459
+      },
+      {
+        "date": "2025-06-01",
+        "cli_or_monolith_lines": 2278,
+        "cli_path": "jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java",
+        "gui_lines": 1313,
+        "gui_path": "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
+        "total_lines": 3591
+      },
+      {
+        "date": "2025-11-18",
+        "cli_or_monolith_lines": 2556,
+        "cli_path": "jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java",
+        "gui_lines": 1229,
+        "gui_path": "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
+        "total_lines": 3785
+      },
+      {
+        "date": "2026-06-01",
+        "cli_or_monolith_lines": 2455,
+        "cli_path": "jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java",
+        "gui_lines": 1272,
+        "gui_path": "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
+        "total_lines": 3727
+      },
+      {
+        "date": "2026-11-18",
+        "cli_or_monolith_lines": 2943,
+        "cli_path": "jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java",
+        "gui_lines": 1465,
+        "gui_path": "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
+        "total_lines": 4408
+      }
+    ]
+  },
+  "issue2_git": {
+    "files": {
+      "GitPullAction": {
+        "created": "2025-08-01",
+        "by": "Wanling",
+        "path": "jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java"
+      },
+      "GitPushAction": {
+        "created": "2025-08-29",
+        "by": "Wanling",
+        "path": "jabgui/src/main/java/org/jabref/gui/git/GitPushAction.java"
+      },
+      "GitHandler": {
+        "created": "2021-07-04",
+        "by": "Dominik Voigt",
+        "path": "jablib/src/main/java/org/jabref/logic/git/GitHandler.java"
+      },
+      "GitStatusChecker": {
+        "created": "2025-08-01",
+        "by": "Wanling",
+        "path": "jablib/src/main/java/org/jabref/logic/git/status/GitStatusChecker.java"
+      },
+      "GitRevisionLocator": {
+        "created": "2025-08-01",
+        "by": "Wanling",
+        "path": "jablib/src/main/java/org/jabref/logic/git/io/GitRevisionLocator.java"
+      },
+      "GitSyncService": {
+        "created": "2025-08-01",
+        "by": "Wanling",
+        "path": "jablib/src/main/java/org/jabref/logic/git/GitSyncService.java"
+      },
+      "GitStatusViewModel": {
+        "created": "2025-08-01",
+        "by": "Wanling",
+        "path": "jabgui/src/main/java/org/jabref/gui/git/GitStatusViewModel.java"
+      },
+      "GitHandlerRegistry": {
+        "created": "2025-08-07",
+        "by": "Wanling",
+        "path": "jablib/src/main/java/org/jabref/logic/git/util/GitHandlerRegistry.java"
+      }
+    },
+    "shared_commits": 10,
+    "commits_touching_any_cluster_file": 16,
+    "by_phase": {
+      "after initial build": 6,
+      "initial build (first 30 days)": 4
+    },
+    "by_concern": {
+      "initial feature build": 4,
+      "error handling": 2,
+      "other change": 2,
+      "file sync with editor": 1,
+      "authentication": 1
+    },
+    "authors": {
+      "Wanling": 5,
+      "Oliver Kopp": 2,
+      "Christoph": 1,
+      "Ruslan": 1,
+      "Subhramit Basu Bhowmick": 1
+    },
+    "initial_build_window": [
+      "2025-08-01",
+      "2025-08-31"
+    ],
+    "ui_layer": {
+      "GitPullAction": {
+        "lines": 197,
+        "imports_from_logic_git": 10,
+        "own_error_dispatch_branches": 3,
+        "creates_GitSyncService": true
+      },
+      "GitPushAction": {
+        "lines": 133,
+        "imports_from_logic_git": 3,
+        "own_error_dispatch_branches": 3,
+        "creates_GitSyncService": true
+      },
+      "GitCommitAction": {
+        "lines": 197,
+        "imports_from_logic_git": 3,
+        "own_error_dispatch_branches": 0,
+        "creates_GitSyncService": false
+      },
+      "GitStatusViewModel": {
+        "lines": 163,
+        "imports_from_logic_git": 5,
+        "own_error_dispatch_branches": 0,
+        "creates_GitSyncService": false
+      }
+    }
+  },
+  "issue3_orphaned_features": {
+    "features": [
+      {
+        "feature": "guided walkthrough",
+        "production_files": 42,
+        "test_files": 10,
+        "dev_doc": "docs/code-howtos/walkthrough.md",
+        "human_commits": 34,
+        "authors": 11,
+        "first_commit": "2025-07-03",
+        "owner": "Yubo Cao",
+        "owner_share_of_added_lines": 0.903,
+        "owner_commits": 8,
+        "owner_last_commit": "2025-08-30",
+        "two_largest_commits_share_of_added_lines": 0.793,
+        "commits_by_others_after_owner_left": 26,
+        "lines_added_by_others_after_owner_left": 715,
+        "median_lines_per_later_commit": 3.5
+      },
+      {
+        "feature": "welcome tab / quick settings",
+        "production_files": 18,
+        "test_files": 3,
+        "dev_doc": "",
+        "human_commits": 42,
+        "authors": 16,
+        "first_commit": "2025-08-03",
+        "owner": "Yubo Cao",
+        "owner_share_of_added_lines": 0.783,
+        "owner_commits": 7,
+        "owner_last_commit": "2025-10-20",
+        "two_largest_commits_share_of_added_lines": 0.742,
+        "commits_by_others_after_owner_left": 34,
+        "lines_added_by_others_after_owner_left": 563,
+        "median_lines_per_later_commit": 7.0
+      },
+      {
+        "feature": "language server (jabls)",
+        "production_files": 20,
+        "test_files": 2,
+        "dev_doc": "",
+        "human_commits": 28,
+        "authors": 10,
+        "first_commit": "2025-08-01",
+        "owner": "Philip",
+        "owner_share_of_added_lines": 0.952,
+        "owner_commits": 10,
+        "owner_last_commit": "2025-12-24",
+        "two_largest_commits_share_of_added_lines": 0.511,
+        "commits_by_others_after_owner_left": 12,
+        "lines_added_by_others_after_owner_left": 69,
+        "median_lines_per_later_commit": 5.0
+      },
+      {
+        "feature": "CAYW picker GUI (jabsrv)",
+        "production_files": 7,
+        "test_files": 3,
+        "dev_doc": "",
+        "human_commits": 11,
+        "authors": 6,
+        "first_commit": "2025-07-01",
+        "owner": "Philip",
+        "owner_share_of_added_lines": 0.78,
+        "owner_commits": 3,
+        "owner_last_commit": "2025-07-11",
+        "two_largest_commits_share_of_added_lines": 0.817,
+        "commits_by_others_after_owner_left": 6,
+        "lines_added_by_others_after_owner_left": 127,
+        "median_lines_per_later_commit": 3.5
+      }
+    ],
+    "detail": {
+      "guided walkthrough": {
+        "largest_commits": [
+          {
+            "d": "2025-08-06",
+            "a": "Yubo Cao",
+            "ins": 3409,
+            "s": "Walkthrough fixes (#13595)"
+          },
+          {
+            "d": "2025-07-03",
+            "a": "Yubo Cao",
+            "ins": 2461,
+            "s": "Implementation of walkthrough infrastructure (#13182)"
+          }
+        ],
+        "later_commits": [
+          {
+            "d": "2026-09-27",
+            "a": "Oliver Kopp",
+            "ins": 1,
+            "s": "Add typos spell check to CI and fix found typos (#17306)"
+          },
+          {
+            "d": "2026-09-15",
+            "a": "Christoph",
+            "ins": 314,
+            "s": "Fix preferences walkthroughs on macOS and make Groups walkthrough start reliably (#17163)"
+          },
+          {
+            "d": "2026-09-13",
+            "a": "Carl Christian Snethlage",
+            "ins": 135,
+            "s": "Make the walkthrough pane a permanent part of its window (#17108)"
+          },
+          {
+            "d": "2026-09-10",
+            "a": "Oliver Kopp",
+            "ins": 76,
+            "s": "Address walkthrough node ids through constants (#16990)"
+          },
+          {
+            "d": "2026-09-09",
+            "a": "Oliver Kopp",
+            "ins": 1,
+            "s": "Use Math.clamp in WalkthroughScroller (#17009)"
+          },
+          {
+            "d": "2026-09-09",
+            "a": "Oliver Kopp",
+            "ins": 5,
+            "s": "Reserve node ids for the walkthrough (#16991)"
+          },
+          {
+            "d": "2026-09-09",
+            "a": "Marius Hanl",
+            "ins": 13,
+            "s": "First Batch to improve walkthrough (#16992)"
+          },
+          {
+            "d": "2026-09-07",
+            "a": "Abdelrhman Deif",
+            "ins": 3,
+            "s": "Fix Jump to field (ctrl + j) in the entry editor doesn't work (#16639)"
+          },
+          {
+            "d": "2026-09-07",
+            "a": "Marius Hanl",
+            "ins": 4,
+            "s": "Reduce very big paddings and spacing, make the entry editor spacing more consistent across tabs (#16917)"
+          },
+          {
+            "d": "2026-09-07",
+            "a": "Marius Hanl",
+            "ins": 11,
+            "s": "Css more unification (#16887)"
+          },
+          {
+            "d": "2026-09-06",
+            "a": "Carl Christian Snethlage",
+            "ins": 0,
+            "s": "Fix undo C - One undomanager / journal per library and some cleanups (#16857)"
+          },
+          {
+            "d": "2026-09-06",
+            "a": "Loay Tarek Mostafa",
+            "ins": 3,
+            "s": "Add auto-commit, push & pull features for Git (#16651)"
+          }
+        ]
+      },
+      "welcome tab / quick settings": {
+        "largest_commits": [
+          {
+            "d": "2025-08-03",
+            "a": "Yubo Cao",
+            "ins": 1605,
+            "s": "Welcome tab (#13407)"
+          },
+          {
+            "d": "2025-08-22",
+            "a": "Yubo Cao",
+            "ins": 486,
+            "s": "Add more walkthroughs, donation prompt, and responsive layout for welcome tab (#13679)"
+          }
+        ],
+        "later_commits": [
+          {
+            "d": "2026-11-16",
+            "a": "Carl Christian Snethlage",
+            "ins": 13,
+            "s": "Restructure NativeDesktop: HostServices for links, injected instance, trash outside the preferences (#17752)"
+          },
+          {
+            "d": "2026-10-31",
+            "a": "Oliver Kopp",
+            "ins": 42,
+            "s": "Ask for a donation after six months, with a small \"Dismiss forever\" (#17008)"
+          },
+          {
+            "d": "2026-10-18",
+            "a": "Kirill Porokh",
+            "ins": 25,
+            "s": "Make Welcome tab scrollable when the window is too low (#17418)"
+          },
+          {
+            "d": "2026-09-28",
+            "a": "Faneesh Juneja",
+            "ins": 10,
+            "s": "Move JabRef version label onto the \"Download development version\" / CHANGELOG row in the Welcome tab (#17274)"
+          },
+          {
+            "d": "2026-09-15",
+            "a": "Oliver Kopp",
+            "ins": 2,
+            "s": "Add OpenRewrite recipe ReplaceUnusedVariablesWithUnderscore (#17117)"
+          },
+          {
+            "d": "2026-09-12",
+            "a": "Oliver Kopp",
+            "ins": 12,
+            "s": "Restore the Welcome tab layout from before the CSS unification (#17103)"
+          },
+          {
+            "d": "2026-09-10",
+            "a": "Oliver Kopp",
+            "ins": 3,
+            "s": "Drop the frame around tabs and give the check box its own border token (#17071)"
+          },
+          {
+            "d": "2026-09-10",
+            "a": "Oliver Kopp",
+            "ins": 31,
+            "s": "Show the donation prompt as a notification (#16972)"
+          },
+          {
+            "d": "2026-09-10",
+            "a": "Oliver Kopp",
+            "ins": 38,
+            "s": "Use more of the window width in the Welcome tab (#17003)"
+          },
+          {
+            "d": "2026-09-09",
+            "a": "Oliver Kopp",
+            "ins": 22,
+            "s": "Ship the community themes of themes.jabref.org (#16945)"
+          },
+          {
+            "d": "2026-09-08",
+            "a": "Ahmed Ragab Ali",
+            "ins": 7,
+            "s": "Fix 16808 recent libraries cutoff (#16930)"
+          },
+          {
+            "d": "2026-09-08",
+            "a": "Marius Hanl",
+            "ins": 6,
+            "s": "Improve AboutDialog (#16950)"
+          }
+        ]
+      },
+      "language server (jabls)": {
+        "largest_commits": [
+          {
+            "d": "2025-08-27",
+            "a": "Philip",
+            "ins": 538,
+            "s": "Add Language Server to the UI and add the integrity/consistency check (#13697)"
+          },
+          {
+            "d": "2025-10-16",
+            "a": "Philip",
+            "ins": 469,
+            "s": "LSP add definition links for Markdown (#14032)"
+          }
+        ],
+        "later_commits": [
+          {
+            "d": "2026-09-27",
+            "a": "Oliver Kopp",
+            "ins": 1,
+            "s": "Add typos spell check to CI and fix found typos (#17306)"
+          },
+          {
+            "d": "2026-09-27",
+            "a": "Oliver Kopp",
+            "ins": 1,
+            "s": "Keep JabRef running when an LSP client sends exit (#17303)"
+          },
+          {
+            "d": "2026-09-03",
+            "a": "Oliver Kopp",
+            "ins": 7,
+            "s": "Document package- and module-level Javadoc expectations in AGENTS.md (#16836)"
+          },
+          {
+            "d": "2026-07-16",
+            "a": "Oliver Kopp",
+            "ins": 11,
+            "s": "Fix exit of LspClientHandler (#16268)"
+          },
+          {
+            "d": "2026-06-10",
+            "a": "Christoph",
+            "ins": 1,
+            "s": "Switch MSC Code Utils to download csv file lazy when feature is enabled (#15883)"
+          },
+          {
+            "d": "2026-04-03",
+            "a": "Ruslan",
+            "ins": 5,
+            "s": "Refactor `Pattern.compile` to a static variable + CheckStyle rule (#15479)"
+          },
+          {
+            "d": "2026-03-03",
+            "a": "Jendrik Johannes",
+            "ins": 5,
+            "s": "Reduce complexity in dependencies setup (restore) (#15194)"
+          },
+          {
+            "d": "2026-02-22",
+            "a": "Christoph",
+            "ins": 5,
+            "s": "Revert \"Reduce complexity in dependencies setup (#15169)\" (#15191)"
+          },
+          {
+            "d": "2026-02-22",
+            "a": "Jendrik Johannes",
+            "ins": 5,
+            "s": "Reduce complexity in dependencies setup (#15169)"
+          },
+          {
+            "d": "2026-01-23",
+            "a": "Hrishi-Baskaran",
+            "ins": 21,
+            "s": "Fixes and Extends BibliographyConsistencyCheck.check to Handle Custom Entry Types (#14257)"
+          },
+          {
+            "d": "2026-01-22",
+            "a": "Oliver Kopp",
+            "ins": 5,
+            "s": "Markdown-only JavaDoc: Full JEP-467 (#14891)"
+          },
+          {
+            "d": "2026-01-21",
+            "a": "Oliver Kopp",
+            "ins": 2,
+            "s": "Re-enable JavaDoc formatting (#14860)"
+          }
+        ]
+      },
+      "CAYW picker GUI (jabsrv)": {
+        "largest_commits": [
+          {
+            "d": "2025-07-01",
+            "a": "Philip",
+            "ins": 402,
+            "s": "Implement a Zotero Picker compatible CAYW Endpoint (#13185)"
+          },
+          {
+            "d": "2026-02-27",
+            "a": "Loay Tarek Mostafa",
+            "ins": 89,
+            "s": "Feature custom properties cayw endpoint (#15128)"
+          }
+        ],
+        "later_commits": [
+          {
+            "d": "2026-09-28",
+            "a": "Christoph",
+            "ins": 30,
+            "s": "Add dark variant to macOS application icon (#17295)"
+          },
+          {
+            "d": "2026-09-15",
+            "a": "Oliver Kopp",
+            "ins": 5,
+            "s": "Add OpenRewrite recipe ReplaceUnusedVariablesWithUnderscore (#17117)"
+          },
+          {
+            "d": "2026-09-07",
+            "a": "Marius Hanl",
+            "ins": 2,
+            "s": "Reduce very big paddings and spacing, make the entry editor spacing more consistent across tabs (#16917)"
+          },
+          {
+            "d": "2026-04-17",
+            "a": "Marius Hanl",
+            "ins": 0,
+            "s": "Use Light/Dark system completely from JavaFX (#15545)"
+          },
+          {
+            "d": "2026-02-27",
+            "a": "Loay Tarek Mostafa",
+            "ins": 89,
+            "s": "Feature custom properties cayw endpoint (#15128)"
+          },
+          {
+            "d": "2025-10-28",
+            "a": "YuKiAndrew",
+            "ins": 1,
+            "s": "Fix string util package and methods (#14158)"
+          }
+        ]
+      }
+    }
+  },
+  "pattern_check": [
+    {
+      "file": "JabRefCliPreferences",
+      "non_bulk_commits_24m": 97,
+      "authors_24m": 45,
+      "pct_commits_touching_other_packages": 94,
+      "co_changed_packages": 175,
+      "co_changed_production_files": 478,
+      "pct_feature_commits": 63,
+      "pct_fix_commits": 28,
+      "lines_2024_11_18": 2239,
+      "lines_2026_11_18": 2943,
+      "growth_pct": 31,
+      "top3_commits_share_of_added_lines": 38,
+      "static_fan_in": 10,
+      "static_fan_out": 84,
+      "lcom_norm": 0.99,
+      "verdict": "reference case (issue #1)"
+    },
+    {
+      "file": "JabRefGuiPreferences",
+      "non_bulk_commits_24m": 55,
+      "authors_24m": 33,
+      "pct_commits_touching_other_packages": 93,
+      "co_changed_packages": 90,
+      "co_changed_production_files": 179,
+      "pct_feature_commits": 62,
+      "pct_fix_commits": 16,
+      "lines_2024_11_18": 1220,
+      "lines_2026_11_18": 1465,
+      "growth_pct": 20,
+      "top3_commits_share_of_added_lines": 45,
+      "static_fan_in": 2,
+      "static_fan_out": 56,
+      "lcom_norm": 0.98,
+      "verdict": "same pattern (part of issue #1)"
+    },
+    {
+      "file": "LibraryTab",
+      "non_bulk_commits_24m": 48,
+      "authors_24m": 19,
+      "pct_commits_touching_other_packages": 83,
+      "co_changed_packages": 78,
+      "co_changed_production_files": 160,
+      "pct_feature_commits": 67,
+      "pct_fix_commits": 23,
+      "lines_2024_11_18": 1192,
+      "lines_2026_11_18": 1607,
+      "growth_pct": 35,
+      "top3_commits_share_of_added_lines": 29,
+      "static_fan_in": 58,
+      "static_fan_out": 92,
+      "lcom_norm": 0.94,
+      "verdict": "partly: same accretion, but also a hub used by 58 classes"
+    },
+    {
+      "file": "JabRefFrame",
+      "non_bulk_commits_24m": 47,
+      "authors_24m": 31,
+      "pct_commits_touching_other_packages": 74,
+      "co_changed_packages": 71,
+      "co_changed_production_files": 189,
+      "pct_feature_commits": 57,
+      "pct_fix_commits": 28,
+      "lines_2024_11_18": 655,
+      "lines_2026_11_18": 1014,
+      "growth_pct": 55,
+      "top3_commits_share_of_added_lines": 35,
+      "static_fan_in": 2,
+      "static_fan_out": 54,
+      "lcom_norm": 0.88,
+      "verdict": "same pattern confirmed"
+    },
+    {
+      "file": "CitationRelationsTab",
+      "non_bulk_commits_24m": 34,
+      "authors_24m": 31,
+      "pct_commits_touching_other_packages": 74,
+      "co_changed_packages": 58,
+      "co_changed_production_files": 116,
+      "pct_feature_commits": 71,
+      "pct_fix_commits": 18,
+      "lines_2024_11_18": 570,
+      "lines_2026_11_18": 1149,
+      "growth_pct": 102,
+      "top3_commits_share_of_added_lines": 38,
+      "static_fan_in": 1,
+      "static_fan_out": 50,
+      "lcom_norm": 0.89,
+      "verdict": "partly: same accretion, but growth driven by redesigns of a young feature"
+    }
+  ]
+}

@@ -74,7 +74,7 @@ Select **top 3 to 5 most critical issues** from Stage 2:
   - [x] Bridge: Stage 3 candidate matrix (`stage2_stage3_candidates.csv`, 9 areas x 5 signals; Preferences subsystem and Citation relations tab hit 4/5)
 - [ ] **Stage 3: Root Cause Analysis (RCA) & Action Plan**
   - [x] 3.0: Issue selection (3 issues, one per risk type: #1 Preferences subsystem (2.1), #2 Git integration hidden coupling (2.2), #3 orphaned features walkthrough/welcome + `jabls` (2.3); GUI hotspots `LibraryTab` / `JabRefFrame` / `CitationRelationsTab` get a pattern check after deep-dive #1, since same symptoms do not prove the same cause)
-  - [ ] Task 3.1: Symptoms vs. Root Causes (Top 3–5 issues)
+  - [x] Task 3.1: Symptoms vs. Root Causes (`PROGRESS/stage3/rca_evidence.py` + `rca_*.csv`; #1 preferences: central settings registry (71% of hub commits are other features' work, 478 co-changed files), per-group reset/import campaign (29 commits, 59% of changed lines), split by inheritance instead of by feature, no extension point; #2 Git: use case orchestrated in UI actions, cross-cutting concerns threaded through layers, parallel pull/push without abstraction, built in a one-month burst (4 of 10 shared commits) but coupling persisted; #3 orphaned features: one-off contributions (78–95% of lines by one author), no hand-over, few tests/docs, duplication; pattern check: `JabRefFrame` same pattern, `LibraryTab` partly (hub, fan-in 58), `CitationRelationsTab` partly (redesigns of a young feature))
   - [ ] Task 3.2: Refactoring Solutions
   - [ ] Task 3.3: Prioritization (test coverage check + impact)
 - [ ] **Deliverable: Final Audit Report**

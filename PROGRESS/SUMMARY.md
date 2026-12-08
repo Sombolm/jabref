@@ -446,7 +446,7 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
 
 ## Stage 3: Root Cause Analysis & Refactoring Plan
 
-*Status: in progress. 3.0 (issue selection) done; 3.1 deep-dives next; 3.3 (test coverage, prioritisation) at the end.*
+*Status: in progress. 3.0 (issue selection) and 3.1 (symptoms vs. root causes, pattern check) done; 3.2 refactoring proposals next; 3.3 (test coverage, prioritisation) at the end.*
 
 ### 3.0 Selection of the Issues for the Deep-Dive
 
@@ -490,3 +490,141 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
 3. 3.3 prioritisation, including test coverage of the selected code.
 
 Test coverage is used only for ranking by cost and risk, so it is measured last.
+
+
+---
+
+### 3.1 Symptoms vs. Root Causes
+
+**How to read this section.**
+- A **symptom** is what the metrics show.
+- A **root cause** is the structural or process reason that produces the symptom.
+- Every root cause cites the evidence that supports it.
+
+**Data and method.**
+- Script: [`stage3/rca_evidence.py`](./stage3/rca_evidence.py) (about 40 s).
+- Outputs: `stage3/rca_*.csv` and `rca_evidence.json`.
+- Basis: human, non-bulk commits of the 24-month window, file histories followed across renames, and the baseline source tree.
+- **Commit classification:**
+  - commits touching the preferences hubs are classified by keywords in their subjects (rules in the script);
+  - every classified commit is listed in `rca_issue1_hub_commits.csv`, so the classification can be checked row by row.
+
+#### Issue #1: Preferences subsystem (cost of change)
+
+**Symptoms (measured).**
+
+| Symptom | Evidence |
+| :--- | :--- |
+| Changes very often, by many people | `JabRefCliPreferences`: 119 commits / 45 authors in 24 months (97 non-bulk). `JabRefGuiPreferences`: 69 / 33. Over its whole life (renames followed back to `JabRefPreferences`, 2003) the class has **1,143 commits**. |
+| Large and incoherent | 2,943 + 1,465 lines; WMC 302; CBO 104; LCOM* 0.99 (methods share almost no fields); `GodClass` in both. |
+| Every change spreads (Shotgun Surgery) | Its non-bulk commits touch a median of **9 files**. In 24 months it changed together with **478 production files in 176 packages**. 94% of its commits also touch another package. |
+| Keeps growing | Monolith 2,053 lines (2019) → 3,002 (2024). The 2024 split into CLI + GUI classes did not stop growth: 3,459 → **4,408** lines in 2 years (CLI +31%, GUI +20%). |
+
+**Root causes.**
+
+1. **A central settings registry (structural).** The persistence of *every* feature's settings lives in one class:
+   - 101 + 17 key constants;
+   - 29 group getters that build each feature's `*Preferences` object;
+   - the code that binds every property to the backing store.
+
+   A feature cannot add a setting without editing the hub, the hub's interface, its own `*Preferences` model and usually a preferences UI tab. That is the Shotgun Surgery pattern by construction.
+   *Evidence:*
+   - **69 of the 97 commits (71%) are feature work in other areas** that needed a setting, by 34 different authors (OCR, AI, OpenOffice, shared database, fetchers, …).
+   - These commits also touch the feature's code (80%), its `*Preferences` model (72%) and a preferences UI tab (46%).
+   - The hub changes because the rest of the program changes, not because of its own logic.
+2. **Cross-cutting behaviour implemented by hand for each group (structural).** Reset, import and export of preferences have no generic mechanism; each group's getter had to be made reset/import-safe separately.
+   *Evidence:*
+   - A campaign of **29 commits "Fix reset and import for X Preferences"** (2025-11-20 → 2026-06-15; 17 of them by one maintainer) fixed the groups one by one: Library, DOI, Owner, Timestamp, Remote, CitationKey, PushTo, Xmp, Grobid, AI, Search, OpenOffice, …
+   - In the CLI hub alone these were 21 commits but **2,141 of the 3,607 changed lines (59%)**.
+   - Feature work (69 commits) changed only 939 lines: many small additions.
+3. **Split by layer through inheritance instead of by feature (structural).**
+   - In 2024 the monolith was split into `JabRefCliPreferences` and `JabRefGuiPreferences extends JabRefCliPreferences`. The registry was not removed, only cut in two:
+     - 19% of CLI-hub commits also change the GUI hub;
+     - both keep growing.
+   - The interfaces act as a service locator: one object exposes **34 + 22 = 56 preference groups** and is passed to 93 + 219 production files. Any class that receives it can read any setting, so dependencies on settings are invisible in constructors.
+4. **No extension point, so the convention is "add it to the hub" (process).**
+   - New contributors follow the existing pattern (34 authors in 24 months), and nothing in the architecture offers a feature-local alternative.
+   - The maintainers know the hub is a problem: there were campaigns such as "Observable Preferences", "Introduce PreferencesBinding" and the reset/import fixes.
+   - These campaigns made the hub *consistent*, not *smaller*: 28 of 29 getters now use the same `getDefault()` + binding pattern, while the CLI class grew by 704 lines over the 24 months.
+
+**Symptom → cause.** Churn and many authors come from causes 1 and 4. Size, WMC and LCOM come from causes 1 and 3. The co-change spread (Shotgun Surgery) comes from cause 1. The hub's own bug churn comes from cause 2.
+
+#### Issue #2: Git integration (hidden coupling)
+
+**Symptoms (measured).**
+- 6 of the 10 hidden-coupling pairs from Stage 2 involve 5 files: `GitPullAction`, `GitPushAction` (jabgui), `GitHandler`, `GitStatusChecker`, `GitRevisionLocator` (jablib).
+- 10 commits changed ≥ 2 of these files; they typically touch both modules (e.g. 15 jabgui + 11 jablib files for the PAT configuration).
+- 4 of the 6 hidden pairs cross the module boundary, although the UI is meant to reach Git through `GitSyncService` / `GitStatusViewModel`.
+
+**Root causes.**
+
+1. **The use case is orchestrated in the UI action, not in the service (structural).**
+   - `GitPullAction` runs the whole pull protocol itself: `GitSyncService.prepareMerge` → `GitMergeApplier.applyAutoPlan` → conflict dialog → `applyResolved` → `GitFileWriter.write` → `finalizeMerge` → status refresh.
+   - To do this it imports **10 types (2 static) from `logic.git`**: plans, conflicts, bookkeeping results, the writer and the registry.
+   - The service exposes steps, not the use case, so any change to the merge protocol must be made on both sides of the module boundary. That is the hidden contract behind the co-change.
+2. **Cross-cutting concerns are threaded through every layer (structural).** Error handling, authentication, repository detection and file synchronisation have no single home.
+   - `GitPullAction` and `GitPushAction` each have their own error dispatch (3 exception branches each, the same dialogs).
+   - **4 of the 6 shared commits after the initial build were such concerns:**
+     - "No exception if file is not within a git repository";
+     - "Allow configuration of git PAT";
+     - "Fix external file modification warnings during Git merge";
+     - "Gracefully handle JGit errors".
+
+     Each changed UI actions and library classes together.
+3. **Two parallel actions without a shared abstraction (structural).**
+   - Pull and push repeat the same skeleton: check the open library and file path, create `GitStatusViewModel`, create `GitSyncService`, run a `BackgroundTask`, show error dialogs.
+   - They share 13 dependencies and no base class, so changes are mirrored by hand (5 shared commits, 63% / 71%).
+4. **The feature and its API between layers were built together, in one month, by one person (process).**
+   - 7 of the 8 cluster classes were created between **2025-08-01 and 2025-08-29**, all by one contributor (Wanling). The 2021 `GitHandler`, originally for systematic literature reviews, was extended for the new use cases.
+   - 4 of the 10 shared commits fall in these first 30 days. **This part of the coupling is the normal cost of a new feature.**
+   - The other 6 commits (2025-09 → 2026-09, 5 different authors) show that **the coupling persisted after the feature stabilised**. The orchestration design of causes 1–3 is therefore the lasting cause, not the initial development.
+
+#### Issue #3: Orphaned features (knowledge loss)
+
+**Symptoms (measured).**
+
+| Feature | Prod. / test files | Owner, share of added lines | Owner active | Two largest commits, share of all added lines | After the owner left: commits by others, lines added, median lines/commit |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| Guided walkthrough | 42 / 10 | Yubo Cao, **90%** | 2025-07-03 → 2025-08-30 | 79% | 26 commits, +715 lines, median 3.5 |
+| Welcome tab / quick settings | 18 / 3 | Yubo Cao, **78%** | → 2025-10-20 | 74% | 34 commits, +563 lines, median 7 |
+| Language server `jabls` | 20 / **2** | Philip, **95%** | 2025-08-01 → 2025-12-24 | 51% | 12 commits, **+69 lines**, median 5 |
+| CAYW picker GUI (`jabsrv`) | 7 / 3 | Philip, 78% | 2025-07-01 → 2025-07-11 | 82% | 6 commits, +127 lines, median 3.5 |
+
+**Root causes.**
+
+1. **Features arrive as large one-off contributions (process).**
+   - Each feature was written almost entirely by one person (78–95% of all added lines) in a few large commits; the two largest carry 51–82% of the code. For example, the walkthrough's "Implementation of walkthrough infrastructure" added 2,461 lines and "Walkthrough fixes" 3,409 lines in 37 files.
+   - Both authors stopped contributing about **4 months (Yubo Cao) and 6 months (Philip) after their first commit**.
+   - The pattern is typical of time-boxed contributions such as student programmes; we did not verify the authors' affiliation.
+2. **No ownership hand-over after the author leaves (process).**
+   - The later commits by others are small and mostly mechanical: typo checks, OpenRewrite recipes, theme and CSS sweeps, single bug fixes. For `jabls` that is 12 commits and 69 lines in 11 months.
+   - Nobody has built up working knowledge of the feature's design, so the code is maintained but not owned.
+   - **Exception:** in September 2026 several maintainers started a walkthrough improvement batch (Christoph, Carl Christian Snethlage, Oliver Kopp, Marius Hanl). This is the beginning of a hand-over for the walkthrough, but not for `jabls`.
+3. **Little encoded knowledge to fall back on (structural).**
+   - `jabls` has 2 test files for 20 production files and no developer documentation in `docs/`.
+   - The walkthrough is better off: 10 test files and a 75-line how-to (`docs/code-howtos/walkthrough.md`).
+   - Tests and docs are the only form in which an absent author's knowledge survives. (Actual test *coverage* is measured in 3.3.)
+4. **Duplication raises the entry cost (structural, walkthrough).** 326 duplicated lines (CPD), e.g. `PanelStep` / `TooltipStep` share two clones, so a newcomer has to understand and change several near-copies.
+
+#### Pattern check: do the GUI hotspots share the cause of issue #1?
+
+The indicators that identified cause 1 of issue #1 were measured on the three GUI hotspots (`rca_pattern_check.csv`):
+- where changes come from;
+- whether the class grows by many small additions;
+- whether it is a sink or a hub.
+
+| File | Non-bulk commits | Commits touching other packages | Co-changed packages | Feature / fix commits | Lines 2024-11 → 2026-11 | Top 3 commits' share of growth | Static fan-in | Verdict |
+| :--- | ---: | ---: | ---: | :---: | :--- | ---: | ---: | :--- |
+| `JabRefCliPreferences` | 97 | 94% | 176 | 63% / 28% | 2,239 → 2,943 (+31%) | 38% | 10 | reference case |
+| `JabRefGuiPreferences` | 55 | 93% | 90 | 62% / 16% | 1,220 → 1,465 (+20%) | 45% | 2 | same pattern (part of #1) |
+| `LibraryTab` | 48 | 83% | 78 | 67% / 23% | 1,192 → 1,607 (+35%) | 29% | **58** | **partly** |
+| `JabRefFrame` | 47 | 74% | 71 | 57% / 28% | 655 → 1,014 (+55%) | 35% | 2 | **same pattern confirmed** |
+| `CitationRelationsTab` | 34 | 74% | 58 | 71% / 18% | 570 → 1,149 (+102%) | 38% | 1 | **partly** |
+
+- **Shared by all three:** they change mainly for feature work elsewhere (57–71% of commits), most commits also touch other packages (74–83%), and they grow by many small additions (the 3 largest commits explain only 29–38% of the growth). This is the *accretion* cause of issue #1.
+- **`JabRefFrame`** shows the same pattern. As the main window it is where features are wired in (menus, dialogs, shared-database reconnection, key bindings), and it is a sink (fan-in 2).
+- **`LibraryTab`** differs in one important way: **58 classes depend on it**. It is also a central API, so changes ripple *outwards*, not only in. The refactoring has to handle its consumers (e.g. narrower interfaces), not only split the class.
+- **`CitationRelationsTab`** doubled in two years mainly through product decisions about a young feature: it merged with "Citation information" (+212 lines), went through a "Rework Citations Tab" and gained DOI lookup and caching. Part of its churn is planned redesign, not uncontrolled accretion.
+- **Not shared:** cause 2 of issue #1 (the per-group reset/import campaign) is specific to preferences.
+
+**Artifacts (`PROGRESS/stage3/`):** `rca_evidence.py`, `rca_evidence.json`, `rca_issue1_hub_commits.csv`, `rca_issue1_size_history.csv`, `rca_issue2_git_shared_commits.csv`, `rca_issue3_feature_history.csv`, `rca_pattern_check.csv`.

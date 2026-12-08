@@ -1,0 +1,411 @@
+"""Stage 3.1: evidence for the root-cause analysis of the three selected issues.
+
+Each number quoted in PROGRESS/SUMMARY.md, section 3.1, comes from this script. It reads the cleaned Git history
+of Stage 1 (human, non-bulk commits) and the baseline source tree; commit messages and diffs come from `git`.
+
+Issue #1  Preferences subsystem      why the hub classes change, what changes with them, how they grew
+Issue #2  Git integration coupling   what the shared commits of the hidden-coupling cluster were about
+Issue #3  Orphaned features          who wrote the code, who touched it after the author left, tests, docs
+Pattern check                        indicators of issue #1 measured on the GUI hotspots #2, #4, #5
+
+Outputs (PROGRESS/stage3/):
+    rca_issue1_hub_commits.csv       every non-bulk commit touching a preferences hub, with its reason category
+    rca_issue1_size_history.csv      size of the preferences hub(s) 2019-2026 (renames followed)
+    rca_issue2_git_shared_commits.csv commits touching >= 2 files of the Git cluster, phase and concern
+    rca_issue3_feature_history.csv   authorship and maintenance per orphaned feature
+    rca_pattern_check.csv            issue #1 indicators for the five GUI / preferences hotspots, with verdict
+    rca_evidence.json                all headline numbers
+
+Run from the repository root:  .venv/Scripts/python PROGRESS/stage3/rca_evidence.py
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+import pandas as pd
+
+REPO = Path(__file__).resolve().parents[2]
+STAGE1 = REPO / "PROGRESS" / "stage1"
+STAGE2 = REPO / "PROGRESS" / "stage2"
+OUT = REPO / "PROGRESS" / "stage3"
+BASE = "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b"
+BULK = 30
+
+sys.path.insert(0, str(STAGE1))
+from git_identity import build_resolver  # noqa: E402
+
+CLI = "jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java"
+GUI = "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java"
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
+
+
+def subject(h: str) -> str:
+    return git("log", "-1", "--format=%s", h).strip()
+
+
+def meta(h: str) -> tuple[str, str, str]:
+    d, e, n = git("log", "-1", "--format=%ad|%ae|%an", "--date=short", h).strip().split("|", 2)
+    return d, e, n
+
+
+def package(path: str) -> str:
+    return "/".join(path.split("/org/jabref/")[-1].split("/")[:-1])
+
+
+def lines_at(path: str, date: str) -> tuple[int, str]:
+    """Line count of the file as of `date`, following renames; returns (lines, path at that time)."""
+    out = git("log", BASE, "--follow", "-M", "--format=C %h %ad", "--date=short", "--name-only", "--", path)
+    cur = None
+    for line in out.splitlines():
+        if line.startswith("C "):
+            _, h, d = line.split()
+            cur = (h, d)
+        elif line.strip() and cur and cur[1] <= date:
+            return len(git("show", f"{cur[0]}:{line.strip()}").splitlines()), line.strip()
+    return 0, ""
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Issue #1
+# ----------------------------------------------------------------------------------------------------------------
+REASON_RULES = [
+    ("A reset/import/export, fixed per preference group", r"reset|clear and import|and import|import for|import/export (prefer|functionality)"),
+    ("B restructuring of the hub", r"observable pref|preferencebinding|preferencesbinding|bindings|miscellaneous refactoring|refactor"),
+    ("C storage / migration", r"migrat"),
+]
+
+
+def reason(msg: str) -> str:
+    low = msg.lower()
+    for name, rx in REASON_RULES:
+        if re.search(rx, low):
+            return name
+    return "D feature work that needs a setting"
+
+
+def cochange_category(f: str, target: str) -> str:
+    if f in (CLI, GUI):
+        return "other preferences hub"
+    if "/src/test/" in f:
+        return "tests"
+    if "PreferencesMigrations" in f:
+        return "migrations"
+    if "/gui/preferences/" in f:
+        return "preferences UI tab"
+    if f.endswith("Preferences.java"):
+        return "feature *Preferences model"
+    if f.endswith(".java"):
+        return "feature code"
+    return "other (l10n, docs, build)"
+
+
+def issue1(cf: pd.DataFrame, resolver) -> dict:
+    rows, cochange = [], {}
+    for target in (CLI, GUI):
+        hashes = list(dict.fromkeys(cf[cf.file_path == target].commit_hash))
+        files = cf[cf.commit_hash.isin(hashes)]
+        per_commit = files.groupby("commit_hash").file_path.agg(list)
+        cats = Counter(c for fl in per_commit for c in {cochange_category(f, target) for f in fl if f != target})
+        prod = files[files.file_path.str.contains("/src/main/java/") & (files.file_path != target)]
+        cochange[Path(target).stem] = {
+            "non_bulk_commits": len(hashes),
+            "commits_also_touching": {k: v for k, v in cats.most_common()},
+            "co_changed_production_files": int(prod.file_path.nunique()),
+            "co_changed_packages": int(prod.file_path.map(package).nunique()),
+            "median_files_per_commit": float(files.groupby("commit_hash").size().median()),
+        }
+        for h in hashes:
+            msg = subject(h)
+            d, e, n = meta(h)
+            diff = git("show", "--format=", "-U0", h, "--", target)
+            rows.append(
+                {
+                    "hub": Path(target).stem,
+                    "commit": h[:10],
+                    "date": d,
+                    "author": resolver.name(resolver.key(n, e), n),
+                    "reason": reason(msg),
+                    "subject": msg,
+                    "lines_added": len(re.findall(r"^\+(?!\+)", diff, re.M)),
+                    "lines_removed": len(re.findall(r"^-(?!-)", diff, re.M)),
+                    "keys_added": len(re.findall(r"^\+\s*(?:public |private |protected )?static final String [A-Z0-9_]+ =", diff, re.M)),
+                }
+            )
+    commits = pd.DataFrame(rows)
+    commits.to_csv(OUT / "rca_issue1_hub_commits.csv", index=False)
+
+    cli = commits[commits.hub == "JabRefCliPreferences"]
+    by_reason = cli.groupby("reason").agg(commits=("commit", "size"), authors=("author", "nunique"),
+                                          lines_changed=("lines_added", "sum"))
+    by_reason["lines_changed"] += cli.groupby("reason").lines_removed.sum()
+    camp = commits[commits.reason.str.startswith("A")].drop_duplicates("commit")
+
+    # size history (renames followed: JabRefPreferences -> JabRefCliPreferences, split in 2024)
+    hist = []
+    for date in ["2019-01-01", "2020-01-01", "2021-01-01", "2022-01-01", "2023-01-01", "2024-01-01", "2024-11-18",
+                 "2025-06-01", "2025-11-18", "2026-06-01", "2026-11-18"]:
+        n_cli, p_cli = lines_at(CLI, date)
+        n_gui, p_gui = lines_at(GUI, date)
+        hist.append({"date": date, "cli_or_monolith_lines": n_cli, "cli_path": p_cli, "gui_lines": n_gui, "gui_path": p_gui,
+                     "total_lines": n_cli + n_gui})
+    pd.DataFrame(hist).to_csv(OUT / "rca_issue1_size_history.csv", index=False)
+    all_time_commits = len([l for l in git("log", BASE, "--follow", "-M", "--format=%h", "--", CLI).splitlines() if l])
+
+    # structure of the hub at the baseline
+    src_cli = (REPO / CLI).read_text(encoding="utf-8")
+    src_gui = (REPO / GUI).read_text(encoding="utf-8")
+    cli_if = (REPO / "jablib/src/main/java/org/jabref/logic/preferences/CliPreferences.java").read_text(encoding="utf-8")
+    gui_if = (REPO / "jabgui/src/main/java/org/jabref/gui/preferences/GuiPreferences.java").read_text(encoding="utf-8")
+    getter_rx = re.compile(r"^\s+[A-Z][\w<>?, ]* get\w+\(\);", re.M)
+    users = {}
+    for name in ("CliPreferences", "GuiPreferences"):
+        n = 0
+        for p in REPO.glob("*/src/main/java/**/*.java"):
+            if p.name != f"{name}.java" and re.search(rf"\b{name}\b", p.read_text(encoding="utf-8", errors="replace")):
+                n += 1
+        users[name] = n
+    return {
+        "cochange": cochange,
+        "cli_commits_by_reason": by_reason.reset_index().to_dict(orient="records"),
+        "reset_import_campaign": {
+            "commits": int(len(camp)),
+            "first": camp.date.min(),
+            "last": camp.date.max(),
+            "authors": camp.author.value_counts().to_dict(),
+        },
+        "feature_work_authors_cli": int(cli[cli.reason.str.startswith("D")].author.nunique()),
+        "keys_added_24m_cli": int(cli.keys_added.sum()),
+        "all_time_commits_following_renames": all_time_commits,
+        "structure_at_baseline": {
+            "cli_lines": len(src_cli.splitlines()),
+            "gui_lines": len(src_gui.splitlines()),
+            "cli_public_key_constants": len(re.findall(r"public static final String [A-Z0-9_]+ =", src_cli)),
+            "gui_public_key_constants": len(re.findall(r"public static final String [A-Z0-9_]+ =", src_gui)),
+            "cli_group_getters": len(re.findall(r"public \w+ get\w+Preferences\(\) \{", src_cli)),
+            "gui_extends_cli": "extends JabRefCliPreferences" in src_gui,
+            "groups_in_CliPreferences_interface": len(getter_rx.findall(cli_if)),
+            "groups_added_by_GuiPreferences_interface": len(getter_rx.findall(gui_if)),
+            "production_files_referencing": users,
+        },
+        "size_history": hist,
+    }
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Issue #2
+# ----------------------------------------------------------------------------------------------------------------
+GIT_CLUSTER = ["GitPullAction", "GitPushAction", "GitHandler", "GitStatusChecker", "GitRevisionLocator"]
+CONCERNS = [
+    ("error handling", r"exception|error|gracefully"),
+    ("authentication", r"\bpat\b|token|auth|credential"),
+    ("file sync with editor", r"file modification|external file"),
+    ("initial feature build", r"implement|add .*flow|semantic merge|decouple githandler"),
+]
+
+
+def issue2(cf: pd.DataFrame, resolver) -> dict:
+    cf = cf.assign(name=cf.file_path.map(lambda f: Path(f).stem))
+    touched = cf[cf.name.isin(GIT_CLUSTER)].groupby("commit_hash").name.agg(set)
+    shared = touched[touched.map(len) >= 2]
+    created = {}
+    for n in GIT_CLUSTER + ["GitSyncService", "GitStatusViewModel", "GitHandlerRegistry"]:
+        path = cf[cf.name == n].file_path.iloc[0]
+        add = git("log", BASE, "--follow", "--diff-filter=A", "--format=%ad|%ae|%an", "--date=short", "--", path).strip().splitlines()
+        d, e, nm = add[-1].split("|", 2)
+        created[n] = {"created": d, "by": resolver.name(resolver.key(nm, e), nm), "path": path}
+    first_created = min(v["created"] for k, v in created.items() if k != "GitHandler")
+    build_end = (pd.Timestamp(first_created) + pd.Timedelta(days=30)).strftime("%Y-%m-%d")
+    rows = []
+    for h, names in shared.items():
+        d, e, n = meta(h)
+        msg = subject(h)
+        files = cf[cf.commit_hash == h]
+        concern = next((c for c, rx in CONCERNS if re.search(rx, msg.lower())), "other change")
+        rows.append({
+            "commit": h[:10], "date": d, "author": resolver.name(resolver.key(n, e), n), "subject": msg,
+            "phase": "initial build (first 30 days)" if d <= build_end else "after initial build",
+            "concern": concern, "cluster_files": ";".join(sorted(names)), "files_in_commit": len(files),
+            "jabgui_files": int(files.file_path.str.startswith("jabgui").sum()),
+            "jablib_files": int(files.file_path.str.startswith("jablib").sum()),
+            "test_files": int(files.file_path.str.contains("/src/test/").sum()),
+        })
+    df = pd.DataFrame(rows).sort_values("date")
+    df.to_csv(OUT / "rca_issue2_git_shared_commits.csv", index=False)
+
+    ui = {}
+    for n in ["GitPullAction", "GitPushAction", "GitCommitAction", "GitStatusViewModel"]:
+        p = REPO / "jabgui/src/main/java/org/jabref/gui/git" / f"{n}.java"
+        s = p.read_text(encoding="utf-8")
+        ui[n] = {
+            "lines": len(s.splitlines()),
+            "imports_from_logic_git": len(re.findall(r"^import (static )?org\.jabref\.logic\.git", s, re.M)),
+            "own_error_dispatch_branches": len(re.findall(r"instanceof (JabRefException|GitAPIException|IOException)|case (JabRefException|GitAPIException|IOException)", s)),
+            "creates_GitSyncService": "GitSyncService.create" in s,
+        }
+    return {
+        "files": created,
+        "shared_commits": int(len(df)),
+        "commits_touching_any_cluster_file": int(len(touched)),
+        "by_phase": df.phase.value_counts().to_dict(),
+        "by_concern": df.concern.value_counts().to_dict(),
+        "authors": df.author.value_counts().to_dict(),
+        "initial_build_window": [first_created, build_end],
+        "ui_layer": ui,
+    }
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Issue #3
+# ----------------------------------------------------------------------------------------------------------------
+FEATURES = {
+    "guided walkthrough": ("jabgui/src/main/java/org/jabref/gui/walkthrough", "jabgui/src/test/java/org/jabref/gui/walkthrough", "docs/code-howtos/walkthrough.md"),
+    "welcome tab / quick settings": ("jabgui/src/main/java/org/jabref/gui/welcome", "jabgui/src/test/java/org/jabref/gui/welcome", None),
+    "language server (jabls)": ("jabls/src/main/java", "jabls/src/test/java", None),
+    "CAYW picker GUI (jabsrv)": ("jabsrv/src/main/java/org/jabref/http/server/cayw/gui", "jabsrv/src/test/java/org/jabref/http/server/cayw", None),
+}
+
+
+def issue3(resolver) -> dict:
+    rows, detail = [], {}
+    for name, (src, test, doc) in FEATURES.items():
+        out = git("log", BASE, "--no-merges", "--format=C|%H|%ad|%ae|%an|%s", "--date=short", "--numstat", "--", src)
+        commits, cur = [], None
+        for line in out.splitlines():
+            if line.startswith("C|"):
+                _, h, d, e, n, s = line.split("|", 5)
+                cur = {"h": h, "d": d, "a": None if resolver.is_bot(n, e) else resolver.name(resolver.key(n, e), n), "s": s, "ins": 0}
+                commits.append(cur)
+            elif line.strip() and cur:
+                p = line.split("\t")
+                if p[0].isdigit():
+                    cur["ins"] += int(p[0])
+        df = pd.DataFrame(commits)
+        df = df[df.a.notna()]
+        by_author = df.groupby("a").ins.sum().sort_values(ascending=False)
+        owner = by_author.index[0]
+        own = df[df.a == owner]
+        after = df[df.d > own.d.max()]
+        biggest = df.sort_values("ins", ascending=False).head(2)
+        prod_files = len(list((REPO / src).rglob("*.java")))
+        test_files = len(list((REPO / test).rglob("*.java"))) if (REPO / test).exists() else 0
+        rows.append({
+            "feature": name,
+            "production_files": prod_files,
+            "test_files": test_files,
+            "dev_doc": doc if doc and (REPO / doc).exists() else "",
+            "human_commits": len(df),
+            "authors": df.a.nunique(),
+            "first_commit": df.d.min(),
+            "owner": owner,
+            "owner_share_of_added_lines": round(by_author.iloc[0] / by_author.sum(), 3),
+            "owner_commits": len(own),
+            "owner_last_commit": own.d.max(),
+            "two_largest_commits_share_of_added_lines": round(biggest.ins.sum() / by_author.sum(), 3),
+            "commits_by_others_after_owner_left": len(after),
+            "lines_added_by_others_after_owner_left": int(after.ins.sum()),
+            "median_lines_per_later_commit": float(after.ins.median()) if len(after) else 0.0,
+        })
+        detail[name] = {"largest_commits": biggest[["d", "a", "ins", "s"]].to_dict(orient="records"),
+                        "later_commits": after[["d", "a", "ins", "s"]].head(12).to_dict(orient="records")}
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "rca_issue3_feature_history.csv", index=False)
+    return {"features": rows, "detail": detail}
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# Pattern check
+# ----------------------------------------------------------------------------------------------------------------
+PATTERN_FILES = {
+    "JabRefCliPreferences": CLI,
+    "JabRefGuiPreferences": GUI,
+    "LibraryTab": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
+    "JabRefFrame": "jabgui/src/main/java/org/jabref/gui/frame/JabRefFrame.java",
+    "CitationRelationsTab": "jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java",
+}
+KIND_RULES = [("fix", r"^(fix|bug|correct|repair|resolve|revert)|^\S+ fix"),
+              ("refactor", r"^(refactor|move|rename|extract|clean|replace|remove|migrate|use |simplif|restructur|split|reduce|drop|update|bump|apply|add openrewrite)")]
+VERDICT = {
+    "JabRefCliPreferences": "reference case (issue #1)",
+    "JabRefGuiPreferences": "same pattern (part of issue #1)",
+    "LibraryTab": "partly: same accretion, but also a hub used by 58 classes",
+    "JabRefFrame": "same pattern confirmed",
+    "CitationRelationsTab": "partly: same accretion, but growth driven by redesigns of a young feature",
+}
+
+
+def kind(msg: str) -> str:
+    low = msg.lower()
+    return next((k for k, rx in KIND_RULES if re.search(rx, low)), "feature")
+
+
+def pattern_check(cf: pd.DataFrame) -> list[dict]:
+    hs = pd.read_csv(STAGE2 / "stage2_hotspots_all.csv").set_index("file_path")
+    rows = []
+    for name, path in PATTERN_FILES.items():
+        hashes = set(cf[cf.file_path == path].commit_hash)
+        co = cf[cf.commit_hash.isin(hashes) & cf.file_path.str.contains("/src/main/java/") & (cf.file_path != path)]
+        other = co[co.file_path.map(package) != package(path)]
+        kinds = Counter(kind(subject(h)) for h in hashes)
+        l0, _ = lines_at(path, "2024-11-18")
+        l1, _ = lines_at(path, "2026-11-18")
+        added = []
+        for line in git("log", BASE, "--since=2024-11-18", "--no-merges", "--follow", "-M", "--format=", "--numstat", "--", path).splitlines():
+            p = line.split("\t")
+            if len(p) == 3 and p[0].isdigit():
+                added.append(int(p[0]))
+        added.sort(reverse=True)
+        r = hs.loc[path]
+        rows.append({
+            "file": name,
+            "non_bulk_commits_24m": len(hashes),
+            "authors_24m": int(r.distinct_authors_24m),
+            "pct_commits_touching_other_packages": round(other.commit_hash.nunique() / len(hashes) * 100),
+            "co_changed_packages": int(other.file_path.map(package).nunique()),
+            "co_changed_production_files": int(co.file_path.nunique()),
+            "pct_feature_commits": round(kinds["feature"] / len(hashes) * 100),
+            "pct_fix_commits": round(kinds["fix"] / len(hashes) * 100),
+            "lines_2024_11_18": l0,
+            "lines_2026_11_18": l1,
+            "growth_pct": round((l1 - l0) / l0 * 100) if l0 else None,
+            "top3_commits_share_of_added_lines": round(sum(added[:3]) / sum(added) * 100) if added else None,
+            "static_fan_in": int(r.static_fan_in),
+            "static_fan_out": int(r.static_fan_out),
+            "lcom_norm": round(float(r.ck_primary_lcom_norm), 2),
+            "verdict": VERDICT[name],
+        })
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "rca_pattern_check.csv", index=False)
+    return rows
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    resolver = build_resolver(REPO, BASE)
+    cf = pd.read_csv(STAGE1 / "git_commit_files_24m.csv")
+    cf = cf[cf.java_files_in_commit <= BULK]
+    evidence = {
+        "baseline": BASE,
+        "basis": "human non-bulk commits (<= 30 Java files) of the 24-month window; renames followed for history",
+        "issue1_preferences": issue1(cf, resolver),
+        "issue2_git": issue2(cf, resolver),
+        "issue3_orphaned_features": issue3(resolver),
+        "pattern_check": pattern_check(cf),
+    }
+    (OUT / "rca_evidence.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
+    print(json.dumps({k: v for k, v in evidence["issue1_preferences"].items() if k != "size_history"}, indent=1, ensure_ascii=False, default=str)[:3500])
+    print(json.dumps({k: v for k, v in evidence["issue2_git"].items() if k != "files"}, indent=1, ensure_ascii=False, default=str)[:2000])
+    print(pd.DataFrame(evidence["issue3_orphaned_features"]["features"]).drop(columns=["dev_doc"]).to_string(index=False))
+    print(pd.DataFrame(evidence["pattern_check"]).drop(columns=["verdict"]).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()

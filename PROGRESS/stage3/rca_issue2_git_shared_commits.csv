@@ -1,0 +1,11 @@
+commit,date,author,subject,phase,concern,cluster_files,files_in_commit,jabgui_files,jablib_files,test_files
+bfa37f01dd,2025-08-01,Wanling,Implement logic orchestration for Git Pull/Push operations (#13518),initial build (first 30 days),initial feature build,GitHandler;GitPullAction;GitRevisionLocator;GitStatusChecker,24,4,20,6
+592fd18f18,2025-08-07,Wanling,Fix: Decouple GitHandler creation via registry and extend semantic conflict detection (#13666),initial build (first 30 days),initial feature build,GitHandler;GitPullAction;GitStatusChecker,10,2,8,3
+e17e2fc2c7,2025-08-18,Wanling,feat(git): add “Share to GitHub” flow (#13677),initial build (first 30 days),initial feature build,GitHandler;GitStatusChecker,26,10,15,5
+0221118615,2025-08-29,Wanling,feat: implement Git pull & push with semantic merge support (#13744),initial build (first 30 days),initial feature build,GitHandler;GitPullAction;GitPushAction;GitRevisionLocator;GitStatusChecker,13,7,6,1
+87a8f42145,2025-09-08,Oliver Kopp,Fix: No exception if file is not within a git repository (#13839),after initial build,error handling,GitPullAction;GitPushAction;GitStatusChecker,13,11,2,0
+5a91a7f542,2025-10-16,Wanling,Fix external file modification warnings during Git merge  (#13946),after initial build,file sync with editor,GitHandler;GitPullAction;GitPushAction;GitRevisionLocator,22,2,20,3
+aa92a8fa9b,2025-12-04,Oliver Kopp,Allow configuration of git PAT (#14509),after initial build,authentication,GitHandler;GitPullAction;GitPushAction;GitStatusChecker,26,15,11,7
+e7660a6ba0,2026-07-26,Christoph,Improve GitHub sharing and push handling (#16367),after initial build,other change,GitHandler;GitPushAction;GitRevisionLocator;GitStatusChecker,17,6,11,7
+f7fb890070,2026-09-02,Ruslan,Refactor/rewrite a bit requirements (#16798),after initial build,other change,GitHandler;GitRevisionLocator;GitStatusChecker,9,4,5,2
+76baea0e42,2026-09-06,Subhramit Basu Bhowmick,Gracefully handle JGit errors (#16882),after initial build,error handling,GitHandler;GitPullAction;GitPushAction;GitStatusChecker,14,8,6,4

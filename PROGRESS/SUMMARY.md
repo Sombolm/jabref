@@ -425,6 +425,8 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
   | `08_coupling_pairs.png` | All 21 pairs: confidence in both directions vs. 70%, dependency status | 2.2 |
   | `09_knowledge_loss.png` | File-level funnel + the 28 packages with Bus Factor 1 | 2.3 |
   | `10_stage3_evidence_matrix.png` | Candidate areas × signals | 2.4 |
+  | `11_preferences_injection.png` | How classes receive preferences per layer; groups read per consumer | 3.2 (R1.3) |
+  | `12_git_pull_protocol.png` | Order of the pull steps in the three UI flows that assemble it | 3.2 (R2.1) |
 
 - **Interactive explorer:** [`dashboard.html`](./dashboard.html) (open directly in any browser). Its tabs:
   - **Hotspot Matrix:** Hotspot score taken from Stage 2.
@@ -446,7 +448,7 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
 
 ## Stage 3: Root Cause Analysis & Refactoring Plan
 
-*Status: in progress. 3.0 (issue selection) and 3.1 (symptoms vs. root causes, pattern check) done; 3.2 refactoring proposals next; 3.3 (test coverage, prioritisation) at the end.*
+*Status: in progress. 3.0 (issue selection), 3.1 (symptoms vs. root causes, pattern check) and 3.2 (refactoring proposals) done; 3.3 (test coverage, prioritisation) next.*
 
 ### 3.0 Selection of the Issues for the Deep-Dive
 
@@ -670,3 +672,255 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 - **Not shared:** cause 2 of issue #1 (the per-group reset/import campaign) is specific to preferences.
 
 **Artifacts (`PROGRESS/stage3/`):** `rca_evidence.py`, `rca_evidence.json`, `rca_static_symptoms.csv`, `rca_issue1_isp_consumers.csv`, `rca_issue1_hub_commits.csv`, `rca_issue1_size_history.csv`, `rca_issue2_git_shared_commits.csv`, `rca_issue3_feature_history.csv`, `rca_pattern_check.csv`.
+
+### 3.2 Refactoring Solutions
+
+**How to read this section.**
+- Each refactoring removes one numbered root cause from 3.1 and names the technique it uses.
+- Scope and baselines are measured on the baseline code by [`stage3/refactoring_scope.py`](./stage3/refactoring_scope.py); the full catalog is `refactoring_catalog.csv`.
+- Each refactoring has a **success check**: a metric that the audit scripts can measure again after the change.
+- This section does not rank. Cost, risk (test coverage) and order are decided in 3.3.
+
+**Design rule: build on what JabRef already has.** Before proposing anything we looked for existing mechanisms in the code. Four exist, and the proposals reuse them instead of introducing new ones:
+
+| Existing mechanism | Where | Reused by |
+| :--- | :--- | :--- |
+| Generic reset / import over registered property bindings (`bindCustom`, `allBindings`), the result of the 2025–26 reset/import campaign | `JabRefCliPreferences` | R1.1, R1.2 |
+| Injecting a single settings group (e.g. `FilePreferences`) instead of the whole preferences object. This is already the norm in the logic layer: 215 files take a group, 7 the whole object | logic layer | R1.3 |
+| A conflict-resolution port `GitConflictResolverStrategy` with a GUI and a CLI implementation; the CLI one is used nowhere | `logic.git.conflicts` | R2.1 |
+| ArchUnit layer rules (`doNotUseGuiInLogic`, …) in 3 architecture test classes | `test-support`, `jablib`, `jabgui`, `jabsrv` | R1.3, R2.4 |
+
+#### Overview
+
+| ID | Refactoring | Technique | Removes cause (3.1) | Success check: baseline → target |
+| :--- | :--- | :--- | :---: | :--- |
+| **R1.1** | Move each settings group out of the hub into its feature | Extract Class per group + registry | #1: 1, 4 | Hub commits that are other features' work: **71% → ≈ 0** for migrated groups |
+| **R1.2** | Let the groups register themselves for reset / import | Replace the hand-kept list by iterating the registry | #1: 2 | Hand-written entries / special cases: **49 + 2 → 0** |
+| **R1.3** | Inject the group a class needs, not the whole preferences object | Interface Segregation: narrow constructor parameters | #1: 3 | Whole-object consumers reading ≤ 2 groups: **229 of 304 → 0** (18 composition roots keep it) |
+| **R1.4** | Compose GUI and CLI preferences instead of inheriting | Replace Inheritance with Delegation | #1: 3 | Commits changing both hubs: **19% → only store infrastructure** |
+| **R2.1** | Run the pull use case in the logic layer | Application-service method `GitSyncService.pull(…)` using the existing strategy port | #2: 1 | Places that assemble the pull protocol: **3 → 1** |
+| **R2.2** | Turn Git failures into user messages in one place | Extract Class (one failure mapping) | #2: 2 | Places that map a Git failure to a message: **5 → 1** |
+| **R2.3** | Share the action preconditions by composition | Extract helper object (no new base class) | #2: 3 | Copies of the "No library open" check: **5 → 1** |
+| **R2.4** | Guard the layer boundary with an architecture rule | ArchUnit rule | #2: lasting cause | `gui.git` imports of `logic.git.merge` / `logic.git.io`: **6 → 0** |
+| **R3.1** | Hand over ownership of each orphaned feature | Process: named maintainer + `CODEOWNERS` | #3: 2 | Orphaned features with a named active maintainer: **0 of 3 → 3 of 3** |
+| **R3.2** | Write down the absent author's knowledge | Characterisation tests + developer how-to | #3: 3 | `jabls`: Cognitive Complexity in classes without a test: **119 of 144 → top 5 classes covered** |
+| **R3.3** | Remove the `PanelStep` / `TooltipStep` clone | Extract shared step content (composition) + generic builder | #3: 4 | CPD duplicated lines in the walkthrough: **326 → 0** |
+| **R3.4** | Make large feature contributions ready for hand-over | Process: PR checklist for new features | #3: 1 | Features with a how-to and a second owner: **1 of 4 / 0 of 4 → all new features** |
+
+#### Issue #1: Preferences subsystem
+
+**Today and proposed** (R1.1–R1.4):
+
+```mermaid
+flowchart LR
+  subgraph today["Today"]
+    direction TB
+    C1["304 consumer classes"] -->|"whole object"| I1["CliPreferences / GuiPreferences<br/>56 group getters"]
+    I1 --> H1["JabRefCliPreferences, 2,943 lines<br/>keys, defaults and bindings of every group"]
+    G1["JabRefGuiPreferences, 1,465 lines"] -->|"extends"| H1
+    H1 --> M1["DOIPreferences, FilePreferences, …"]
+  end
+  subgraph proposed["Proposed"]
+    direction TB
+    C2["Consumer class"] -->|"only the group it reads"| M2["DOIPreferences"]
+    D2["DOIPreferencesGroup<br/>keys, defaults, bindings"] --> M2
+    D2 -->|"registers"| R2["PreferencesRegistry<br/>store, bind primitives, reset / import / export"]
+    G2["GUI groups"] -->|"register"| R2
+    Root["Composition roots<br/>JabRefGUI, launchers"] --> R2
+  end
+```
+
+**R1.1 Move each settings group out of the hub into its feature.**
+- *Change.*
+  - Each group's `// region` block (key constants, the getter that reads the defaults and binds the properties) moves into a small `XxxPreferencesGroup` class next to the feature's `XxxPreferences` model.
+  - The hub keeps only the backing-store access, the `bind*` primitives and the list of registered groups, so it becomes a registry.
+- *Scope.* 1,825 of the 2,943 CLI-hub lines (62%) and 1,146 of the 1,465 GUI-hub lines (78%) are in regions named after a feature. The largest are `CitationKeyPatternPreferences` (187 lines), `ImporterPreferences` (155) and `ExportPreferences` (152).
+- *Constraint.* The stored key names must not change, otherwise users lose their settings. 47 references from migrations (`PreferencesMigrations`, `GrobidUrlMigration`, `PreviewPreferences`) move with the keys.
+- *Migration (Strangler).*
+  - One group per pull request, starting with small leaf groups (DOI, Owner, Timestamp) and ending with the large ones.
+  - The hub and the registry coexist until the last group has moved, so every step can ship.
+- *Safety net.* One round-trip test per group, written before the move: store → import → equal, and reset → defaults. It also pins the behaviour that the reset/import campaign fixed.
+- *Success check.* The share of hub commits that are other features' work, 71% today, falls to ≈ 0 for migrated groups. A new setting then touches the feature and its preferences tab, not the hub.
+
+```java
+// jablib, next to DOIPreferences: the feature owns its keys, defaults and bindings
+public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences> {
+    static final String USE_CUSTOM_URI = "useCustomDOIURI"; // stored name unchanged
+    static final String BASE_URI = "baseDOIURI";
+
+    @Override
+    public DOIPreferences create(PreferenceStore store) {   // PreferenceStore = the hub's existing get/put/bind* code
+        DOIPreferences defaults = DOIPreferences.getDefault();
+        DOIPreferences prefs = new DOIPreferences(
+                store.getBoolean(USE_CUSTOM_URI, defaults.shouldUseCustom()),
+                store.get(BASE_URI, defaults.getDefaultBaseURI()));
+        store.bindBoolean(prefs.useCustomProperty(), USE_CUSTOM_URI, defaults.shouldUseCustom());
+        store.bindString(prefs.defaultBaseURIProperty(), BASE_URI, defaults.getDefaultBaseURI());
+        return prefs;   // reset / import keep working: bind* registers the property as it does today
+    }
+}
+```
+
+**R1.2 Let the groups register themselves for reset / import.**
+- *What is left of cause 2.* The 2025–26 campaign already built the generic mechanism (`allBindings`), so cause 2 is largely mitigated. What remains is bookkeeping:
+  - `initializeAll()` lists **29 + 20 groups by hand**, so that bulk reset / import sees them;
+  - **2 groups are special cases** written by hand: CiteDrive (the token is in the keyring; handled in `clear()` and `importPreferences()`) and SharedDatabase (handled in `clear()` only).
+- *Change.* With R1.1 the registry iterates its groups, so the lists disappear. The two special cases implement the same reset / import hooks as every other group.
+- *Size.* Small. It falls out of R1.1 and is listed separately only because it removes a different cause.
+
+**R1.3 Inject the group a class needs, not the whole preferences object.**
+- *Change.*
+  - A class's constructor takes the `XxxPreferences` it reads instead of `CliPreferences` / `GuiPreferences`.
+  - A class that only passes the object on stops receiving it; its children get their group from the place that creates them.
+- *Scope* (figure `11`):
+  - 87 consumers read no group at all (79 of them in the GUI);
+  - 142 read one or two;
+  - only 18 read six or more. These are composition roots and the general preferences tab, and they keep the whole object.
+- *Feasibility.*
+  - The logic layer already works this way (215 files take a group, 7 the whole object). The GUI does not (115 vs 201).
+  - Views that use field injection (`@Inject`) need the injector to provide the group. `JabRefGUI` already registers objects taken from the preferences this way (e.g. `KeyBindingRepository`).
+- *Order.* Independent of R1.1, so it can start at once, class by class: first the 87 pass-through classes, then the 142 one- or two-group readers.
+- *Guard.* An ArchUnit rule that allows the whole object only in the composition roots, with today's violations listed as known exceptions and removed as the work proceeds.
+- *Success check.* Whole-object consumers that read ≤ 2 groups: 229 of 304 → 0.
+
+**R1.4 Compose GUI and CLI preferences instead of inheriting.**
+- *Change.* After R1.1, `JabRefGuiPreferences` no longer needs to extend `JabRefCliPreferences`:
+  - the GUI module registers its groups in the same registry;
+  - `GuiPreferences` keeps its getters as a thin facade for the composition roots.
+- *Success check.* Commits that change both hubs (19% of CLI-hub commits today) are limited to the shared store code.
+
+**Not proposed for #1:**
+- *A big-bang rewrite or a new persistence library.* The hub works and the campaign made it consistent, so moving one group at a time keeps every step shippable.
+- *A plugin mechanism (`ServiceLoader`) for the groups.* Explicit registration in the two composition roots is enough and keeps the start-up order visible.
+
+#### Issue #2: Git integration
+
+**New evidence found while designing the fix: the cause is still active.**
+- `GitAutoSync` (added 2026-09-06, "Add auto-commit, push & pull features for Git") assembles the pull protocol twice more in the UI layer: once for "pull, then push" and once for a scheduled pull.
+- The three flows do not run the steps in the same order (figure `12`, `refactoring_git_pull_steps.csv`):
+  - the manual pull (`GitPullAction`) applies the automatic changes to the open library *before* asking about conflicts, so cancelling leaves them in the library;
+  - both automatic flows ask first.
+- Whether either order is intended is not documented. R2.1 forces one decision, in one place.
+
+```mermaid
+flowchart LR
+  subgraph today["Today: three UI flows call the internals"]
+    direction TB
+    P1["GitPullAction"] & A1["GitAutoSync<br/>pull, then push"] & S1["GitAutoSync<br/>scheduled pull"] --> X1["prepareMerge · applyAutoPlan · conflict dialog ·<br/>applyResolved · GitFileWriter.write · finalizeMerge"]
+  end
+  subgraph proposed["Proposed: one use case in jablib"]
+    direction TB
+    P2["GitPullAction"] & A2["GitAutoSync"] & K2["jabkit, CLI"] -->|"strategy + options"| U2["GitSyncService.pull(…)"]
+    U2 --> X2["merge internals<br/>merge.*, io.*"]
+  end
+```
+
+**R2.1 Run the pull use case in the logic layer.**
+- *Change.*
+  - `GitSyncService` gets one `pull(…)` method that runs the protocol: fetch, plan, apply, resolve, write, commit.
+  - It takes the existing `GitConflictResolverStrategy` port: the GUI passes the dialog, the CLI the unused `CliGitConflictResolverStrategy`, and the scheduled pull a "skip on conflicts" strategy.
+  - It returns an outcome that the UI only displays.
+  - `push(…)` already works this way. Pull is the exception, because it is split into `prepareMerge` and `finalizeMerge` with the steps in between done by the UI.
+- *Constraints.*
+  - The library model is changed on the JavaFX thread today (`applyAutoPlan` runs in `onSuccess`), so the method receives where to run model updates.
+  - `GitAutoSync`'s extra guards (skip if there are uncommitted changes; check again for unsaved edits after the fetch) become options of the call, not a fourth copy.
+- *Safety net.* `GitSyncServiceTest` and `GitAutoSyncTest` exist. Before the move, add service-level cases with a stub strategy: up to date, fast-forward, automatic merge, conflicts resolved, cancelled.
+- *Success check.* The pull protocol is assembled in 1 place instead of 3, and `GitPullAction` no longer imports merge or IO internals.
+
+```java
+// jablib: one entry point; the caller supplies how conflicts are resolved and where the model may be changed
+public PullOutcome pull(BibDatabaseContext library, Path bibFile,
+                        GitConflictResolverStrategy resolver,       // existing port: GUI dialog, CLI, or "skip"
+                        Consumer<Runnable> onModelThread,            // GUI: UiTaskExecutor::runInJavaFXThread
+                        PullOptions options)                         // e.g. abort if unsaved edits appeared
+        throws GitOperationException;
+
+public sealed interface PullOutcome {
+    record UpToDate() implements PullOutcome {}
+    record FastForwarded() implements PullOutcome {}
+    record Merged(int added, int modified, int deleted, int resolved) implements PullOutcome {}
+    record Cancelled() implements PullOutcome {}
+}
+
+// jabgui: the action only starts the use case and shows the outcome
+BackgroundTask.wrap(() -> gitSyncService.pull(library, bibFile, guiResolver, UiTaskExecutor::runInJavaFXThread, PullOptions.manual()))
+              .onSuccess(this::showOutcome)
+              .onFailure(gitFailures::show)
+              .executeWith(taskExecutor);
+```
+
+**R2.2 Turn Git failures into user messages in one place.**
+- *Today.* 5 handlers do this:
+  - `GitPullAction` and `GitPushAction` each dispatch on the exception type (3 branches each);
+  - `GitAutoSync` shows the raw message.
+- *Change.*
+  - The logic layer wraps JGit and I/O exceptions into one `GitOperationException` with a kind (not a repository, authentication, conflict, I/O, unexpected) and a localised message.
+  - One presenter in the GUI shows it as a dialog for actions the user started, or as a notification for automatic ones.
+- *Success check.* 5 → 1.
+
+**R2.3 Share the action preconditions by composition.**
+- *Today.* The "No library open" check is written 5 times in 4 `gui.git` classes. Pull and push also repeat the file-path check and the set-up of the status view model.
+- *Change.* A small helper (e.g. `ActiveLibraryFile.require(stateManager, dialogService, …)`) returns the library and its path or shows the dialog.
+- *Why not a base class (Template Method).* The actions already extend `SimpleCommand`, and the shared part is small. A common base class would tie pull, push and commit together again.
+
+**R2.4 Guard the layer boundary with an architecture rule.**
+- *Change.* A rule in the existing ArchUnit suite: classes in `org.jabref.gui.git..` must not depend on `org.jabref.logic.git.merge..` or `org.jabref.logic.git.io..`.
+- *Today* it would flag 6 imports in 2 files: `GitPullAction` and `GitAutoSync`, exactly the pull flows. Added after R2.1, it keeps the pattern from returning, which `GitAutoSync` shows can happen.
+
+#### Issue #3: Orphaned features
+
+The causes of #3 are mostly about process, so two of the four proposals change process, not code.
+
+**R3.1 Hand over ownership of each orphaned feature (process).**
+- *Change.*
+  - Name an active maintainer for the walkthrough, the welcome tab and `jabls`.
+  - Record them in a `CODEOWNERS` file, so that pull requests reach them for review. The repository has none today.
+- *Starting points.*
+  - Walkthrough: the September 2026 improvement batch by several maintainers.
+  - `jabls`: nobody has started. If no maintainer volunteers, the maintainers have to decide whether to keep it as an experimental feature.
+- *Success check.* 0 of 3 → 3 of 3 features with a named maintainer. 7 of the 9 inactive-owner files of Stage 2.3 are in these features. That Git-based measure falls only as the new owners work on the code, so it lags behind the hand-over.
+
+**R3.2 Write down the absent author's knowledge: characterisation tests and a developer how-to.**
+- *Change.*
+  - Characterisation tests pin the current behaviour of the most complex classes that have no test class of the same name (`refactoring_test_gaps.csv`). The name match is a proxy; measured coverage follows in 3.3.
+  - Add a how-to for `jabls` in `docs/code-howtos/`, modelled on the existing `walkthrough.md`.
+- *Targets:*
+
+  | Feature | Classes with a name-matched test | Cognitive Complexity in classes without one | Top untested classes (Cognitive) |
+  | :--- | :---: | :---: | :--- |
+  | `jabls` | 2 of 20 | 119 of 144 | `DefinitionProvider` 32, `LspConsistencyCheck` 21, `LspLauncher` 17, `LspRangeUtil` 12, `LspIntegrityCheck` 6 |
+  | Walkthrough | 10 of 42 | 291 of 455 | `Trigger` 62, `WindowOverlay` 55, `WalkthroughHighlighter` 29, `WalkthroughResolver` 25, `WalkthroughUtils` 19 |
+  | Welcome tab | 3 of 18 | 73 of 86 | `WelcomeTab` 18, `PushApplicationDialogViewModel` 9, … |
+
+- *Note.* The walkthrough's untested classes are mostly JavaFX overlay code, which is more expensive to test than `jabls`'s text processing. 3.3 weighs this.
+
+**R3.3 Remove the `PanelStep` / `TooltipStep` clone.**
+- *Today.* Both are records with near-identical builders: 4 clones, 163 lines in each file. They differ only in:
+  - the position type (`PanelPosition` vs `TooltipPosition`);
+  - whether the node resolver is optional;
+  - a default width;
+  - the validation in `build()`.
+- *Change.* Records cannot inherit, so:
+  - the 13 shared record components (all except `position`) move into a `StepContent` record that both steps contain;
+  - a generic builder base holds the shared setters;
+  - each step keeps only its position and its validation.
+- *Success check.* CPD duplicated lines in the walkthrough: 326 → 0.
+
+**R3.4 Make large feature contributions ready for hand-over (process).**
+- *Today.* The PR template asks for JUnit tests only "if applicable" and asks for neither developer documentation nor a co-owner. The features examined in 3.1 arrived in a few very large commits, e.g. 2,461 and 3,409 lines for the walkthrough.
+- *Change.* A checklist for pull requests that add a feature or module:
+  - a developer how-to;
+  - tests for the core classes;
+  - a second reviewer who is named in `CODEOWNERS` and stays after the author leaves;
+  - large features delivered in several reviewable pull requests.
+- *Success check.* New features merged with a how-to and a second owner. Today 1 of the 4 examined has a how-to (the walkthrough) and none has a second owner.
+
+**Not proposed for #3:** larger refactorings of the walkthrough or `jabls`. Until they have an owner (R3.1) and tests (R3.2), changing them is the riskiest option.
+
+#### Follow-ups for the GUI hotspots from the pattern check (not designed here)
+
+- **`JabRefFrame`** shows the same accretion as the preferences hub. R1.1's idea (features register, the central class iterates) carries over to menus and actions, but it needs its own deep-dive.
+- **`LibraryTab`** has 58 dependents. R1.3's idea (narrow interfaces for consumers) carries over.
+- **`CitationRelationsTab`**: no refactoring is proposed, because its churn is mostly planned redesign of a young feature.
+
+**Artifacts (`PROGRESS/stage3/`):** `refactoring_scope.py`, `refactoring_scope.json`, `refactoring_catalog.csv` (all 12 refactorings with scope, success check and safety net), `refactoring_git_pull_steps.csv`, `refactoring_test_gaps.csv`. **Figures:** `charts/11_preferences_injection.png`, `charts/12_git_pull_protocol.png` (also in `jabref_audit_charts.pdf`; generated by `charts/generate_stage3_charts.py`).

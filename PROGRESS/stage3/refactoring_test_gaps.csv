@@ -1,0 +1,66 @@
+feature,class,file,sloc,cognitive,max_method_cognitive,has_name_matched_test
+guided walkthrough,Trigger,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/Trigger.java,276,62,10,False
+guided walkthrough,WindowOverlay,jabgui/src/main/java/org/jabref/gui/walkthrough/WindowOverlay.java,300,55,21,False
+guided walkthrough,WalkthroughHighlighter,jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughHighlighter.java,180,29,11,False
+guided walkthrough,WalkthroughResolver,jabgui/src/main/java/org/jabref/gui/walkthrough/utils/WalkthroughResolver.java,165,25,8,False
+guided walkthrough,WalkthroughUtils,jabgui/src/main/java/org/jabref/gui/walkthrough/utils/WalkthroughUtils.java,85,19,10,False
+guided walkthrough,SideEffectExecutor,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/sideeffect/SideEffectExecutor.java,120,18,8,False
+guided walkthrough,Walkthrough,jabgui/src/main/java/org/jabref/gui/walkthrough/Walkthrough.java,173,18,4,False
+guided walkthrough,Ping,jabgui/src/main/java/org/jabref/gui/walkthrough/effects/Ping.java,122,15,7,False
+guided walkthrough,WalkthroughOverlay,jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughOverlay.java,168,14,4,False
+guided walkthrough,PanelStep,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/PanelStep.java,182,8,6,False
+guided walkthrough,WalkthroughAction,jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughAction.java,603,7,4,False
+guided walkthrough,WalkthroughRenderer,jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughRenderer.java,141,7,4,False
+guided walkthrough,FullScreenDarken,jabgui/src/main/java/org/jabref/gui/walkthrough/effects/FullScreenDarken.java,55,5,2,False
+guided walkthrough,TooltipStep,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/TooltipStep.java,180,3,1,False
+guided walkthrough,BaseWindowEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/effects/BaseWindowEffect.java,61,3,3,False
+guided walkthrough,WindowResolver,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/WindowResolver.java,39,2,2,False
+guided walkthrough,SideEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/SideEffect.java,26,1,1,False
+guided walkthrough,HighlightEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/effect/HighlightEffect.java,7,0,0,False
+guided walkthrough,WalkthroughEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/effect/WalkthroughEffect.java,19,0,0,False
+guided walkthrough,WindowEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/effect/WindowEffect.java,20,0,0,False
+guided walkthrough,ArbitraryJFXBlock,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/richtext/ArbitraryJFXBlock.java,9,0,0,False
+guided walkthrough,InfoBlock,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/richtext/InfoBlock.java,5,0,0,False
+guided walkthrough,TextBlock,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/richtext/TextBlock.java,5,0,0,False
+guided walkthrough,WalkthroughRichTextBlock,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/richtext/WalkthroughRichTextBlock.java,3,0,0,False
+guided walkthrough,EnsureSearchSettingsSideEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/sideeffect/EnsureSearchSettingsSideEffect.java,41,0,0,False
+guided walkthrough,ExpectedCondition,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/sideeffect/ExpectedCondition.java,6,0,0,False
+guided walkthrough,WalkthroughSideEffect,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/sideeffect/WalkthroughSideEffect.java,21,0,0,False
+guided walkthrough,PanelPosition,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/PanelPosition.java,7,0,0,False
+guided walkthrough,QuitButtonPosition,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/QuitButtonPosition.java,8,0,0,False
+guided walkthrough,TooltipPosition,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/TooltipPosition.java,8,0,0,False
+guided walkthrough,VisibleComponent,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/VisibleComponent.java,23,0,0,False
+guided walkthrough,WalkthroughStep,jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/WalkthroughStep.java,13,0,0,False
+language server (jabls),DefinitionProvider,jabls/src/main/java/org/jabref/languageserver/util/definition/DefinitionProvider.java,118,32,14,False
+language server (jabls),LspConsistencyCheck,jabls/src/main/java/org/jabref/languageserver/util/LspConsistencyCheck.java,78,21,21,False
+language server (jabls),LspLauncher,jabls/src/main/java/org/jabref/languageserver/LspLauncher.java,111,17,11,False
+language server (jabls),LspRangeUtil,jabls/src/main/java/org/jabref/languageserver/util/LspRangeUtil.java,70,12,6,False
+language server (jabls),LspIntegrityCheck,jabls/src/main/java/org/jabref/languageserver/util/LspIntegrityCheck.java,43,6,6,False
+language server (jabls),BibtexTextDocumentService,jabls/src/main/java/org/jabref/languageserver/BibtexTextDocumentService.java,107,5,2,False
+language server (jabls),LspDiagnosticHandler,jabls/src/main/java/org/jabref/languageserver/util/LspDiagnosticHandler.java,103,5,3,False
+language server (jabls),LspLinkHandler,jabls/src/main/java/org/jabref/languageserver/util/LspLinkHandler.java,49,5,3,False
+language server (jabls),LspDiagnosticBuilder,jabls/src/main/java/org/jabref/languageserver/util/LspDiagnosticBuilder.java,81,4,3,False
+language server (jabls),LanguageServerController,jabls/src/main/java/org/jabref/languageserver/controller/LanguageServerController.java,46,3,2,False
+language server (jabls),LspParserHandler,jabls/src/main/java/org/jabref/languageserver/util/LspParserHandler.java,48,3,2,False
+language server (jabls),DefinitionProviderFactory,jabls/src/main/java/org/jabref/languageserver/util/definition/DefinitionProviderFactory.java,21,2,2,False
+language server (jabls),LatexDefinitionProvider,jabls/src/main/java/org/jabref/languageserver/util/definition/LatexDefinitionProvider.java,39,2,2,False
+language server (jabls),BibtexWorkspaceService,jabls/src/main/java/org/jabref/languageserver/BibtexWorkspaceService.java,37,1,1,False
+language server (jabls),LspClientHandler,jabls/src/main/java/org/jabref/languageserver/LspClientHandler.java,96,1,1,False
+language server (jabls),module-info,jabls/src/main/java/module-info.java,15,0,0,False
+language server (jabls),package-info,jabls/src/main/java/org/jabref/languageserver/controller/package-info.java,1,0,0,False
+language server (jabls),MarkdownDefinitionProvider,jabls/src/main/java/org/jabref/languageserver/util/definition/MarkdownDefinitionProvider.java,12,0,0,False
+welcome tab / quick settings,WelcomeTab,jabgui/src/main/java/org/jabref/gui/welcome/WelcomeTab.java,368,18,6,False
+welcome tab / quick settings,PushApplicationDialogViewModel,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/viewmodel/PushApplicationDialogViewModel.java,138,9,4,False
+welcome tab / quick settings,PushApplicationDialog,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/PushApplicationDialog.java,68,8,4,False
+welcome tab / quick settings,PushToApplicationCell,jabgui/src/main/java/org/jabref/gui/welcome/components/PushToApplicationCell.java,40,7,5,False
+welcome tab / quick settings,EntryTableConfigurationDialogViewModel,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/viewmodel/EntryTableConfigurationDialogViewModel.java,48,7,6,False
+welcome tab / quick settings,LargeLibraryOptimizationDialogViewModel,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/viewmodel/LargeLibraryOptimizationDialogViewModel.java,63,5,5,False
+welcome tab / quick settings,OnlineServicesDialog,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/OnlineServicesDialog.java,66,3,2,False
+welcome tab / quick settings,ThemeDialog,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/ThemeDialog.java,70,3,3,False
+welcome tab / quick settings,OnlineServicesDialogViewModel,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/viewmodel/OnlineServicesDialogViewModel.java,100,3,3,False
+welcome tab / quick settings,QuickSettings,jabgui/src/main/java/org/jabref/gui/welcome/components/QuickSettings.java,141,2,1,False
+welcome tab / quick settings,Walkthroughs,jabgui/src/main/java/org/jabref/gui/welcome/components/Walkthroughs.java,105,2,1,False
+welcome tab / quick settings,EntryTableConfigurationDialog,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/EntryTableConfigurationDialog.java,37,2,2,False
+welcome tab / quick settings,LargeLibraryOptimizationDialog,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/LargeLibraryOptimizationDialog.java,45,2,2,False
+welcome tab / quick settings,MainFileDirectoryDialog,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/MainFileDirectoryDialog.java,48,2,2,False
+welcome tab / quick settings,DonationPreferences,jabgui/src/main/java/org/jabref/gui/welcome/DonationPreferences.java,41,0,0,False

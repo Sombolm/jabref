@@ -4,6 +4,7 @@ Outputs (saved in PROGRESS/charts/):
 - 02_code_smell_distribution.png         Stage 1 smell distribution (PMD + derived Shotgun Surgery / Feature Envy)
 - 04_module_health_overview.png          Stage 1 module comparison
 - 01, 05-10 (Stage 2 decision charts)    produced by generate_stage2_charts.py
+- 11-12 (Stage 3.2 refactoring evidence) produced by generate_stage3_charts.py
 - jabref_audit_charts.pdf                all of the above, in file-name order
 """
 
@@ -20,6 +21,7 @@ from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Patch
 
 import generate_stage2_charts
+import generate_stage3_charts
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE1_DIR = REPO_ROOT / "PROGRESS" / "stage1"
@@ -175,12 +177,13 @@ def main() -> None:
         ]
     )
 
-    # Stage 1 overview charts (this module) + Stage 2 decision charts (generate_stage2_charts.py).
+    # Stage 1 overview charts (this module) + Stage 2 decision charts + Stage 3.2 refactoring evidence charts.
     figs = [
         ("02_code_smell_distribution.png", make_code_smells_chart(smells_raw, derived)),
         ("04_module_health_overview.png", make_module_health_chart(master)),
     ]
     figs += generate_stage2_charts.build_all()
+    figs += generate_stage3_charts.build_all()
     order = {name: i for i, name in enumerate(sorted(name for name, _ in figs))}
     figs.sort(key=lambda nf: order[nf[0]])
 

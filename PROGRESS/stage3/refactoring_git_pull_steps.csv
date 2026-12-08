@@ -1,0 +1,25 @@
+call_site,file,methods,starts_at_line,step,order
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Fetch and compute the merge plan,1.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Handle conflicts (dialog or skip),3.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Apply automatic changes to the library,2.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Apply the user's resolutions,4.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Write the .bib file,5.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Create the merge commit,6.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Report the merge result,7.0
+GitPullAction (manual pull),jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute -> prepareMergeResult -> saveAndFinalize,61,Push to the remote,
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Fetch and compute the merge plan,1.0
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Handle conflicts (dialog or skip),2.0
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Apply automatic changes to the library,3.0
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Apply the user's resolutions,4.0
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Write the .bib file,5.0
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Create the merge commit,6.0
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Report the merge result,
+"GitAutoSync (sync: pull, then push)",jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pullThenPush -> applyMerge -> writeAndFinalize,95,Push to the remote,7.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Fetch and compute the merge plan,1.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Handle conflicts (dialog or skip),2.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Apply automatic changes to the library,3.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Apply the user's resolutions,
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Write the .bib file,4.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Create the merge commit,5.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Report the merge result,6.0
+GitAutoSync (scheduled pull),jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,pull -> preparePull -> applyCleanMerge -> writeAndFinalize,146,Push to the remote,

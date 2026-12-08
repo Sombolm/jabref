@@ -1,0 +1,434 @@
+{
+  "issue1_preferences": {
+    "cli_hub": {
+      "lines": 2943,
+      "feature_regions": 33,
+      "lines_in_feature_regions": 1825,
+      "share_in_feature_regions": 0.62,
+      "largest_feature_regions": [
+        [
+          "CitationKeyPatternPreferences",
+          187
+        ],
+        [
+          "ImporterPreferences",
+          155
+        ],
+        [
+          "ExportPreferences",
+          152
+        ],
+        [
+          "OpenOfficePreferences",
+          122
+        ],
+        [
+          "CustomEntryTypes",
+          116
+        ]
+      ],
+      "key_constants": 215,
+      "initializeAll_entries": 29
+    },
+    "gui_hub": {
+      "lines": 1465,
+      "feature_regions": 27,
+      "lines_in_feature_regions": 1146,
+      "share_in_feature_regions": 0.782,
+      "largest_feature_regions": [
+        [
+          "EntryEditorPreferences",
+          216
+        ],
+        [
+          "PreviewPreferences",
+          113
+        ],
+        [
+          "SidePanePreferences",
+          87
+        ],
+        [
+          "ExternalApplicationsPreferences",
+          65
+        ],
+        [
+          "WorkspacePreferences",
+          59
+        ]
+      ],
+      "key_constants": 121,
+      "initializeAll_entries": 20
+    },
+    "group_getters_not_in_initializeAll": {
+      "getCiteDrivePreferences": {
+        "handled_in_clear": true,
+        "handled_in_import": true
+      },
+      "getSharedDatabasePreferences": {
+        "handled_in_clear": true,
+        "handled_in_import": false
+      }
+    },
+    "key_constants_used_outside_hubs": {
+      "references": 47,
+      "files": [
+        "GrobidUrlMigration.java",
+        "PreferencesMigrations.java",
+        "PreviewPreferences.java"
+      ]
+    },
+    "injection_by_layer": {
+      "other modules": {
+        "group only": 15,
+        "whole object only": 13,
+        "both": 3
+      },
+      "gui": {
+        "group only": 115,
+        "whole object only": 201,
+        "both": 13
+      },
+      "logic": {
+        "group only": 215,
+        "whole object only": 7,
+        "both": 2
+      }
+    },
+    "consumers": {
+      "files": 304,
+      "read_0_groups": 87,
+      "read_1_or_2_groups": 142,
+      "read_3_to_5_groups": 57,
+      "read_6_or_more_groups": 18,
+      "read_0_groups_by_layer": {
+        "gui": 79,
+        "other modules": 7,
+        "logic": 1
+      },
+      "distribution": {
+        "0": 87,
+        "1": 91,
+        "2": 51,
+        "3": 32,
+        "4": 14,
+        "5": 11,
+        "6": 18
+      }
+    }
+  },
+  "issue2_git": {
+    "pull_protocol_call_sites": 3,
+    "pull_step_order": {
+      "GitAutoSync (scheduled pull)": {
+        "Apply automatic changes to the library": 3,
+        "Apply the user's resolutions": null,
+        "Create the merge commit": 5,
+        "Fetch and compute the merge plan": 1,
+        "Handle conflicts (dialog or skip)": 2,
+        "Push to the remote": null,
+        "Report the merge result": 6,
+        "Write the .bib file": 4
+      },
+      "GitAutoSync (sync: pull, then push)": {
+        "Apply automatic changes to the library": 3,
+        "Apply the user's resolutions": 4,
+        "Create the merge commit": 6,
+        "Fetch and compute the merge plan": 1,
+        "Handle conflicts (dialog or skip)": 2,
+        "Push to the remote": 7,
+        "Report the merge result": null,
+        "Write the .bib file": 5
+      },
+      "GitPullAction (manual pull)": {
+        "Apply automatic changes to the library": 2,
+        "Apply the user's resolutions": 4,
+        "Create the merge commit": 6,
+        "Fetch and compute the merge plan": 1,
+        "Handle conflicts (dialog or skip)": 3,
+        "Push to the remote": null,
+        "Report the merge result": 7,
+        "Write the .bib file": 5
+      }
+    },
+    "apply_auto_plan_vs_conflict_handling_order": {
+      "GitAutoSync (scheduled pull)": [
+        3,
+        2
+      ],
+      "GitAutoSync (sync: pull, then push)": [
+        3,
+        2
+      ],
+      "GitPullAction (manual pull)": [
+        2,
+        3
+      ]
+    },
+    "ui_classes": {
+      "GitAutoSync": {
+        "imports_from_logic_git_subpackages": 9,
+        "error_handlers": 3,
+        "no_library_checks": 0
+      },
+      "GitCommitAction": {
+        "imports_from_logic_git_subpackages": 2,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      },
+      "GitCommitDialogView": {
+        "imports_from_logic_git_subpackages": 1,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      },
+      "GitCommitDialogViewModel": {
+        "imports_from_logic_git_subpackages": 7,
+        "error_handlers": 0,
+        "no_library_checks": 2
+      },
+      "GitConflictResolverDialog": {
+        "imports_from_logic_git_subpackages": 1,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      },
+      "GitPullAction": {
+        "imports_from_logic_git_subpackages": 9,
+        "error_handlers": 1,
+        "no_library_checks": 1
+      },
+      "GitPullScheduler": {
+        "imports_from_logic_git_subpackages": 1,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      },
+      "GitPushAction": {
+        "imports_from_logic_git_subpackages": 2,
+        "error_handlers": 1,
+        "no_library_checks": 1
+      },
+      "GitShareToGitHubDialogView": {
+        "imports_from_logic_git_subpackages": 1,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      },
+      "GitShareToGitHubDialogViewModel": {
+        "imports_from_logic_git_subpackages": 7,
+        "error_handlers": 0,
+        "no_library_checks": 1
+      },
+      "GitStatusViewModel": {
+        "imports_from_logic_git_subpackages": 4,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      },
+      "GuiGitConflictResolverStrategy": {
+        "imports_from_logic_git_subpackages": 2,
+        "error_handlers": 0,
+        "no_library_checks": 0
+      }
+    },
+    "ui_imports_from_logic_git_subpackages_total": 46,
+    "ui_error_handlers_total": 5,
+    "ui_no_library_checks_total": 5,
+    "ui_classes_with_no_library_check": 4,
+    "cli_conflict_strategy_users": 0,
+    "service_has_single_push_method": true,
+    "service_has_single_pull_method": false,
+    "r24_rule_violations_by_file": {
+      "GitAutoSync": 3,
+      "GitPullAction": 3
+    },
+    "r24_rule_violations_total": 6,
+    "existing_git_tests": [
+      "jablib/src/test/java/org/jabref/logic/git/GitSyncServiceTest.java",
+      "jabgui/src/test/java/org/jabref/gui/git/GitAutoSyncTest.java"
+    ],
+    "architecture_tests": [
+      "jabgui/src/test/java/org/jabref/gui/JabGuiArchitectureTest.java",
+      "jablib/src/test/java/org/jabref/logic/JabLibArchitectureTest.java",
+      "jabsrv/src/test/java/org/jabref/http/JabSrvArchitectureTest.java"
+    ]
+  },
+  "issue3_orphaned": {
+    "inactive_owner_files_total": 9,
+    "inactive_owner_files_in_features": 7,
+    "features": {
+      "guided walkthrough": {
+        "classes": 42,
+        "with_name_matched_test": 10,
+        "sloc_in_tested_classes_share": 0.23,
+        "cognitive_in_untested_classes": 291,
+        "cognitive_total": 455,
+        "top_untested_by_cognitive": [
+          {
+            "class": "Trigger",
+            "sloc": 276,
+            "cognitive": 62
+          },
+          {
+            "class": "WindowOverlay",
+            "sloc": 300,
+            "cognitive": 55
+          },
+          {
+            "class": "WalkthroughHighlighter",
+            "sloc": 180,
+            "cognitive": 29
+          },
+          {
+            "class": "WalkthroughResolver",
+            "sloc": 165,
+            "cognitive": 25
+          },
+          {
+            "class": "WalkthroughUtils",
+            "sloc": 85,
+            "cognitive": 19
+          }
+        ]
+      },
+      "language server (jabls)": {
+        "classes": 20,
+        "with_name_matched_test": 2,
+        "sloc_in_tested_classes_share": 0.12,
+        "cognitive_in_untested_classes": 119,
+        "cognitive_total": 144,
+        "top_untested_by_cognitive": [
+          {
+            "class": "DefinitionProvider",
+            "sloc": 118,
+            "cognitive": 32
+          },
+          {
+            "class": "LspConsistencyCheck",
+            "sloc": 78,
+            "cognitive": 21
+          },
+          {
+            "class": "LspLauncher",
+            "sloc": 111,
+            "cognitive": 17
+          },
+          {
+            "class": "LspRangeUtil",
+            "sloc": 70,
+            "cognitive": 12
+          },
+          {
+            "class": "LspIntegrityCheck",
+            "sloc": 43,
+            "cognitive": 6
+          }
+        ]
+      },
+      "welcome tab / quick settings": {
+        "classes": 18,
+        "with_name_matched_test": 3,
+        "sloc_in_tested_classes_share": 0.15,
+        "cognitive_in_untested_classes": 73,
+        "cognitive_total": 86,
+        "top_untested_by_cognitive": [
+          {
+            "class": "WelcomeTab",
+            "sloc": 368,
+            "cognitive": 18
+          },
+          {
+            "class": "PushApplicationDialogViewModel",
+            "sloc": 138,
+            "cognitive": 9
+          },
+          {
+            "class": "PushApplicationDialog",
+            "sloc": 68,
+            "cognitive": 8
+          },
+          {
+            "class": "EntryTableConfigurationDialogViewModel",
+            "sloc": 48,
+            "cognitive": 7
+          },
+          {
+            "class": "PushToApplicationCell",
+            "sloc": 40,
+            "cognitive": 7
+          }
+        ]
+      }
+    },
+    "walkthrough_clones": [
+      {
+        "lines": 52,
+        "files": [
+          "PanelStep",
+          "TooltipStep"
+        ]
+      },
+      {
+        "lines": 44,
+        "files": [
+          "PanelStep",
+          "TooltipStep"
+        ]
+      },
+      {
+        "lines": 41,
+        "files": [
+          "PanelStep",
+          "TooltipStep"
+        ]
+      },
+      {
+        "lines": 26,
+        "files": [
+          "PanelStep",
+          "TooltipStep"
+        ]
+      }
+    ],
+    "walkthrough_clone_lines_per_file": 163,
+    "codeowners_file_exists": false,
+    "pr_template": {
+      "tests_required_only_if_applicable": true,
+      "mentions_developer_docs": false,
+      "mentions_co_maintainer": true
+    },
+    "developer_howtos": [
+      "IntelliJ.md",
+      "ai.md",
+      "bibframe.md",
+      "bibtex.md",
+      "cli.md",
+      "code-quality.md",
+      "custom-svg-icons.md",
+      "dependency-management.md",
+      "docker.md",
+      "error-handling.md",
+      "eventbus.md",
+      "faq.md",
+      "fetchers.md",
+      "git.md",
+      "groups.md",
+      "http-server.md",
+      "index.md",
+      "jabkit-native-image.md",
+      "javafx.md",
+      "journal-abbreviations.md",
+      "jpackage.md",
+      "localization.md",
+      "logging.md",
+      "markdown-publication-export.md",
+      "preferences.md",
+      "remote-storage-jabdrive.md",
+      "remote-storage-sql.md",
+      "remote-storage.md",
+      "requirements.md",
+      "slr.md",
+      "testing.md",
+      "tools.md",
+      "ui-recommendations.md",
+      "walkthrough.md",
+      "xmp-parsing.md"
+    ]
+  }
+}

@@ -83,3 +83,4 @@ Select **top 3 to 5 most critical issues** from Stage 2:
   - [x] 3. Data Visualizations
   - [x] 4. Diagnostic Cards (Top 3–5 Issues)
   - [x] 5. Prioritized Roadmap
+- [ ] **Method review: scientific basis for every formula** *(requested 2026-12-09: every formula, threshold and concept in the report must cite a scientific source; unsourced methods are replaced and the analysis re-run even if findings change; inventory, verified references, expected effects and re-run plan in [`PROGRESS/METHOD_REVIEW.md`](./PROGRESS/METHOD_REVIEW.md); unsourced today: M1 weights, the 'robust' rule, the Shotgun Surgery heuristic, the 80% owner, the package Bus Factor, the 6-month inactivity, evidence labels, coverage risk bands, the Table 1 / 3-of-5 rating; awaiting the authors' go-ahead for the re-run)*

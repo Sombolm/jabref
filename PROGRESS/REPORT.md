@@ -20,22 +20,26 @@
 
 ## <span class="num">1</span> Executive summary
 
-<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, scored from 1 (poor) to 5 (very good). The scores are suggestions of an AI assistant (Claude), based on the measurements in <a href="#3-results-of-the-analysis">section 3</a> and <a href="#4-diagnostic-cards">section 4</a>.</p>
+<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, from 1 (poor) to 5 (very good), with the measurements of <a href="#3-results-of-the-analysis">section 3</a> and <a href="#4-diagnostic-cards-tasks-31-32">section 4</a> behind each score.</p>
 
 | Area | Score | Main reason |
 | :--- | :---: | :--- |
-| Size and modularity | 4 | Clear split into modules; layer rules are checked by tests |
+| Size and modularity | 4 | Clear split into modules; most layer rules are checked by tests |
 | Complexity | 3 | Most files are simple; complexity sits in a few hotspots and old parsers |
 | Code smells and duplication | 3 | Little duplication; large classes are concentrated in a few central places |
 | Coupling and architecture | 2 | One preferences object reaches most of the code; the Git UI bypasses its service |
-| Change and knowledge | 3 | Many active contributors; a few features depend on one inactive author |
+| Change and knowledge | 3 | Many active contributors; four features depend on two inactive authors |
 | Tests | 3 | Logic well covered, user interface much less; coverage is not tracked |
 
-We estimate the maintainability of JabRef as **3 out of 5 (adequate)**. Most of the code is simple and stable, has little duplication, and the logic layer is well tested. The debt is concentrated in a small part of the code, since only about 5% of the files are both complex and changed often. For each of the three risks we analysed, cost of change, hidden coupling and knowledge loss, we selected the most critical issue; [section 4](#4-diagnostic-cards) analyses them in detail.
+We rate the maintainability of JabRef **3 out of 5 (adequate)**. Most of the code is simple and stable, has little duplication, and the logic layer is well tested (64.5% line coverage). The debt is concentrated: 116 of the 2,291 production files (5%) are both complex and changed often. A 4 would require changes that stay local, which the three issues below prevent; a 2 would mean debt spread across the code base. The fixes can build on what is there (a registry for preference bindings, an interface for resolving Git conflicts, architecture tests), and 135 of the 360 contributors of the last 24 months are still active.
 
-The rating weighs the area scores in [Table 1](#tab-1) against how the debt is distributed. A rating of 4 would require code in which changes stay local; each of the three issues makes future changes costly or risky. A rating of 2 would correspond to debt spread across the code base; the measured debt sits in about 5% of the files. The code base also contains building blocks for the fixes (a registry for preference bindings, an interface for resolving Git conflicts, automated architecture tests), and 135 of the 360 contributors of the last 24 months were active in the last six months.
+<p class="table-caption" id="tab-2" data-title="The three issues and their first steps"><strong>Table 2.</strong> The three most critical issues in priority order (<a href="#52-issues-ranked">section 5.2</a>), what the data shows, and the first step and main fix of the roadmap.</p>
 
-[Section 5](#5-prioritised-roadmap) sets out the order in which we recommend fixing the three issues.
+| Priority | Issue | What the data shows | First step → main fix |
+| :---: | :--- | :--- | :--- |
+| 1 | [#1 Preferences subsystem](#41-issue-1-preferences-subsystem-cost-of-change): cost of change | Hotspots #1 and #3; 91% of their commits are other features' work; 19% covered | Round-trip tests → [R1.1](#r1-1) move each settings group into its feature |
+| 2 | [#3 Orphaned features](#43-issue-3-orphaned-features-knowledge-loss): knowledge loss | 4 features whose two authors are inactive; 6–17% covered; no coverage tracking | [R3.1](#r3-1) named owners, [R3.4](#r3-4) PR checklist and coverage in CI → [R3.2](#r3-2) tests |
+| 3 | [#2 Git integration](#42-issue-2-git-integration-hidden-coupling): hidden coupling | 6 of the 10 hidden-coupling pairs; pull assembled in 3 UI flows; a cancelled manual pull leaves changes in the library | [R2.4](#r2-4) architecture rule → [R2.1](#r2-1) pull use case in the logic layer |
 
 ## <span class="num">2</span> Methodology and setup
 

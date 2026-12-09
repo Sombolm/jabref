@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "doa_and_truck_factor": "Avelino et al. 2016",
+    "abandonment": "Avelino et al. 2019"
+  },
+  "doa_thresholds": {
+    "normalised_gt": 0.75,
+    "absolute_ge": 3.293
+  },
+  "abandoned_if_last_commit_on_or_before": "2025-11-18",
+  "files": 2292,
+  "files_without_author": 0,
+  "files_with_one_author": 1561,
+  "files_all_authors_left": 711,
+  "system_truck_factor": 9,
+  "system_tf_developers": "Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Ruslan; Oscar Gustafsson; mortenalver; Simon Harrer; Houssem Nasri; antalk2",
+  "packages": 361,
+  "packages_tf_1": 187,
+  "packages_tf_1_developer_abandoned": 42,
+  "authors": 222,
+  "authors_abandoned": 156
+}

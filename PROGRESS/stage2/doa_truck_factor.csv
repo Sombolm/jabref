@@ -1,0 +1,373 @@
+scope,name,files,truck_factor,tf_developers,tf_developers_abandoned
+system,production code,2292,9,Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Ruslan; Oscar Gustafsson; mortenalver; Simon Harrer; Houssem Nasri; antalk2,5
+module,build-support,3,2,Oliver Kopp; Subhramit Basu Bhowmick,0
+module,jabgui,891,5,Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Houssem Nasri; Yubo Cao,2
+module,jabkit,35,2,Oliver Kopp; Carl Christian Snethlage,0
+module,jablib,1275,8,Oliver Kopp; Tobias Diez; Ruslan; Oscar Gustafsson; mortenalver; antalk2; Simon Harrer; Carl Christian Snethlage,5
+module,jablib-examples,1,1,Oliver Kopp,0
+module,jabls,18,1,Philip,0
+module,jabls-cli,2,1,Philip,0
+module,jabsrv,57,1,Oliver Kopp,0
+module,jabsrv-cli,2,1,Oliver Kopp,0
+module,test-support,8,2,Oliver Kopp; Tobias Diez,1
+package,(default),3,2,Oliver Kopp; Subhramit Basu Bhowmick,0
+package,org.jabref,1,3,Tobias Diez; Oliver Kopp; Carl Christian Snethlage,1
+package,org.jabref.architecture,6,1,Oliver Kopp,0
+package,org.jabref.cli,3,2,Christoph; Carl Christian Snethlage,0
+package,org.jabref.gui,15,3,Tobias Diez; Oliver Kopp; Carl Christian Snethlage,1
+package,org.jabref.gui.actions,6,2,Tobias Diez; Oliver Kopp,1
+package,org.jabref.gui.ai,3,1,Ruslan,0
+package,org.jabref.gui.ai.chat,15,1,Ruslan,0
+package,org.jabref.gui.ai.statuspane,2,1,Ruslan,0
+package,org.jabref.gui.ai.summary,7,1,Ruslan,0
+package,org.jabref.gui.autocompleter,18,1,Tobias Diez,1
+package,org.jabref.gui.autosaveandbackup,2,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.gui.auximport,3,6,Tobias Diez; Stefan Kolb; Oscar Gustafsson; Oliver Kopp; mortenalver; matthiasgeiger,5
+package,org.jabref.gui.backup,1,2,Oliver Kopp; Houssem Nasri,0
+package,org.jabref.gui.bibtexhighlighter,7,1,Aditya Mukesh,0
+package,org.jabref.gui.citationkeypattern,2,3,Stefan Kolb; Oliver Kopp; Carl Christian Snethlage,1
+package,org.jabref.gui.citedrive,2,1,Oliver Kopp,0
+package,org.jabref.gui.cleanup,13,2,alexsukhin; Tobias Diez,2
+package,org.jabref.gui.clipboard,2,3,Tobias Diez; Oliver Kopp; Umut Akbayin,1
+package,org.jabref.gui.collab,12,2,Houssem Nasri; Tobias Diez,1
+package,org.jabref.gui.collab.entryadd,1,1,Houssem Nasri,0
+package,org.jabref.gui.collab.entrychange,5,2,Christoph; Houssem Nasri,0
+package,org.jabref.gui.collab.entrydelete,1,1,Houssem Nasri,0
+package,org.jabref.gui.collab.groupchange,2,1,Houssem Nasri,0
+package,org.jabref.gui.collab.metedatachange,2,1,Houssem Nasri,0
+package,org.jabref.gui.collab.preamblechange,2,1,Houssem Nasri,0
+package,org.jabref.gui.collab.stringadd,2,1,Houssem Nasri,0
+package,org.jabref.gui.collab.stringchange,2,1,Houssem Nasri,0
+package,org.jabref.gui.collab.stringdelete,2,1,Houssem Nasri,0
+package,org.jabref.gui.collab.stringrename,2,1,Houssem Nasri,0
+package,org.jabref.gui.commonfxcontrols,9,1,Carl Christian Snethlage,0
+package,org.jabref.gui.consistency,5,1,Priyanshu gupta,0
+package,org.jabref.gui.copyfiles,7,2,Christoph; Oliver Kopp,1
+package,org.jabref.gui.desktop.os,5,2,Stefan Kolb; Oliver Kopp,1
+package,org.jabref.gui.dialogs,2,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.gui.documentviewer,5,1,Tobias Diez,1
+package,org.jabref.gui.duplicationFinder,2,4,mortenalver; Simon Harrer; Oscar Gustafsson; Oliver Kopp,3
+package,org.jabref.gui.edit,13,3,Tobias Diez; Oliver Kopp; marisuki,2
+package,org.jabref.gui.edit.automaticfieldeditor,8,2,Houssem Nasri; Carl Christian Snethlage,0
+package,org.jabref.gui.edit.automaticfieldeditor.clearcontent,2,2,Akanksha Sharan; Carl Christian Snethlage,1
+package,org.jabref.gui.edit.automaticfieldeditor.copyormovecontent,2,1,Houssem Nasri,0
+package,org.jabref.gui.edit.automaticfieldeditor.editfieldcontent,2,1,Houssem Nasri,0
+package,org.jabref.gui.edit.automaticfieldeditor.renamefield,2,1,Houssem Nasri,0
+package,org.jabref.gui.entryeditor,24,3,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,1
+package,org.jabref.gui.entryeditor.citationrelationtab,7,2,Houssem Nasri; yquanjun,0
+package,org.jabref.gui.entryeditor.fileannotationtab,6,4,Tobias Diez; Linus Dietz; Oliver Kopp; braunch,3
+package,org.jabref.gui.errorconsole,3,3,Anh Nghia Tran; Tobias Diez; Oliver Kopp,2
+package,org.jabref.gui.exporter,9,5,Oliver Kopp; Tobias Diez; Simon Harrer; Abraham Polk; Carl Christian Snethlage,3
+package,org.jabref.gui.externalfiles,25,5,Oliver Kopp; Christoph; Loay Tarek Mostafa; Tobias Diez; Prashant Singh,2
+package,org.jabref.gui.externalfiletype,5,3,Tobias Diez; Simon Harrer; mortenalver,3
+package,org.jabref.gui.fieldeditors,44,3,Tobias Diez; Oliver Kopp; Carl Christian Snethlage,1
+package,org.jabref.gui.fieldeditors.contextmenu,10,3,w0nderfu11; Carl Christian Snethlage; Brayden,2
+package,org.jabref.gui.fieldeditors.identifier,8,2,Oliver Kopp; Houssem Nasri,0
+package,org.jabref.gui.fieldeditors.journalinfo,2,1,Nitin Suresh,1
+package,org.jabref.gui.fieldeditors.optioneditors,4,1,Tobias Diez,1
+package,org.jabref.gui.fieldeditors.optioneditors.mapbased,9,1,Oliver Kopp,0
+package,org.jabref.gui.frame,13,2,Carl Christian Snethlage; Oliver Kopp,0
+package,org.jabref.gui.git,15,1,Wanling,0
+package,org.jabref.gui.groups,13,3,Tobias Diez; Oliver Kopp; Carl Christian Snethlage,1
+package,org.jabref.gui.help,8,5,Oliver Kopp; Tobias Boceck; Christian Bartsch; Tobias Diez; Stefan Kolb,4
+package,org.jabref.gui.icon,10,3,Tobias Diez; Carl Christian Snethlage; Christoph,1
+package,org.jabref.gui.importer,10,6,Oliver Kopp; Tobias Diez; Stefan Kolb; Christoph; matthiasgeiger; Carl Christian Snethlage,3
+package,org.jabref.gui.importer.actions,6,5,Oliver Kopp; Tobias Diez; mortenalver; Simon Harrer; matthiasgeiger,4
+package,org.jabref.gui.importer.fetcher,3,2,Tobias Diez; Oliver Kopp,1
+package,org.jabref.gui.integrity,5,2,Tobias Diez; Wanling,1
+package,org.jabref.gui.keyboard,9,3,Oliver Kopp; Yubo Cao; muachilin,2
+package,org.jabref.gui.l10n,1,1,Tobias Diez,1
+package,org.jabref.gui.libraryproperties,6,1,Carl Christian Snethlage,0
+package,org.jabref.gui.libraryproperties.constants,3,1,Christoph,1
+package,org.jabref.gui.libraryproperties.contentselectors,2,2,ricantech; Oliver Kopp,1
+package,org.jabref.gui.libraryproperties.general,2,2,Carl Christian Snethlage; Oliver Kopp,0
+package,org.jabref.gui.libraryproperties.git,2,1,Loay Tarek Mostafa,0
+package,org.jabref.gui.libraryproperties.keypattern,2,2,Carl Christian Snethlage; Oliver Kopp,0
+package,org.jabref.gui.libraryproperties.preamble,2,2,Deybis Antony Villegas Diaz; Carl Christian Snethlage,1
+package,org.jabref.gui.libraryproperties.saving,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.linkedfile,8,4,Oliver Kopp; Christoph; Roc; Zeyad Abdel Fattah,2
+package,org.jabref.gui.logging,3,2,Oliver Kopp; Anh Nghia Tran,1
+package,org.jabref.gui.maintable,26,4,Tobias Diez; Oliver Kopp; Carl Christian Snethlage; Subhramit Basu Bhowmick,1
+package,org.jabref.gui.maintable.columns,7,3,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,1
+package,org.jabref.gui.menus,2,4,Tobias Diez; Stefan Kolb; Christoph; matthiasgeiger,3
+package,org.jabref.gui.mergeentries,9,3,Awaikumo; Carl Christian Snethlage; Zeyad Abdel Fattah,1
+package,org.jabref.gui.mergeentries.multiwaymerge,4,2,Benedikt Tutzer; Oliver Kopp,1
+package,org.jabref.gui.mergeentries.threewaymerge,13,1,Houssem Nasri,0
+package,org.jabref.gui.mergeentries.threewaymerge.cell,9,1,Houssem Nasri,0
+package,org.jabref.gui.mergeentries.threewaymerge.cell.sidebuttons,2,1,Houssem Nasri,0
+package,org.jabref.gui.mergeentries.threewaymerge.diffhighlighter,3,1,Houssem Nasri,0
+package,org.jabref.gui.mergeentries.threewaymerge.fieldsmerger,6,2,Houssem Nasri; Oliver Kopp,0
+package,org.jabref.gui.mergeentries.threewaymerge.toolbar,1,2,Houssem Nasri; dragos222,1
+package,org.jabref.gui.newentry,4,2,Marika-Academic; Oliver Kopp,1
+package,org.jabref.gui.openoffice,18,3,Subhramit Basu Bhowmick; Oliver Kopp; Christoph,1
+package,org.jabref.gui.preferences,12,2,Carl Christian Snethlage; Oliver Kopp,0
+package,org.jabref.gui.preferences.ai,2,1,Ruslan,0
+package,org.jabref.gui.preferences.autocompletion,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.citationkeypattern,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.customentrytypes,5,1,Christoph,0
+package,org.jabref.gui.preferences.customexporter,2,2,Carl Christian Snethlage; Abraham Polk,1
+package,org.jabref.gui.preferences.customimporter,2,5,Tobias Diez; Stefan Kolb; Simon Harrer; Oscar Gustafsson; Carl Christian Snethlage,4
+package,org.jabref.gui.preferences.entry,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.entryeditor,3,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.export,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.external,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.externalfiletypes,5,3,Allan Yip; Tobias Diez; Christoph,3
+package,org.jabref.gui.preferences.externalstorages,2,1,Oliver Kopp,0
+package,org.jabref.gui.preferences.forms,4,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.general,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.git,2,1,Loay Tarek Mostafa,0
+package,org.jabref.gui.preferences.groups,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.journals,4,3,Tobias Boceck; Tobias Diez; Oliver Kopp,2
+package,org.jabref.gui.preferences.keybindings,3,1,Tobias Boceck,1
+package,org.jabref.gui.preferences.keybindings.presets,4,2,muachilin; Christoph,1
+package,org.jabref.gui.preferences.linkedfiles,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.nameformatter,3,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.network,3,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.ocr,2,1,Zeyad Abdel Fattah,0
+package,org.jabref.gui.preferences.openoffice,2,2,obihamza; Hancong Zhang,0
+package,org.jabref.gui.preferences.preview,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.protectedterms,4,2,Tobias Diez; Carl Christian Snethlage,1
+package,org.jabref.gui.preferences.table,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preferences.websearch,4,3,Carl Christian Snethlage; Subhramit Basu Bhowmick; Yubo Cao,1
+package,org.jabref.gui.preferences.xmp,2,1,Carl Christian Snethlage,0
+package,org.jabref.gui.preview,6,4,Oliver Kopp; Tobias Diez; Christian Bartsch; Carl Christian Snethlage,2
+package,org.jabref.gui.pseudonymize,1,1,Rahul Pandey,0
+package,org.jabref.gui.push,18,1,Philip,0
+package,org.jabref.gui.relatedwork,5,1,Hancong Zhang,0
+package,org.jabref.gui.remote,1,1,Simon Harrer,1
+package,org.jabref.gui.search,11,4,Christoph; Oliver Kopp; Loay Ghreeb; Tobias Diez,2
+package,org.jabref.gui.shared,6,3,Oliver Kopp; Carl Christian Snethlage; Tobias Diez,1
+package,org.jabref.gui.sidepane,7,3,Houssem Nasri; Oliver Kopp; mortenalver,1
+package,org.jabref.gui.slr,7,2,Oliver Kopp; Dominik Voigt,0
+package,org.jabref.gui.specialfields,5,3,Tobias Diez; Carl Christian Snethlage; Jörg Lenhard,2
+package,org.jabref.gui.texparser,7,1,David Méndez,1
+package,org.jabref.gui.theme,9,2,Oliver Kopp; Rob Platt,1
+package,org.jabref.gui.undo,4,2,Carl Christian Snethlage; Oliver Kopp,0
+package,org.jabref.gui.util,45,3,Tobias Diez; Oliver Kopp; Carl Christian Snethlage,1
+package,org.jabref.gui.util.comparator,4,4,Christoph; Oscar Gustafsson; Oliver Kopp; Grzegorz Popiel,2
+package,org.jabref.gui.util.component,7,2,Ruslan; Oliver Kopp,0
+package,org.jabref.gui.util.uithreadaware,7,1,Robin Lichtenthaeler,1
+package,org.jabref.gui.walkthrough,7,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.declarative,4,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.declarative.effect,3,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.declarative.richtext,4,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.declarative.sideeffect,8,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.declarative.step,8,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.effects,4,1,Yubo Cao,1
+package,org.jabref.gui.walkthrough.utils,4,1,Yubo Cao,1
+package,org.jabref.gui.welcome,2,3,Oliver Kopp; Yubo Cao; Shlok Upadhyay,2
+package,org.jabref.gui.welcome.components,4,1,Yubo Cao,1
+package,org.jabref.gui.welcome.quicksettings,6,1,Yubo Cao,1
+package,org.jabref.gui.welcome.quicksettings.viewmodel,6,1,Yubo Cao,1
+package,org.jabref.http,4,2,Oliver Kopp; Philip,0
+package,org.jabref.http.cli,1,1,Oliver Kopp,0
+package,org.jabref.http.dto,12,1,Oliver Kopp,0
+package,org.jabref.http.dto.cayw,1,1,Philip,0
+package,org.jabref.http.server,2,1,Oliver Kopp,0
+package,org.jabref.http.server.cayw,4,2,Philip; Loay Tarek Mostafa,0
+package,org.jabref.http.server.cayw.format,8,2,josephyim; Philip,1
+package,org.jabref.http.server.cayw.gui,7,1,Philip,0
+package,org.jabref.http.server.cli,1,1,Oliver Kopp,0
+package,org.jabref.http.server.manager,2,1,Oliver Kopp,0
+package,org.jabref.http.server.resources,9,1,Oliver Kopp,0
+package,org.jabref.http.server.resources.callback,1,1,Oliver Kopp,0
+package,org.jabref.http.server.resources.command,5,2,Oliver Kopp; Philip,0
+package,org.jabref.http.server.services,2,1,Oliver Kopp,0
+package,org.jabref.jablib.examples,1,1,Oliver Kopp,0
+package,org.jabref.languageserver,5,1,Philip,0
+package,org.jabref.languageserver.cli,2,1,Philip,0
+package,org.jabref.languageserver.controller,1,1,Philip,0
+package,org.jabref.languageserver.util,7,1,Philip,0
+package,org.jabref.languageserver.util.definition,5,1,Philip,0
+package,org.jabref.logic,7,3,Carl Christian Snethlage; Oliver Kopp; Oscar Gustafsson,1
+package,org.jabref.logic.ai,3,1,Ruslan,0
+package,org.jabref.logic.ai.chatting,5,1,Ruslan,0
+package,org.jabref.logic.ai.chatting.exporters,3,1,Ruslan,0
+package,org.jabref.logic.ai.chatting.migrations,1,2,Ruslan; Oliver Kopp,0
+package,org.jabref.logic.ai.chatting.repositories,2,1,Ruslan,0
+package,org.jabref.logic.ai.chatting.tasks,1,1,Ruslan,0
+package,org.jabref.logic.ai.chatting.util,3,2,Ruslan; Oliver Kopp,0
+package,org.jabref.logic.ai.embedding,8,1,Ruslan,0
+package,org.jabref.logic.ai.followup.tasks,1,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion,1,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.listeners,1,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.logic,1,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.logic.documentsplitting,2,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.logic.ingestion,4,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.logic.parsing,3,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.repositories,2,2,Ruslan; Oliver Kopp,0
+package,org.jabref.logic.ai.ingestion.tasks,1,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.tasks.generateembeddings,2,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.tasks.generateembeddingsforseveral,2,1,Ruslan,0
+package,org.jabref.logic.ai.ingestion.util,2,1,Ruslan,0
+package,org.jabref.logic.ai.models,4,1,Adam Antal,0
+package,org.jabref.logic.ai.preferences,3,1,Ruslan,0
+package,org.jabref.logic.ai.rag.logic,3,1,Ruslan,0
+package,org.jabref.logic.ai.rag.util,1,1,Ruslan,0
+package,org.jabref.logic.ai.summarization,2,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.exporters,3,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.listeners,1,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.logic,1,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.logic.summarizationalgorithms,3,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.migration,1,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.repositories,2,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.tasks,2,1,Ruslan,0
+package,org.jabref.logic.ai.summarization.util,1,1,Ruslan,0
+package,org.jabref.logic.ai.templates,1,1,Ruslan,0
+package,org.jabref.logic.ai.tokenization.logic,6,1,Ruslan,0
+package,org.jabref.logic.ai.tokenization.util,1,1,Ruslan,0
+package,org.jabref.logic.ai.util,4,1,Ruslan,0
+package,org.jabref.logic.auxparser,4,4,Tobias Diez; Stefan Kolb; Simon Harrer; Oscar Gustafsson,4
+package,org.jabref.logic.biblog,3,2,Wanling; Oliver Kopp,0
+package,org.jabref.logic.bibtex,5,4,Oliver Kopp; Tobias Diez; Simon Harrer; Oscar Gustafsson,3
+package,org.jabref.logic.bibtex.comparator,16,3,Oliver Kopp; Tobias Diez; mortenalver,2
+package,org.jabref.logic.bibtex.comparator.plausibility,7,2,Oliver Kopp; Prasanth,0
+package,org.jabref.logic.browserext,1,1,Oliver Kopp,0
+package,org.jabref.logic.bst,6,2,Carl Christian Snethlage; Oliver Kopp,0
+package,org.jabref.logic.bst.util,5,2,Oliver Kopp; coezbek,1
+package,org.jabref.logic.citation,1,1,Alexandre Crémieux,1
+package,org.jabref.logic.citation.repository,6,1,Alexandre Crémieux,1
+package,org.jabref.logic.citationkeypattern,8,3,Oliver Kopp; Oscar Gustafsson; ulriks,2
+package,org.jabref.logic.citationstyle,9,3,Subhramit Basu Bhowmick; Oliver Kopp; Christian Bartsch,1
+package,org.jabref.logic.citedrive,3,1,Oliver Kopp,0
+package,org.jabref.logic.cleanup,27,2,Tobias Diez; Oliver Kopp,1
+package,org.jabref.logic.command,1,1,Philip,0
+package,org.jabref.logic.crawler,6,2,Oliver Kopp; Dominik Voigt,0
+package,org.jabref.logic.database,2,6,Stefan Kolb; Simon Harrer; Oscar Gustafsson; mortenalver; Oliver Kopp; Dominik Voigt,4
+package,org.jabref.logic.exporter,30,6,Oliver Kopp; Tobias Diez; Oscar Gustafsson; mortenalver; Simon Harrer; Carl Christian Snethlage,4
+package,org.jabref.logic.externalfiles,5,3,Oliver Kopp; Giorgos Drosos; Tobias Diez,2
+package,org.jabref.logic.formatter,3,3,Tobias Diez; Oliver Kopp; Stefan Kolb,2
+package,org.jabref.logic.formatter.bibtexfields,35,4,Oliver Kopp; Tobias Diez; Stefan Kolb; Oscar Gustafsson,3
+package,org.jabref.logic.formatter.casechanger,14,2,Stefan Kolb; Oliver Kopp,1
+package,org.jabref.logic.formatter.minifier,2,3,Oliver Kopp; Stefan Kolb; Jonatan Asketorp,1
+package,org.jabref.logic.git,7,2,Oliver Kopp; Christoph,0
+package,org.jabref.logic.git.conflicts,3,1,Wanling,0
+package,org.jabref.logic.git.diff,2,2,saurav poddar; Ha Minh Dung Nguyen,0
+package,org.jabref.logic.git.io,4,1,Wanling,0
+package,org.jabref.logic.git.merge,6,1,Oliver Kopp,0
+package,org.jabref.logic.git.merge.execution,2,2,Wanling; Oliver Kopp,0
+package,org.jabref.logic.git.merge.planning,1,1,Wanling,0
+package,org.jabref.logic.git.merge.planning.util,5,1,Wanling,0
+package,org.jabref.logic.git.model,5,1,Wanling,0
+package,org.jabref.logic.git.preferences,1,1,Wanling,0
+package,org.jabref.logic.git.status,3,1,Wanling,0
+package,org.jabref.logic.git.util,3,2,Wanling; Subhramit Basu Bhowmick,0
+package,org.jabref.logic.groups,2,2,Oliver Kopp; Lucas Batista,1
+package,org.jabref.logic.help,1,2,Stefan Kolb; Oliver Kopp,1
+package,org.jabref.logic.icore,2,2,Oliver Kopp; Ratnesh Rastogi,1
+package,org.jabref.logic.importer,37,2,Oliver Kopp; Tobias Diez,1
+package,org.jabref.logic.importer.fetcher,63,9,Oliver Kopp; Tobias Diez; Stefan Kolb; Christoph; Sascha Zeller; tasmin; saurav poddar; Oscar Gustafsson; Nitin Suresh,5
+package,org.jabref.logic.importer.fetcher.citation,5,3,Oliver Kopp; Nishant Dasgupta; Houssem Nasri,0
+package,org.jabref.logic.importer.fetcher.citation.crossref,1,1,Oliver Kopp,0
+package,org.jabref.logic.importer.fetcher.citation.opencitations,3,1,Oliver Kopp,0
+package,org.jabref.logic.importer.fetcher.citation.semanticscholar,7,1,Houssem Nasri,0
+package,org.jabref.logic.importer.fetcher.isbntobibtex,4,2,Oliver Kopp; Christoph,0
+package,org.jabref.logic.importer.fetcher.transformers,24,2,Oliver Kopp; Dominik Voigt,0
+package,org.jabref.logic.importer.fileformat,26,6,Oliver Kopp; Oscar Gustafsson; Simon Harrer; mortenalver; Tobias Diez; Stefan Kolb,5
+package,org.jabref.logic.importer.fileformat.citavi,2,1,Ganesh,0
+package,org.jabref.logic.importer.fileformat.medline,5,1,Nitin Suresh,1
+package,org.jabref.logic.importer.fileformat.mods,3,1,Nitin Suresh,1
+package,org.jabref.logic.importer.fileformat.pdf,15,1,Oliver Kopp,0
+package,org.jabref.logic.importer.plaincitation,8,2,Oliver Kopp; Ruslan,0
+package,org.jabref.logic.importer.util,14,3,Oliver Kopp; Tobias Diez; Nitin Suresh,2
+package,org.jabref.logic.integrity,50,3,Jürgen Lange; Oliver Kopp; Tobias Diez,2
+package,org.jabref.logic.journals,9,3,Simon Harrer; Oscar Gustafsson; David Méndez,3
+package,org.jabref.logic.journals.ltwa,5,1,Yubo Cao,1
+package,org.jabref.logic.l10n,4,3,Oliver Kopp; Simon Harrer; Tobias Diez,2
+package,org.jabref.logic.layout,9,4,Oliver Kopp; Oscar Gustafsson; Simon Harrer; mortenalver,3
+package,org.jabref.logic.layout.format,76,4,mortenalver; Oliver Kopp; Oscar Gustafsson; Simon Harrer,3
+package,org.jabref.logic.msbib,8,4,Stefan Kolb; Oliver Kopp; Simon Harrer; Christoph,3
+package,org.jabref.logic.msc,3,1,Christoph,0
+package,org.jabref.logic.net,6,2,Tobias Diez; Oliver Kopp,1
+package,org.jabref.logic.net.ssl,3,2,Houssem Nasri; Oliver Kopp,0
+package,org.jabref.logic.ocr,10,1,Zeyad Abdel Fattah,0
+package,org.jabref.logic.ocr.docling,1,1,Zeyad Abdel Fattah,0
+package,org.jabref.logic.openoffice,13,1,Hancong Zhang,0
+package,org.jabref.logic.openoffice.action,7,1,antalk2,1
+package,org.jabref.logic.openoffice.backend,5,2,antalk2; Oliver Kopp,1
+package,org.jabref.logic.openoffice.bst,3,1,Subhramit Basu Bhowmick,0
+package,org.jabref.logic.openoffice.frontend,4,2,antalk2; Oliver Kopp,1
+package,org.jabref.logic.openoffice.oocsltext,12,1,Subhramit Basu Bhowmick,0
+package,org.jabref.logic.openoffice.style,14,3,Oliver Kopp; antalk2; Subhramit Basu Bhowmick,1
+package,org.jabref.logic.os,2,2,Victória Mottin; Oliver Kopp,0
+package,org.jabref.logic.pdf,6,3,Linus Dietz; Oliver Kopp; braunch,2
+package,org.jabref.logic.pdf.reader,2,1,benbbj,0
+package,org.jabref.logic.preferences,9,4,Carl Christian Snethlage; Oliver Kopp; Tobias Diez; Stefan Kolb,2
+package,org.jabref.logic.preview,4,3,Tobias Diez; Christoph; Oliver Kopp,1
+package,org.jabref.logic.protectedterms,4,1,Oscar Gustafsson,1
+package,org.jabref.logic.pseudonymization,2,1,Oliver Kopp,0
+package,org.jabref.logic.push,17,5,Oscar Gustafsson; Simon Harrer; mortenalver; Oliver Kopp; Philip,3
+package,org.jabref.logic.quality.consistency,7,1,Oliver Kopp,0
+package,org.jabref.logic.relatedwork,7,1,Hancong Zhang,0
+package,org.jabref.logic.remote,4,2,Simon Harrer; Oliver Kopp,1
+package,org.jabref.logic.remote.client,1,1,Tobias Diez,1
+package,org.jabref.logic.remote.server,4,3,Tobias Diez; Simon Harrer; Oliver Kopp,2
+package,org.jabref.logic.search,6,1,Oliver Kopp,0
+package,org.jabref.logic.search.inmemory,4,1,Oliver Kopp,0
+package,org.jabref.logic.search.query,8,2,Oliver Kopp; Loay Ghreeb,1
+package,org.jabref.logic.search.sqlbased,5,2,Oliver Kopp; Loay Ghreeb,1
+package,org.jabref.logic.search.sqlbased.indexing,4,2,Loay Ghreeb; Oliver Kopp,1
+package,org.jabref.logic.search.sqlbased.retrieval,2,2,Loay Ghreeb; Oliver Kopp,1
+package,org.jabref.logic.shared,16,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.logic.shared.event,5,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.logic.shared.exception,5,1,Admir Obralija,1
+package,org.jabref.logic.shared.notifications,3,1,Oliver Kopp,0
+package,org.jabref.logic.shared.prefs,1,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.logic.shared.security,1,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.logic.texparser,3,1,David Méndez,1
+package,org.jabref.logic.undo,7,1,Carl Christian Snethlage,0
+package,org.jabref.logic.util,30,3,Oliver Kopp; Tobias Diez; Ruslan,1
+package,org.jabref.logic.util.io,14,3,Oliver Kopp; Tobias Diez; Oscar Gustafsson,2
+package,org.jabref.logic.util.strings,10,4,Oliver Kopp; Stefan Kolb; Oscar Gustafsson; Joerg Lenhard,3
+package,org.jabref.logic.xmp,7,2,Oliver Kopp; Johannes Manner,1
+package,org.jabref.migrations,7,3,Oliver Kopp; Tobias Diez; matthiasgeiger,2
+package,org.jabref.model,5,2,Tobias Diez; Oliver Kopp,1
+package,org.jabref.model.ai,2,1,Ruslan,0
+package,org.jabref.model.ai.chatting,5,1,Ruslan,0
+package,org.jabref.model.ai.embeddings,1,1,Ruslan,0
+package,org.jabref.model.ai.identifiers,1,1,Ruslan,0
+package,org.jabref.model.ai.llm,2,1,Ruslan,0
+package,org.jabref.model.ai.pipeline,3,1,Ruslan,0
+package,org.jabref.model.ai.summarization,3,1,Ruslan,0
+package,org.jabref.model.ai.tokenization,1,1,Ruslan,0
+package,org.jabref.model.biblog,2,2,Wanling; Oliver Kopp,0
+package,org.jabref.model.database,8,4,Stefan Kolb; Simon Harrer; Oscar Gustafsson; mortenalver,4
+package,org.jabref.model.database.event,5,2,Oliver Kopp; Admir Obralija,1
+package,org.jabref.model.entry,21,3,Oliver Kopp; Tobias Diez; Stefan Kolb,2
+package,org.jabref.model.entry.event,5,2,Admir Obralija; Abraham Polk,2
+package,org.jabref.model.entry.field,17,3,Oliver Kopp; Tobias Diez; Jörg Lenhard,2
+package,org.jabref.model.entry.identifier,12,4,Oliver Kopp; Tobias Diez; Oscar Gustafsson; Houssem Nasri,2
+package,org.jabref.model.entry.types,14,4,Stefan Kolb; Tobias Diez; Oliver Kopp; Salieri,3
+package,org.jabref.model.groups,21,3,Tobias Diez; jzieren; Simon Harrer,3
+package,org.jabref.model.groups.event,1,1,Admir Obralija,1
+package,org.jabref.model.http,1,1,Rehan Chalana,1
+package,org.jabref.model.icore,1,1,Ratnesh Rastogi,1
+package,org.jabref.model.metadata,6,2,Oliver Kopp; Joerg Lenhard,1
+package,org.jabref.model.metadata.event,2,3,Oliver Kopp; Admir Obralija; Carl Christian Snethlage,1
+package,org.jabref.model.ocr.docling,4,1,Zeyad Abdel Fattah,0
+package,org.jabref.model.openoffice,2,3,compf; Oscar Gustafsson; Oliver Kopp,2
+package,org.jabref.model.openoffice.backend,2,2,antalk2; Oliver Kopp,1
+package,org.jabref.model.openoffice.ootext,3,2,antalk2; Oliver Kopp,1
+package,org.jabref.model.openoffice.rangesort,10,2,antalk2; Oliver Kopp,1
+package,org.jabref.model.openoffice.style,20,1,antalk2,1
+package,org.jabref.model.openoffice.uno,20,1,antalk2,1
+package,org.jabref.model.openoffice.util,5,1,antalk2,1
+package,org.jabref.model.paging,1,1,Johannes Hupe,1
+package,org.jabref.model.pdf,3,2,Linus Dietz; braunch,2
+package,org.jabref.model.schema,1,2,Oliver Kopp; addak,1
+package,org.jabref.model.sciteTallies,1,2,Oliver Kopp; Will Baird,1
+package,org.jabref.model.search,6,2,Loay Ghreeb; Tobias Diez,2
+package,org.jabref.model.search.event,4,1,Loay Ghreeb,1
+package,org.jabref.model.search.matchers,5,1,Simon Harrer,1
+package,org.jabref.model.search.query,8,1,Loay Ghreeb,1
+package,org.jabref.model.strings,2,2,Jörg Lenhard; Joerg Lenhard,2
+package,org.jabref.model.study,5,2,Oliver Kopp; Dominik Voigt,0
+package,org.jabref.model.texparser,4,1,David Méndez,1
+package,org.jabref.model.undo,16,1,Carl Christian Snethlage,0
+package,org.jabref.model.util,9,2,Tobias Diez; Oliver Kopp,1
+package,org.jabref.support,8,2,Oliver Kopp; Tobias Diez,1
+package,org.jabref.toolkit,1,2,Oliver Kopp; Carl Christian Snethlage,0
+package,org.jabref.toolkit.commands,22,2,Oliver Kopp; Carl Christian Snethlage,0
+package,org.jabref.toolkit.converter,5,2,Oliver Kopp; German,0
+package,org.jabref.toolkit.exception,4,1,Johannes,0
+package,org.jabref.toolkit.service,3,1,Johannes,0

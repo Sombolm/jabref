@@ -19,6 +19,13 @@ From the repository root, with the Python environment in `.venv`:
 
 ```text
 python PROGRESS/stage1/build_stage1_metrics.py    # after the PMD / CK / scc / PyDriller exports
+python PROGRESS/stage1/mine_method_history.py     # method-level 24-month history (HIST input), long run
+python PROGRESS/stage1/mine_file_history.py       # full per-file history (Degree of Authorship input)
+python PROGRESS/stage1/extract_units.py           # PMD unit complexity + unit LOC (SIG model input)
+python PROGRESS/stage1/scan_duplication.py        # SIG duplication: exact blocks of >= 6 code lines
+python PROGRESS/stage1/detect_hist_smells.py      # Shotgun Surgery / Feature Envy by HIST (Palomba et al. 2013)
+python PROGRESS/stage1/sig_model.py               # SIG maintainability rating (Heitlager et al. 2007); needs stage3 coverage
+python PROGRESS/stage2/doa_authorship.py          # Degree of Authorship, truck factors, abandonment (Avelino 2016/2019)
 python PROGRESS/stage2/analyze_stage2.py
 python PROGRESS/stage3/rca_evidence.py
 python PROGRESS/stage3/refactoring_scope.py

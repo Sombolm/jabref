@@ -1,0 +1,11 @@
+{
+  "baseline_commit": "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b",
+  "since": "2024-11-18T15:19:13+00:00",
+  "commits_with_java_changes": 1641,
+  "bot_commits": 179,
+  "commits_without_production_java": 151,
+  "bulk_commits_over_30_files": 43,
+  "transactions": 1268,
+  "method_changes": 14094,
+  "source_rules": "Palomba et al. 2013 (HIST, method-level co-change); Zimmermann et al. 2004 (> 30 entities)"
+}

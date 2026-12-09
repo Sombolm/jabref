@@ -1,0 +1,101 @@
+{
+  "source": "Heitlager, Kuipers & Visser 2007 (SIG model); unit-size and variant complexity bands: Alves, Ypma & Visser 2010",
+  "properties": {
+    "volume": {
+      "value": 207739,
+      "unit": "LOC",
+      "rating": "+"
+    },
+    "complexity_per_unit": {
+      "profile": "complexity_sei",
+      "rating": "-"
+    },
+    "duplication": {
+      "value": 7.32,
+      "unit": "%",
+      "rating": "o"
+    },
+    "unit_size": {
+      "profile": "unit_size_alves",
+      "rating": "-"
+    },
+    "unit_testing": {
+      "value": 53.1,
+      "unit": "% line coverage (jablib, jabgui, jabls)",
+      "rating": "-"
+    }
+  },
+  "profiles": {
+    "complexity_sei": {
+      "metric": "mccabe",
+      "bands": [
+        10,
+        20,
+        50
+      ],
+      "source": "SEI bands as used by Heitlager et al. 2007",
+      "moderate": 4.65,
+      "high": 2.08,
+      "very_high": 0.86,
+      "low": 92.41,
+      "rating": "-"
+    },
+    "complexity_alves": {
+      "metric": "mccabe",
+      "bands": [
+        6,
+        8,
+        14
+      ],
+      "source": "Alves et al. 2010 benchmark bands (variant)",
+      "moderate": 3.92,
+      "high": 4.82,
+      "very_high": 4.81,
+      "low": 86.45,
+      "rating": "-"
+    },
+    "unit_size_alves": {
+      "metric": "loc",
+      "bands": [
+        30,
+        44,
+        74
+      ],
+      "source": "Alves et al. 2010 benchmark bands",
+      "moderate": 7.4,
+      "high": 6.44,
+      "very_high": 4.85,
+      "low": 81.31,
+      "rating": "-"
+    }
+  },
+  "sub_characteristics": {
+    "analysability": "o",
+    "changeability": "o",
+    "stability": "-",
+    "testability": "-"
+  },
+  "sub_characteristic_means": {
+    "analysability": 2.75,
+    "changeability": 2.5,
+    "stability": 2.0,
+    "testability": 2.0
+  },
+  "overall": "o",
+  "overall_score_1_to_5": 3,
+  "overall_mean": 2.5,
+  "overall_mean_of_unrounded_subs": 2.31,
+  "rounding": "half up; the paper does not fix a rounding rule",
+  "variant_alves_complexity_bands": {
+    "complexity_per_unit": "-",
+    "sub_characteristics": {
+      "analysability": "o",
+      "changeability": "o",
+      "stability": "-",
+      "testability": "-"
+    },
+    "overall": "o"
+  },
+  "unit_loc_counted": 151195,
+  "total_loc": 207739
+}

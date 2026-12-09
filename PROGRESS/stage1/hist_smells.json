@@ -1,0 +1,15 @@
+{
+  "source": "Palomba et al. 2013 (HIST), thresholds of Table III",
+  "change_sets_T": 1268,
+  "methods_changed": 9490,
+  "min_support": 0.008,
+  "min_support_count": 10.14,
+  "min_confidence": 0.7,
+  "delta": 3,
+  "beta": 0.8,
+  "rules": 9,
+  "cross_class_rules": 0,
+  "shotgun_surgery_classes": 0,
+  "shotgun_surgery_methods": 0,
+  "feature_envy_methods": 0
+}

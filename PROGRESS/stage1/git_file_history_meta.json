@@ -1,0 +1,10 @@
+{
+  "baseline_commit": "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b",
+  "commits_read": 11975,
+  "bot_commits": 211,
+  "rows": 41911,
+  "production_files": 2292,
+  "files_with_history": 2292,
+  "files_with_creation_commit": 2290,
+  "source_rules": "Avelino et al. 2016 (DOA needs first authorship, deliveries, acceptances)"
+}

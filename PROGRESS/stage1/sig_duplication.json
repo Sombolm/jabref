@@ -1,0 +1,14 @@
+{
+  "source": "Heitlager, Kuipers & Visser 2007: exact blocks of >= 6 code lines, leading spaces ignored",
+  "code_lines": 207739,
+  "duplicated_lines": 15208,
+  "duplication_pct": 7.32,
+  "rating": "o",
+  "without_package_import_lines": {
+    "code_lines": 176966,
+    "duplicated_lines": 10688,
+    "duplication_pct": 6.04,
+    "rating": "o"
+  },
+  "duplicated_windows": 2355
+}

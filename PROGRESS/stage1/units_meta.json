@@ -1,0 +1,12 @@
+{
+  "production_files": 2292,
+  "loc": 207739,
+  "units": 17127,
+  "loc_in_units": 151195,
+  "units_without_body": 554,
+  "pmd_processing_errors": [
+    "jabgui/src/main/java/org/jabref/gui/preferences/network/NetworkTab.java",
+    "jabgui/src/main/java/org/jabref/gui/util/BindingsHelper.java"
+  ],
+  "loc_in_files_with_pmd_errors": 547
+}

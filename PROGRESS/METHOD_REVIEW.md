@@ -117,6 +117,25 @@ The properties map onto analysability, changeability, stability and testability 
 
 Each step is committed separately (data and scripts, then the report per section).
 
+## 4a. Re-run progress
+
+**Step 1 (data), done 2026-12-09.** New inputs and first results:
+
+| Input | Script | Result |
+| :--- | :--- | :--- |
+| Method-level history, 24 months | `stage1/mine_method_history.py` | 1,268 change sets (humans, ≤ 30 production files), 14,094 method changes, 9,490 distinct methods |
+| Full per-file history | `stage1/mine_file_history.py` | 41,911 (commit, file) rows over 11,975 commits; all 2,292 production files covered |
+| Unit LOC and McCabe | `stage1/extract_units.py` | 17,127 units, 207,739 LOC (non-blank, non-comment); PMD could not parse 2 files (547 LOC) |
+| 6-line duplication | `stage1/scan_duplication.py` | 7.32% (o); 6.04% without package/import lines (o) |
+| SIG rating | `stage1/sig_model.py` | volume +, complexity per unit −, duplication o, unit size −, unit testing − (53.1%); analysability o, changeability o, stability −, testability −; **overall o (mean 2.5, on the border to −; 2.31 from unrounded sub-characteristics)**. Alves complexity bands give the same ratings. |
+| HIST smells | `stage1/detect_hist_smells.py` | support ≥ 0.008·T (≥ 11 commits), confidence ≥ 0.70: 9 rules, all within one class; **0 Shotgun Surgery, 0 Feature Envy**. Also 0 at the lowest support HIST tested (0.004, 40 rules). |
+| DOA authorship | `stage2/doa_authorship.py` | system truck factor 9; 1,561 files with one author; 711 files whose authors all left (≥ 1 year); 187 of 361 packages with truck factor 1, 42 of them with a departed developer (top by 24-month commits: OpenOffice model `uno` / `style` (antalk2, left 2022), `gui.walkthrough` (Yubo Cao, left 2025-10), `gui.autocompleter` (Tobias Diez, left 2023)); `jabls` keeps an active author (Philip) |
+
+Consequences for the next steps:
+- Shotgun Surgery and Feature Envy: HIST finds none, so the Shotgun Surgery evidence of issue #1 cannot be kept in its old form. A static Feature Envy check by the Lanza & Marinescu strategy (ATFD, LAA, FDP) is the sourced alternative for Task 1.2.
+- Knowledge loss: DOA widens issue #3 from the walkthrough/welcome tab to all packages whose only author has left and that are still changed (OpenOffice integration first). `jabls` and the CAYW picker drop out.
+- Rating: the SIG model gives 3/5 like the old rating, but for other reasons (complexity, unit size and tests), and only just.
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

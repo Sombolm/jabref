@@ -1,0 +1,4 @@
+profile,metric,bands,source,moderate,high,very_high,low,rating
+complexity_sei,mccabe,"[10, 20, 50]",SEI bands as used by Heitlager et al. 2007,4.65,2.08,0.86,92.41,-
+complexity_alves,mccabe,"[6, 8, 14]",Alves et al. 2010 benchmark bands (variant),3.92,4.82,4.81,86.45,-
+unit_size_alves,loc,"[30, 44, 74]",Alves et al. 2010 benchmark bands,7.4,6.44,4.85,81.31,-

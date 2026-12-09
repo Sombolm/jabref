@@ -15,6 +15,7 @@
 <a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">4</span></a>
 <a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">8</span></a>
 <a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">12</span></a>
+<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">15</span></a>
 </div>
 <!-- toc:end -->
 
@@ -69,7 +70,7 @@ We rate the maintainability of JabRef **3 out of 5 (adequate)**. Most of the cod
 
 ## <span class="num">2</span> Methodology and setup
 
-Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1–3.3).
+Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1–3.3). Every formula, threshold and selection rule of the audit is taken from a published study and cited where it is used; the sources are listed under [References](#references). Where a study leaves a choice open, this section says what we chose.
 
 ### <span class="num">2.1</span> Scope
 
@@ -77,36 +78,44 @@ The audit covers the public JabRef repository (`github.com/JabRef/jabref`) as it
 
 The repository holds 4,073 files with 446,248 lines of source code (SLOC, counted by `scc`), 72% of them Java. The analysis concentrates on the **production code: 2,291 Java files with 208,262 SLOC**. Almost all of it lies in two of the 7 Gradle modules: `jablib`, the logic and data model, and `jabgui`, the user interface. The tests add 966 files and 112,603 SLOC, about half a line of test code for every line of production code.
 
-The analysis of change frequency, ownership and coupling covers the **two years before that version, from 18 November 2024 to 18 November 2026**. In that period 4,330 commits were made, merges not counted. Bots wrote 1,352 of them and are excluded, which leaves **2,978 commits by 360 people**.
+The analysis of change frequency, ownership and coupling covers the **two years before that version, from 18 November 2024 to 18 November 2026**. In that period 4,330 commits were made, merges not counted. Bots wrote 1,352 of them and are excluded, which leaves **2,978 commits by 360 people**. Authorship needs the whole history of a file, so it is computed from all 11,975 commits that changed Java code since the project began.
 
 ### <span class="num">2.2</span> Toolchain and configuration
 
-We chose one primary tool for each analysis category the assignment requires (size, complexity, dependencies and coupling, code smells and duplication, evolution) and ran all of them ourselves on the analysed version. Two steps were added on top: our own detectors for Feature Envy and Shotgun Surgery, the two required smells that no tool in the chain reports, and a coverage measurement for the risk scores of Task 3.3. Every tool ran with its default settings unless Table 3 says otherwise; the last column lists what we measured with it and every setting we chose or changed. Our Python scripts combine the outputs and keep every threshold in one place.
+We chose one primary tool for each analysis category the assignment requires (size, complexity, dependencies and coupling, code smells and duplication, evolution) and ran all of them ourselves on the analysed version. Table 3 lists what each tool measured and every setting we chose or changed. Our Python scripts apply the published thresholds and selection rules of [section 2.4](#24-methods-and-selection-rules) to these outputs.
 
 <p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> The tool used for each analysis category, its version, and what we measured with it and how.</p>
 
 | Category | Tool | Configuration |
 | :--- | :--- | :--- |
-| Size | `scc` 4.1.0 | Whole repository; per-file Java export |
-| Complexity | PMD 7.29.0 | Cyclomatic and Cognitive Complexity for every method; smell threshold for Cognitive Complexity 15 (PMD default) |
-| Dependencies and coupling | CK 0.7.0 | Class level: LOC, WMC, DIT, CBO, LCOM*, RFC, fan-in / fan-out; `jablib-examples` (3 files) excluded after a parser crash |
-| Smells and duplication | PMD 7.29.0 + CPD | 18 design and dead-code rules with PMD default thresholds (e.g. `GodClass`, `CouplingBetweenObjects` > 20, `NcssCount` for Long Method); CPD minimum 100 tokens |
-| Derived smells | Python on the data above | Shotgun Surgery: ≥ 10 commits, ≥ 87 co-change partners (P90), and cross-module share ≥ 50% or fan-in ≥ 4. Feature Envy: ≥ 4 foreign fields from ≤ 3 objects (from PMD `LawOfDemeter` positions) |
-| Evolution | PyDriller 2.12 + `git log -M --follow` | Churn, ownership, Bus Factor, temporal coupling; renames followed for whole-history ownership |
+| Size | `scc` 4.1.0 | Whole repository, per-file Java export. Lines of code per file and per method are also counted by our script, as lines that are neither blank nor comment (Heitlager et al., 2007) |
+| Complexity | PMD 7.29.0 | Cyclomatic (McCabe, 1976) and Cognitive Complexity (Campbell, 2018) for each of the 17,127 methods and constructors |
+| Dependencies and coupling | CK 0.7.0 | Class level: WMC, DIT, CBO, LCOM*, RFC (Chidamber & Kemerer, 1994), fan-in (Henry & Kafura, 1981); `jablib-examples` (3 files) excluded after a parser crash |
+| Smells and duplication | PMD 7.29.0, CPD, Python | God Class by the PMD rule `GodClass` (Lanza & Marinescu, 2006); duplication as exact blocks of at least 6 lines (Heitlager et al., 2007), with CPD naming the clone pairs |
+| Evolution | PyDriller 2.12, `git log -M` | Commits per file in 12 and 24 months; methods changed per commit (for HIST); whole history per file with renames followed (for authorship) |
 | Test coverage | JaCoCo 0.8.14 | Added by a Gradle init script because JabRef's own set-up is switched off; default `test` task of `jablib`, `jabgui`, `jabls` |
-| Analysis and charts | Python 3 (pandas, matplotlib) | Every threshold in a script (`PARAMS` in `stage2/analyze_stage2.py`), every decision logged in `stage2/stage2_decisions.json` |
 
 ### <span class="num">2.3</span> Data rules
 
-Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded. Authors who appear under several e-mail addresses are merged by GitHub login or full name, which affects 46 people. The coupling and ownership analyses also ignore the 57 bulk commits that touch more than 30 Java files at once: each was made for one mechanical reason, such as a formatter run or the 2025 module split, yet together they account for 7,908 of the 14,447 Java file changes.
+Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded; the account name is the indicator Dey et al. (2020) use to find them. Authors who appear under several e-mail addresses are merged by GitHub login or full name (Goeminne & Mens, 2013), which affects 46 people. Commits that change more than 30 Java files at once, such as formatter runs or the 2025 module split, are left out of every co-change analysis, following Zimmermann et al. (2004); they still count as changes for authorship, as in Avelino et al. (2016). A developer counts as having **left** the project when their last commit is at least one year older than the newest commit of the repository (Avelino et al., 2019); the authors compared limits of 3 to 24 months and found one year the best.
 
-Hotspots are ranked by the score M1 = (0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits) × 100, where n(x) = log(1+x) / log(1+max). A top file counts as *robust* if it stays in the top 10 under at least 5 of 6 definitions: M1, equal weights, a 12-month window, raw Cognitive × commits, SLOC × commits and a percentile product.
+### <span class="num">2.4</span> Methods and selection rules
 
-Root causes are reported only if they are still present in the analysed version; the history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is therefore left out of the churn evidence. Without it the top 5 hotspots are the same files.
+The **overall rating** uses the SIG maintainability model (Heitlager et al., 2007). It rates five properties of the code on the scale ++, +, o, −, −− (5 to 1): volume (lines of code), complexity per unit, duplication, unit size and unit-test coverage. Complexity and unit size are rated by the share of all code that lies in methods of moderate, high and very high risk. The complexity risk bands are McCabe 11–20, 21–50 and above 50, as in the model; the unit-size bands are 31–44, 45–74 and above 74 lines, derived from benchmark data by Alves et al. (2010), since the model gives no unit-size values. The model maps the five ratings to analysability, changeability, stability and testability and averages them with equal weights; the overall rating is the average of these four.
 
-### <span class="num">2.4</span> Limitations
+For **static metrics and smells (Tasks 1.1, 1.2)**, thresholds are the benchmark values of Alves et al. (2010), taken at 70, 80 and 90% of their benchmark: McCabe per method 6, 8 and 14, method size 30, 44 and 74 lines, and file fan-in 10, 22 and 56. CBO and DIT have no published threshold of this kind and are reported as distributions. A **Long Method** is a method above 74 lines, the very-high-risk band. **Shotgun Surgery** and **Feature Envy** are detected from the change history with HIST (Palomba et al., 2013). HIST mines association rules between methods changed in the same commit, with support at least 0.008 of all commits and confidence at least 0.70. A class has Shotgun Surgery if one of its methods changes together with methods of more than 3 other classes; a method has Feature Envy if it changes with methods of another class at least 80% more often than with methods of its own class.
 
-The root causes in this report are probable rather than proven: each carries an evidence label, and the process causes rest on commit data alone. Coverage counts unit tests only, because suites that need a network or a database were not run; `LocalizationConsistencyTest` was also excluded after it deadlocked on the audit machine, and the 12 failing tests lie outside the code the refactorings change. Feature Envy and Shotgun Surgery are not reported by the tools directly but derived from their data with the detection strategies of Lanza & Marinescu. CK computes fan-in per module and so misses references through interfaces from other modules. Cost and business impact are judgements, scored against written rules ([section 5.1](#51-method)). The area scores of Table 1 were suggested by an AI assistant (Claude) from the measurements and reviewed by the authors; the overall rating is the authors' own.
+**Hotspots (Task 2.1)** follow Tornhill (2015): code that is complex and changed often, ranked by change frequency. A file is complex if its total complexity is above a threshold, and complex files are ranked by their number of commits. The choice of complexity measure (Cyclomatic sum, Cognitive sum, lines of code), threshold (the 70, 80 or 90% quantile of production files, the quantiles of Alves et al.) and window (12 or 24 months) is open, so all 18 combinations are computed, as an uncertainty analysis of a ranking prescribes (Saisana et al., 2005; OECD/JRC, 2008). The top 5 are the files with the best median rank across the 18 rankings, and each is reported with its range of ranks.
+
+For **logical coupling (Task 2.2)**, two files are coupled if they changed together in at least 5 commits (support), the strictest minimum support Zimmermann et al. (2004) evaluated, and if one of them changed in more than 70% of the other's commits (confidence). The 70% comes from the assignment and equals the confidence HIST calibrated. A coupled pair is **hidden** if neither file depends on the other in the code: no import, no same-package reference and no fully qualified name (Ajienka & Capiluppi, 2017).
+
+**Knowledge loss (Task 2.3)** uses the Degree of Authorship model of Avelino et al. (2016). A developer's authorship of a file grows with creating it and with each of their changes, and falls with the changes of others: DOA = 3.293 + 1.098·FA + 0.164·DL − 0.321·ln(1 + AC). A developer is an author of a file if their DOA is at least 3.293 and above 75% of the highest DOA of the file. The Bus Factor of a file is its number of authors. The truck factor of a package, module or the whole system follows the same study: authors are removed one by one, always the one with most files, until more than half of the files have no author left. A file is **complex** if it contains a method of high or very high complexity risk (McCabe above 20), and a **core component** if more than 22 files depend on it (Alves et al., 2010). The selected files are complex core components with a Bus Factor of 1, and with an author who has left; packages qualify if their truck factor is 1 and their author has left.
+
+For **root causes (Task 3.1)**, a cause is reported only if it is still present in the analysed version, and each cause states the measurements that support it. Design principles (Martin, 2002) and refactorings (Fowler, 1999) are named only where they describe the measured mechanism. **Prioritisation (Task 3.3)** weighs the cost of a fix against how often the team works in the code it changes, the interest that technical debt charges (Seaman & Guo, 2011; Tornhill, 2018). Risk is the unit-test coverage of that code, banded as in the SIG model: below 60% high, 60–80% medium, 80% and above low. 60% is also the lowest coverage level Google defines (Ivanković et al., 2019).
+
+### <span class="num">2.5</span> Limitations
+
+The root causes are probable rather than proven, and the process causes rest on commit data alone. The SIG rating bands come from the experience of the model's authors, and its unit-size bands from a different study. HIST identifies a method by its signature, so renamed methods start a new history. DOA and the one-year limit were calibrated on open-source GitHub projects, of which JabRef is one. Coverage counts unit tests only, because suites that need a network or a database were not run; `LocalizationConsistencyTest` was also excluded after it deadlocked on the audit machine. CK computes fan-in per module and so misses references through interfaces from other modules. Cost and business impact are judgements, scored against written rules ([section 5.1](#51-method)).
 
 ## <span class="num">3</span> Results of the analysis
 
@@ -418,3 +427,32 @@ The rank says what is worth most; the waves say what can safely go first. Every 
 | <span class="wave">2</span> Safety nets | [R3.2](#r3-2); service-level pull tests; one round-trip test per preference group | owners named (for [R3.2](#r3-2)) | the five pull cases pass at service level; every group about to move has a round-trip test; the five classes of [R3.2](#r3-2) are tested |
 | <span class="wave">3</span> Strategic | [R1.1](#r1-1) one group at a time, its consumers taking the group; [R2.1](#r2-1) with [R2.2](#r2-2) and [R2.3](#r2-3) | its wave-2 tests exist; the pull step order is decided | migrated groups no longer change the hub; pull assembled in 1 place (today 3); Git failures mapped in 1 place; 1 precondition helper |
 | <span class="wave">4</span> Follow-ups | [R2.4](#r2-4) strict, [R1.2](#r1-2) for the rest, [R1.3](#r1-3), [R3.3](#r3-3) | the item it depends on is done | 0 frozen violations; no whole-object consumer reading ≤ 2 groups; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
+
+## References
+
+<div class="references">
+
+- Ajienka, N., & Capiluppi, A. (2017). Understanding the interplay between the logical and structural coupling of software classes. *Journal of Systems and Software*, 134, 120–137.
+- Alves, T. L., Ypma, C., & Visser, J. (2010). Deriving metric thresholds from benchmark data. *IEEE International Conference on Software Maintenance (ICSM)*, 1–10.
+- Avelino, G., Passos, L., Hora, A., & Valente, M. T. (2016). A novel approach for estimating truck factors. *IEEE International Conference on Program Comprehension (ICPC)*, 1–10.
+- Avelino, G., Constantinou, E., Valente, M. T., & Serebrenik, A. (2019). On the abandonment and survival of open source projects: An empirical investigation. *ACM/IEEE International Symposium on Empirical Software Engineering and Measurement (ESEM)*, 1–12.
+- Campbell, G. A. (2018). *Cognitive Complexity: A new way of measuring understandability*. SonarSource white paper.
+- Chidamber, S. R., & Kemerer, C. F. (1994). A metrics suite for object oriented design. *IEEE Transactions on Software Engineering*, 20(6), 476–493.
+- Dey, T., Mousavi, S., Ponce, E., Fry, T., Vasilescu, B., Filippova, A., & Mockus, A. (2020). Detecting and characterizing bots that commit code. *International Conference on Mining Software Repositories (MSR)*, 209–219.
+- Fowler, M. (1999). *Refactoring: Improving the Design of Existing Code*. Addison-Wesley.
+- Goeminne, M., & Mens, T. (2013). A comparison of identity merge algorithms for software repositories. *Science of Computer Programming*, 78(8), 971–986.
+- Heitlager, I., Kuipers, T., & Visser, J. (2007). A practical model for measuring maintainability. *International Conference on the Quality of Information and Communications Technology (QUATIC)*, 30–39.
+- Henry, S., & Kafura, D. (1981). Software structure metrics based on information flow. *IEEE Transactions on Software Engineering*, SE-7(5), 510–518.
+- Ivanković, M., Petrović, G., Just, R., & Fraser, G. (2019). Code coverage at Google. *ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering (ESEC/FSE)*, 955–963.
+- Lanza, M., & Marinescu, R. (2006). *Object-Oriented Metrics in Practice*. Springer.
+- Martin, R. C. (2002). *Agile Software Development: Principles, Patterns, and Practices*. Prentice Hall.
+- McCabe, T. J. (1976). A complexity measure. *IEEE Transactions on Software Engineering*, SE-2(4), 308–320.
+- OECD/JRC (2008). *Handbook on Constructing Composite Indicators: Methodology and User Guide*. OECD Publishing.
+- Palomba, F., Bavota, G., Di Penta, M., Oliveto, R., De Lucia, A., & Poshyvanyk, D. (2013). Detecting bad smells in source code using change history information. *IEEE/ACM International Conference on Automated Software Engineering (ASE)*, 268–278.
+- Saisana, M., Saltelli, A., & Tarantola, S. (2005). Uncertainty and sensitivity analysis techniques as tools for the quality assessment of composite indicators. *Journal of the Royal Statistical Society: Series A*, 168(2), 307–323.
+- Seaman, C., & Guo, Y. (2011). Measuring and monitoring technical debt. *Advances in Computers*, 82, 25–46.
+- Tornhill, A. (2015). *Your Code as a Crime Scene*. Pragmatic Bookshelf.
+- Tornhill, A. (2018). *Software Design X-Rays: Fix Technical Debt with Behavioral Code Analysis*. Pragmatic Bookshelf.
+- Zimmermann, T., Weißgerber, P., Diehl, S., & Zeller, A. (2004). Mining version histories to guide software changes. *International Conference on Software Engineering (ICSE)*, 563–572.
+
+</div>

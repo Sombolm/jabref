@@ -113,3 +113,95 @@ The rating weighs the area scores in [Table 1](#tab-1) against how the debt is d
 - **CK fan-in is per module** and misses references through interfaces from other modules.
 - **Prioritisation scores are ordinal.** Cost is measured in files and pull requests; impact is judged against written rules ([section 5.1](#51-method)).
 
+## <span class="num">3</span> Results of the analysis
+
+### <span class="num">3.1</span> Static metrics and code smells (Tasks 1.1, 1.2)
+
+<figure id="fig-1" data-title="Code smells by rule and module; files with the most findings">
+
+![Code smell distribution](./charts/02_code_smell_distribution.png)
+
+<figcaption><strong>Figure 1.</strong> Code smells in production code. A: PMD findings per rule, stacked by module, and the two derived detectors (hatched). B: the 12 files with the most findings.</figcaption>
+</figure>
+
+- **3,007 PMD findings** ([Figure 1A](#fig-1)). The largest rule, `LawOfDemeter` (896), is mostly static look-ups (342) and call chains (192); only 341 are accesses to another object's fields. Feature Envy comes from the derived detector: 7 methods, 5 of them true positives, all outside the hotspots.
+- **God Class / Blob: 108** files; **Long Method** (`NcssCount`): 46 methods and constructors; **Duplicated Code**: 28 clone groups, two of them between `PanelStep` and `TooltipStep` (52 and 44 lines, [issue #3](#43-issue-3-orphaned-features-knowledge-loss)); **Shotgun Surgery** (hatched in [Figure 1A](#fig-1)): 15 files, 5 of them in the preferences subsystem ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)).
+- **Complexity is concentrated in parsing and formatting.** The highest Cognitive Complexity per file: `MedlineImporter` 504, `BracketedPattern` 375, `RisImporter` 304 (in a single method), `BibtexParser` 296. The most coupled classes: `JabRefCliPreferences` (CBO 104), `LibraryTab` (102), `MainMenu` (89).
+
+<figure id="fig-2" data-title="Modules compared: size, smell density, coupling">
+
+![Module comparison](./charts/04_module_health_overview.png)
+
+<figcaption><strong>Figure 2.</strong> Modules compared: size, PMD findings per 1,000 SLOC with God classes, and mean coupling. <code>jablib</code> has the most God classes (74), the small <code>jabkit</code> the highest density; <code>jabgui</code> classes are the most coupled.</figcaption>
+</figure>
+
+### <span class="num">3.2</span> Hotspots: complexity and change frequency (Task 2.1)
+
+<figure id="fig-3" data-title="Hotspot matrix: complexity and change frequency">
+
+![Hotspot matrix](./charts/01_hotspot_matrix.png)
+
+<figcaption><strong>Figure 3.</strong> Hotspot matrix of the 2,291 production files (log scales, 90th-percentile quadrants). 116 files are hotspots, 120 latent debt, 166 change often without being complex, 1,889 are stable and simple.</figcaption>
+</figure>
+
+<p class="table-caption" id="tab-4" data-title="Top 5 hotspots"><strong>Table 4.</strong> The five most critical hotspots of JabRef, ranked by the hotspot score M1. All five lie in the hotspot quadrant of <a href="#fig-3">Figure 3</a> and stay in the top 10 under alternative score definitions.</p>
+
+| Rank | File | Module | Commits | Authors | SLOC | Cognitive sum | CBO | Top 10 in k of 6 definitions |
+| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| 1 | `JabRefCliPreferences` | `jablib` | 119 | 45 | 2,246 | 218 | 104 | 6/6 |
+| 2 | `LibraryTab` | `jabgui` | 65 | 19 | 1,217 | 137 | 102 | 6/6 |
+| 3 | `JabRefGuiPreferences` | `jabgui` | 69 | 33 | 1,130 | 118 | 46 | 6/6 |
+| 4 | `JabRefFrame` | `jabgui` | 63 | 31 | 833 | 114 | 78 | 6/6 |
+| 5 | `CitationRelationsTab` | `jabgui` | 53 | 31 | 911 | 96 | 71 | 5/6 |
+
+- The top 5 ([Table 4](#tab-4)) are at or above the 98th percentile for commits, authors, SLOC, WMC, CBO and Cognitive sum. Except `LibraryTab` (58 dependents) they have a fan-in of 1–2: features land *in* them.
+- The runner-up `ImportHandler` (#6, robust 6/6, a method with Cognitive Complexity 72) and the latent debt in legacy parsers (`RTFChars`, `LayoutEntry`, `BstNameFormatter`) are noted in [section 4.4](#44-other-findings).
+
+### <span class="num">3.3</span> Logical coupling (Task 2.2)
+
+<figure id="fig-4" data-title="Co-change pairs above 70% confidence">
+
+![Coupling pairs](./charts/08_coupling_pairs.png)
+
+<figcaption><strong>Figure 4.</strong> All 21 production pairs with more than 70% co-change and at least 5 shared commits, with confidence in both directions. 10 have no direct static dependency (hidden coupling).</figcaption>
+</figure>
+
+- **Funnel:** 24,979 co-changed pairs → 303 with ≥ 5 shared commits → 50 above 70% → 26 production pairs → 21 without build manifests → **10 without a direct dependency** ([Figure 4](#fig-4)). A threshold grid confirmed the setting is stable (> 80% leaves 1 pair; > 60% adds 9 weaker ones).
+- **6 of the 10 pairs are the Git integration** (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`), 4 of them across the `jabgui` ↔ `jablib` boundary. Each pair is linked through an intermediary class, which carries the hidden contract. [Issue #2](#42-issue-2-git-integration-hidden-coupling).
+
+### <span class="num">3.4</span> Knowledge loss (Task 2.3)
+
+<figure id="fig-5" data-title="Knowledge-loss funnel and Bus Factor 1 packages">
+
+![Knowledge loss](./charts/09_knowledge_loss.png)
+
+<figcaption><strong>Figure 5.</strong> Left: file-level funnel to the 9 complex files whose only knowledgeable author has been inactive for more than 6 months. Right: the 28 packages with component Bus Factor 1.</figcaption>
+</figure>
+
+- **Funnel:** 2,291 files → 604 with ≥ 100 SLOC → 558 complex → 146 with one author ≥ 80% of the commits → 63 confirmed over the whole history (renames followed) → **9 with that owner inactive** ([Figure 5](#fig-5), left).
+- **7 of the 9 files belong to two features**: the guided walkthrough and welcome tab (one author, last commit 2025-10-20) and the language server `jabls` (one author, last commit 2026-03-10). At package level the same two features give 6 of the 28 packages with Bus Factor 1 ([Figure 5](#fig-5), right). [Issue #3](#43-issue-3-orphaned-features-knowledge-loss).
+- **Bus Factor 1 with an active owner** is a future risk: e.g. the OpenOffice integration (`gui.openoffice`, `logic.openoffice.style`), where one or two people own UI and logic.
+
+### <span class="num">3.5</span> Test coverage (Task 3.3 input)
+
+<figure id="fig-6" data-title="Coverage of the issue areas and of the refactored code">
+
+![Coverage and risk](./charts/13_coverage_risk.png)
+
+<figcaption><strong>Figure 6.</strong> A: line coverage of the code behind the three issues, against the module averages. B: coverage of the classes each refactoring changes; it sets the risk score of <a href="#5-prioritised-roadmap">section 5</a>.</figcaption>
+</figure>
+
+- `jablib` 64.5% (12,486 tests), `jabgui` 41.0% (2,116 tests), `jabls` 5.8% (3 tests).
+- **Each issue is weakest where the change has to happen** ([Figure 6A](#fig-6)). Git logic 78% but Git UI 26% (`GitPullAction` 0%); preferences hubs 19%; walkthrough 17%, welcome tab 11%, `jabls` 6%.
+
+### <span class="num">3.6</span> From signals to issues (selection for Stage 3)
+
+<figure id="fig-7" data-title="Evidence matrix: candidate areas and Stage 2 signals">
+
+![Evidence matrix](./charts/10_stage3_evidence_matrix.png)
+
+<figcaption><strong>Figure 7.</strong> Nine candidate areas against the five Stage 2 signals (hotspot, change coupling, design smell, knowledge loss, duplication).</figcaption>
+</figure>
+
+The three issues of [section 4](#4-diagnostic-cards) were chosen from the nine candidate areas of [Figure 7](#fig-7) with three rules: at least two independent Stage 2 signals each; together they cover all three Stage 2 analyses; within each risk type, the strongest case by evidence, then by change frequency. The other hotspots (`LibraryTab`, `JabRefFrame`, `CitationRelationsTab`) share the symptoms of [issue #1](#41-issue-1-preferences-subsystem-cost-of-change); whether they share its cause was tested separately ([section 4.4](#44-other-findings)).
+

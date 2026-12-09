@@ -12,10 +12,10 @@
 <a class="toc-1" href="#glossary"><span class="n"></span><span class="t">Glossary</span><span class="p">1</span></a>
 <a class="toc-1" href="#1-executive-summary"><span class="n">1</span><span class="t">Executive summary</span><span class="p">2</span></a>
 <a class="toc-1" href="#2-methodology-and-setup"><span class="n">2</span><span class="t">Methodology and setup</span><span class="p">2</span></a>
-<a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">6</span></a>
+<a class="toc-1" href="#3-data-visualizations"><span class="n">3</span><span class="t">Data visualizations</span><span class="p">5</span></a>
 <a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">10</span></a>
-<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">14</span></a>
-<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">17</span></a>
+<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">15</span></a>
+<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">18</span></a>
 </div>
 <!-- toc:end -->
 
@@ -47,7 +47,7 @@
 
 ## <span class="num">1</span> Executive summary
 
-<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, from 1 (poor) to 5 (very good), with the measurements of <a href="#3-results-of-the-analysis">section 3</a> and <a href="#4-diagnostic-cards-tasks-31-32">section 4</a> behind each score.</p>
+<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, from 1 (poor) to 5 (very good), with the measurements of <a href="#3-data-visualizations">section 3</a> and <a href="#4-diagnostic-cards-tasks-31-32">section 4</a> behind each score.</p>
 
 | Area | Score | Main reason |
 | :--- | :---: | :--- |
@@ -190,89 +190,123 @@ Task 2.3 itself asks about complex core components with a Bus Factor of 1. A fil
 - Coverage counts unit tests of `jablib`, `jabgui` and `jabls` only. Suites that need a network or a database were not run, and `LocalizationConsistencyTest` was excluded after it deadlocked on the audit machine.
 - Cost and business impact are judgements, scored against written rules ([section 5.1](#51-method)).
 
-## <span class="num">3</span> Results of the analysis
+## <span class="num">3</span> Data visualizations
 
-### <span class="num">3.1</span> Static metrics and code smells (Tasks 1.1, 1.2)
+This section shows the results of Stages 1 and 2 as charts, in the order of the tasks. The three charts the assignment asks for come first: the distribution of code smells ([Figure 1](#fig-1)), complexity against change frequency ([Figure 2](#fig-2)) and the hotspot matrix ([Figure 3](#fig-3)).
 
-<figure id="fig-1" data-title="Code smells by rule and module; files with the most findings">
+### <span class="num">3.1</span> Code smell distribution (Tasks 1.1, 1.2)
+
+<figure id="fig-1" data-title="Code smell distribution">
 
 ![Code smell distribution](./charts/report/02_code_smell_distribution.png)
 
-<figcaption><strong>Figure 1.</strong> Code smells in production code. A: PMD findings per rule, stacked by module, and the two derived detectors (hatched). B: the 12 files with the most findings.</figcaption>
+<figcaption><strong>Figure 1.</strong> Code smells in production code, each found by the rule of Table 4. A: share of the code inside each smell, by module, with the number of instances. B: the 12 files with the most smell instances.</figcaption>
 </figure>
 
-The median production file has 50 SLOC (90th percentile: 203), and 297 methods in 198 files reach the Cognitive Complexity threshold of 15. The extremes are parsers and formatters: one `RisImporter` method has Cognitive Complexity 304 and one `RTFChars` method Cyclomatic Complexity 148; per file, `MedlineImporter` (504), `BracketedPattern` (375) and `BibtexParser` (296) lead. Inheritance is shallow: the mean DIT is 1.4, only 34 files reach DIT ≥ 4 (maximum 8), and the one inheritance link that matters is `JabRefGuiPreferences extends JabRefCliPreferences` ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)). Coupling is not: **191 files have CBO > 20**, led by `JabRefCliPreferences` (104), `LibraryTab` (102) and `MainMenu` (89).
+The typical production file is small: half of the files have at most 50 lines of code, 90% at most 203. The same holds for methods. The median method has a cyclomatic complexity of 1 and a cognitive complexity of 2.
 
-PMD reports **3,007 findings** ([Figure 1](#fig-1)). The largest rule, `LawOfDemeter` (896), mostly flags static look-ups and call chains rather than Feature Envy. Of the smells named in the assignment, God Class affects 108 files and Long Method 46 methods. Duplicated code forms 28 clone groups, 4 of them between `PanelStep` and `TooltipStep` ([issue #3](#43-issue-3-orphaned-features-knowledge-loss)). Shotgun Surgery affects 15 files, 5 of them in the preferences subsystem ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)). Feature Envy appears in 7 methods, 5 of them true positives; none is in a hotspot, so each can be fixed with a Move Method when the code is next touched.
+Only 137 methods exceed a cyclomatic complexity of 14, and together they hold 4.8% of the code. In the benchmark behind this threshold they hold 10% [2], so JabRef's methods are simpler than those of comparable systems. The exceptions are parsers and converters: `RTFChars.transformSpecialCharacter` has a cyclomatic complexity of 148, and `RisImporter.importDatabase` a cognitive complexity of 304.
 
-### <span class="num">3.2</span> Evolution and hotspots (Tasks 1.3, 2.1)
+Inheritance is shallow: the mean depth (DIT) is 1.4, and only 34 classes are 4 or more levels deep. Coupling varies more. The median class is coupled to 7 others (CBO), 90% to at most 19, and the three most coupled classes are `JabRefCliPreferences` (104), `LibraryTab` (102) and `MainMenu` (89). No published thresholds exist for DIT and CBO, so they are reported as distributions.
 
-In the analysed two years **2,978 commits were made by 360 authors**, 135 of whom were active in the last six months. The median production file has 3 commits (90th percentile: 9) and 2 authors, and in 785 files one author made at least 80% of the commits. The most changed files are the two preference hubs (119 and 69 commits), `JabRefGUI` (68), `LibraryTab` (65) and `JabRefFrame` (63). 303 file pairs share at least 5 commits ([section 3.3](#33-logical-coupling-task-22)).
+Of the smells, God Class covers the most code ([Figure 1](#fig-1) A). The 108 God Classes sit in 106 files that hold 24.2% of the production code. Long Methods, the 92 methods above 74 lines, hold 5.0%, half the share of the benchmark [2]. Duplicated blocks of 6 or more lines make up 7.3% of the code, or 6.0% without package and import lines.
 
-<figure id="fig-2" data-title="Hotspot matrix: complexity and change frequency">
+Shotgun Surgery and Feature Envy were not found: HIST reports no method pair that changes together often enough ([section 2.9](#29-limitations)).
 
-![Hotspot matrix](./charts/report/01_hotspot_matrix.png)
+The smells concentrate in importers and in the OpenOffice integration ([Figure 1](#fig-1) B). `MedlineImporter` alone has 39 instances, most of them duplicated blocks, followed by `CitaviXmlImporter` and `SearchToSqlVisitor`. None of the hotspots of [section 3.2](#32-complexity-and-change-frequency-tasks-13-21) is among these 12 files.
 
-<figcaption><strong>Figure 2.</strong> Hotspot matrix of the 2,291 production files (log scales, 90th-percentile quadrants): 116 hotspots, 120 latent debt, 166 changed often without being complex, 1,889 stable and simple.</figcaption>
+### <span class="num">3.2</span> Complexity and change frequency (Tasks 1.3, 2.1)
+
+In the analysed two years 2,978 commits were made by 360 people. Half of the production files changed at most 3 times, 90% at most 9 times. The most changed file, `JabRefCliPreferences`, changed 119 times. A file had a median of 2 authors in that period, and its main author made a median of 60% of its commits. How files change together is shown in [section 3.3](#33-logical-coupling-task-22).
+
+<figure id="fig-2" data-title="Complexity against change frequency">
+
+![Complexity against change frequency](./charts/report/01_complexity_vs_change.png)
+
+<figcaption><strong>Figure 2.</strong> Complexity against change frequency of the 2,291 production files (log scales). Each point is a file. The dashed line marks the 80% complexity threshold, the dotted lines the 70% and 90% thresholds; numbers mark the top hotspots of Table 5.</figcaption>
 </figure>
 
-<p class="table-caption" id="tab-5" data-title="Top 5 hotspots"><strong>Table 5.</strong> The five most critical hotspots, ranked by M1; k of 6 = in how many of the six hotspot definitions the file stays in the top 10.</p>
+Complexity and change frequency are only loosely related ([Figure 2](#fig-2)). 438 files lie above the 80% complexity threshold, and 139 of them changed at most 5 times. The file with the highest total complexity, `MedlineImporter` (cyclomatic sum 339), changed 13 times. Complex code of this kind costs little while nobody has to change it.
 
-| Rank | File | Module | Commits | Authors | SLOC | Cognitive sum | CBO | k of 6 |
-| :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: |
-| 1 | `JabRefCliPreferences` | `jablib` | 119 | 45 | 2,246 | 218 | 104 | 6 |
-| 2 | `LibraryTab` | `jabgui` | 65 | 19 | 1,217 | 137 | 102 | 6 |
-| 3 | `JabRefGuiPreferences` | `jabgui` | 69 | 33 | 1,130 | 118 | 46 | 6 |
-| 4 | `JabRefFrame` | `jabgui` | 63 | 31 | 833 | 114 | 78 | 6 |
-| 5 | `CitationRelationsTab` | `jabgui` | 53 | 31 | 911 | 96 | 71 | 5 |
+The hotspots are the complex files that change most often, at the right of the chart. [Figure 3](#fig-3) shows how stable their order is when the open choices of [section 2.6](#26-hotspots) change.
 
-The top 5 are at or above the 98th percentile for commits, authors, SLOC, WMC, CBO and Cognitive sum. Few classes depend on them directly: the static fan-in is 1–2 for the GUI classes and 10 for `JabRefCliPreferences`, which 304 files reach through its interface. New features are added *into* these classes rather than built on top of them. `LibraryTab`, with 58 dependents, is the exception ([section 4.4](#44-other-findings)).
+<figure id="fig-3" data-title="Hotspot matrix">
+
+![Hotspot matrix](./charts/report/05_hotspot_matrix.png)
+
+<figcaption><strong>Figure 3.</strong> Hotspot matrix: rank of the 15 leading files in each of the 18 rankings. A column combines a complexity measure, a commit window and a complexity threshold; "–" means the file is below that threshold.</figcaption>
+</figure>
+
+The first four files hold the same places in all 18 rankings. `JabRefFrame` and `CitationRelationsTab` share fifth place: `JabRefFrame` is fifth when commits of 24 months are counted, `CitationRelationsTab` when those of 12 months are counted. Both are therefore reported (Table 5). The next files, `MainTable`, `ImportHandler` and `GroupTreeViewModel`, never reach the top 5.
+
+<p class="table-caption" id="tab-5" data-title="Top hotspots"><strong>Table 5.</strong> The top hotspots by median rank over the 18 rankings; the two files at position 5 are tied.</p>
+
+| Position | File | Module | Commits 24 / 12 months | Cyclomatic sum | LOC | Median rank | Best–worst |
+| :---: | :--- | :---: | :---: | ---: | ---: | :---: | :---: |
+| 1 | `JabRefCliPreferences` | `jablib` | 119 / 79 | 287 | 2,246 | 1 | 1–1 |
+| 2 | `JabRefGuiPreferences` | `jabgui` | 69 / 52 | 133 | 1,130 | 2 | 2–2 |
+| 3 | `JabRefGUI` | `jabgui` | 68 / 41 | 44 | 530 | 3.5 | 3–4 |
+| 3 | `LibraryTab` | `jabgui` | 65 / 47 | 192 | 1,217 | 3.5 | 3–4 |
+| 5 | `JabRefFrame` | `jabgui` | 63 / 35 | 92 | 833 | 5.5 | 5–6 |
+| 5 | `CitationRelationsTab` | `jabgui` | 53 / 38 | 74 | 911 | 5.5 | 5–7 |
+
+Two of the six files hold the preferences of the whole application. The other four are the entry point and the main windows of the GUI. `JabRefGUI` is the least complex of them (cyclomatic sum 44) and enters only because it changes so often.
 
 ### <span class="num">3.3</span> Logical coupling (Task 2.2)
 
-<figure id="fig-3" data-title="Hidden-coupling pairs">
+<figure id="fig-4" data-title="Hidden-coupling pairs">
 
 ![Coupling pairs](./charts/report/08_coupling_pairs.png)
 
-<figcaption><strong>Figure 3.</strong> The 10 production pairs with more than 70% co-change (≥ 5 shared commits) and no direct static dependency, with the confidence in both directions. Another 11 pairs above the threshold are explained by a direct dependency.</figcaption>
+<figcaption><strong>Figure 4.</strong> The 10 production pairs with more than 70% co-change (≥ 5 shared commits) and no direct static dependency, with the confidence in both directions. Another 11 pairs above the threshold are explained by a direct dependency.</figcaption>
 </figure>
 
-Of 24,979 co-changed file pairs, 303 share at least 5 commits, and 50 of those change together in more than 70% of the commits of one file. 26 of them are production pairs, 21 remain once build manifests are removed, and **10 have no direct dependency**. The result is stable: a threshold of 80% leaves 1 pair, one of 60% adds 9 weaker ones. **6 of the 10 pairs belong to the Git integration** (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`), 4 of them across the `jabgui` ↔ `jablib` boundary. Each pair is linked through an intermediary class, which carries the hidden contract ([issue #2](#42-issue-2-git-integration-hidden-coupling)).
+Of 24,979 co-changed file pairs, 303 share at least 5 commits, and 50 of those change together in more than 70% of the commits of one file. 26 of them are production pairs, 21 remain once build manifests are removed, and **10 have no direct dependency**. The result is stable: a threshold of 80% leaves 1 pair, one of 60% adds 9 weaker ones.
+
+**6 of the 10 pairs belong to the Git integration** (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`), 4 of them across the `jabgui` ↔ `jablib` boundary. Each pair is linked through an intermediary class, which carries the hidden contract.
 
 ### <span class="num">3.4</span> Knowledge loss (Task 2.3)
 
-<figure id="fig-4" data-title="Knowledge-loss funnel and Bus Factor 1 packages">
+<figure id="fig-5" data-title="Knowledge loss: files and packages">
 
 ![Knowledge loss](./charts/report/09_knowledge_loss.png)
 
-<figcaption><strong>Figure 4.</strong> Left: file-level funnel to the 9 complex files whose only knowledgeable author has been inactive for more than 6 months. Right: the 28 packages with component Bus Factor 1.</figcaption>
+<figcaption><strong>Figure 5.</strong> A: the files that answer Task 2.3, step by step. B: the 15 most changed of the 42 packages whose only author has left (truck factor 1).</figcaption>
 </figure>
 
-Of the 2,291 production files, 604 have at least 100 SLOC and 558 of those are complex. In 146 of them one author made at least 80% of the commits, 63 are confirmed over the whole history, and in **9 that owner has been inactive for more than 6 months**. Seven of these nine files belong to features of two authors. Author A, inactive since 2025-10-20, wrote the guided walkthrough and the welcome tab; author B, inactive since 2026-03-10, wrote the language server `jabls` and the CAYW picker GUI in `jabsrv`. The same features make up 6 of the 28 packages with Bus Factor 1 ([issue #3](#43-issue-3-orphaned-features-knowledge-loss)).
+Most files have a single author: 1,561 of the 2,291 production files. In 711 files every author has left the project. Across the whole system, 9 developers would have to leave before more than half of the files lose their last author (truck factor 9).
 
-No core component is affected. Of the 63 confirmed files only `EntryEditorTabModel` is a core file (static fan-in ≥ 10, the 90th percentile), and its owner is active. The knowledge-loss risk sits in user-facing features rather than in the core, although the walkthrough and the welcome tab are every new user's first run.
+Task 2.3 asks for complex core components with one author ([Figure 5](#fig-5) A). 114 files contain a method with a cyclomatic complexity above 14, and 10 of them are core, with more than 22 files depending on them. Three of these have a single author, and in **two that author has left**:
+- `LibraryTab`, by mortenalver, last commit in 2011;
+- `Date`, by Tobias Diez, last commit in January 2023.
+
+`LibraryTab` keeps its early author because DOA weighs creating the file heavily ([section 2.9](#29-limitations)). It is still a core file that its present developers know only in part.
+
+The wider risk lies in packages ([Figure 5](#fig-5) B). 187 of 361 packages depend on one developer (truck factor 1), and in 42 of them that developer has left. All 42 were changed in the last two years. Yubo Cao, who left in October 2025, is the only author of 12 of them: the guided walkthrough and the welcome tab. The others belong to older parts, such as the key bindings, the document viewer, auto-completion and four packages of the OpenOffice integration (antalk2, 2022).
 
 ### <span class="num">3.5</span> Test coverage (input to Task 3.3)
 
-<figure id="fig-5" data-title="Coverage of the code behind the three issues">
+<figure id="fig-6" data-title="Coverage of the code behind the three issues">
 
 ![Coverage of the issue areas](./charts/report/13_coverage_risk.png)
 
-<figcaption><strong>Figure 5.</strong> Line coverage by unit tests of the code behind the three issues; dashed lines: module averages.</figcaption>
+<figcaption><strong>Figure 6.</strong> Line coverage by unit tests of the code behind the three issues; dashed lines: module averages.</figcaption>
 </figure>
 
 Line coverage is 64.5% in `jablib` (12,486 tests), 41.0% in `jabgui` (2,116 tests) and 5.8% in `jabls` (3 tests). Each issue is weakest where the change has to happen: the Git logic is 78% covered but the Git UI only 26% (`GitPullAction` 0%), the preference hubs 19%, the walkthrough 17%, the welcome tab 11% and `jabls` 6%. The coverage of the classes each refactoring changes sets its risk ([section 5](#5-prioritised-roadmap-task-33)).
 
 ### <span class="num">3.6</span> From signals to issues
 
-<figure id="fig-6" data-title="Evidence matrix: candidate areas and signals">
+<figure id="fig-7" data-title="Evidence matrix: candidate areas and signals">
 
 ![Evidence matrix](./charts/report/10_stage3_evidence_matrix.png)
 
-<figcaption><strong>Figure 6.</strong> Nine candidate areas against the five signals of Tasks 2.1–2.3 (hotspot, change coupling, design smell, knowledge loss, duplication).</figcaption>
+<figcaption><strong>Figure 7.</strong> Thirteen candidate areas against the signals of Stages 1 and 2: hotspot (top 5), change coupling (hidden pair), design smell (God Class or Long Method), knowledge loss (truck-factor-1 package whose developer has left) and duplication.</figcaption>
 </figure>
 
-The three issues of [section 4](#4-diagnostic-cards-tasks-31-32) were chosen from the nine areas of [Figure 6](#fig-6) with three rules: each rests on at least two independent signals; together they cover the three analyses of Tasks 2.1–2.3; within each risk type, the strongest case by evidence, then by change frequency. `jabls` shows only the knowledge-loss signal; it joins issue #3 because it has the same cause as the walkthrough (3 signals). Whether the other GUI hotspots share the cause of issue #1 is checked in [section 4.4](#44-other-findings).
+[Figure 7](#fig-7) collects, for every area that a result above points to, how many signals it shows. The preferences subsystem is the only area with all five. The OpenOffice integration follows with four: it holds 13 God Classes, 770 duplicated lines and 58 files whose only author has left, but none of its files is a top hotspot.
+
+Five areas show three signals: `LibraryTab`, the main window, the citation relations tab, the Git integration and the guided walkthrough. Duplication occurs in 12 of the 13 areas and therefore separates them least. The issues of [section 4](#4-diagnostic-cards-tasks-31-32) are chosen from this matrix.
 
 ## <span class="num">4</span> Diagnostic cards (Tasks 3.1, 3.2)
 
@@ -306,15 +340,15 @@ Each card gives the measured symptoms with the cause they point to, the probable
 2. **Split by layer through inheritance.** <span class="ev ev-strong">strong</span><br>`JabRefGuiPreferences extends JabRefCliPreferences` cut the registry in two without removing it (12% of CLI-hub commits change both). The interfaces act as a service locator: one object exposes **56 preference groups** (34 + 22) and is passed to **304 production files**. **Interface Segregation check:** the median consumer reads **1** group; 229 files read at most 2; 87 read none and only pass the object on.
 3. **No extension point, so the convention is "add it to the hub".** <span class="ev ev-moderate">moderate</span><br>Nothing offers a feature-local alternative. Maintainer series made the hub *consistent* (28 of 29 group getters use one pattern) while the CLI class grew by 704 lines.
 
-<figure id="fig-7" data-title="Preferences: today and proposed">
+<figure id="fig-8" data-title="Preferences: today and proposed">
 
 ![Preferences today and proposed](./report/diagrams/preferences_today_vs_proposed.svg)
 
-<figcaption><strong>Figure 7.</strong> Preferences today (one registry that every consumer reaches through one object) and proposed (each feature owns and registers its group; consumers receive only the group they read).</figcaption>
+<figcaption><strong>Figure 8.</strong> Preferences today (one registry that every consumer reaches through one object) and proposed (each feature owns and registers its group; consumers receive only the group they read).</figcaption>
 </figure>
 
 **Refactorings.**
-- <a id="r1-1"></a>**R1.1 Move each settings group out of the hub into its feature** (Extract Class per group + registry, Strangler migration; [Figure 7](#fig-7)). 1,825 of 2,943 CLI-hub lines and 1,146 of 1,465 GUI-hub lines are in feature regions. Each group becomes a small `XxxPreferencesGroup` class next to its `XxxPreferences` model, with its keys, defaults and `bind*` calls; stored key names stay unchanged (47 migration references move along). The hub keeps the store, the `bind*` primitives and the list of groups, which also replaces the two hand-kept `initializeAll()` lists. *Success check:* hub commits that are other features' work 91% → ≈ 0 for migrated groups.
+- <a id="r1-1"></a>**R1.1 Move each settings group out of the hub into its feature** (Extract Class per group + registry, Strangler migration; [Figure 8](#fig-8)). 1,825 of 2,943 CLI-hub lines and 1,146 of 1,465 GUI-hub lines are in feature regions. Each group becomes a small `XxxPreferencesGroup` class next to its `XxxPreferences` model, with its keys, defaults and `bind*` calls; stored key names stay unchanged (47 migration references move along). The hub keeps the store, the `bind*` primitives and the list of groups, which also replaces the two hand-kept `initializeAll()` lists. *Success check:* hub commits that are other features' work 91% → ≈ 0 for migrated groups.
 - <a id="r1-2"></a>**R1.2 Inject only the group a class needs** (Interface Segregation). The logic layer already does this (215 of 224 files take only a group). First the 87 pass-through classes, then the 142 one- or two-group readers; 18 composition roots keep the object. *Success check:* whole-object consumers reading ≤ 2 groups 229 → 0.
 - <a id="r1-3"></a>**R1.3 Compose GUI and CLI preferences by delegation** (Replace Inheritance with Delegation), after [R1.1](#r1-1). *Success check:* commits changing both hubs limited to the shared store code.
 
@@ -341,7 +375,7 @@ Each card gives the measured symptoms with the cause they point to, the probable
 | Hidden coupling | 6 of the 10 hidden pairs; 4 cross the module boundary, although the UI is meant to reach Git only through `GitSyncService` / `GitStatusViewModel` | 1, 2 |
 | Changes cross modules | 10 commits changed ≥ 2 cluster files, typically in both modules (e.g. 15 `jabgui` + 11 `jablib` files for the access-token configuration) | 1, 2 |
 | Invisible to static analysis | Small classes (60–425 SLOC); one complexity smell on the UI side (`GitPullAction.execute()`, Cognitive 18), none in `GitPushAction` | 3 |
-| The flaw is spreading | `GitAutoSync` (2026-09-06) assembles the pull protocol twice more, in a different order from the manual pull ([Figure 8](#fig-8)) | 1 |
+| The flaw is spreading | `GitAutoSync` (2026-09-06) assembles the pull protocol twice more, in a different order from the manual pull ([Figure 9](#fig-9)) | 1 |
 | Different results for the user | Cancelling a manual pull leaves the automatic changes in the library; both automatic flows ask about conflicts first | 1 |
 
 **Root causes.**
@@ -349,11 +383,11 @@ Each card gives the measured symptoms with the cause they point to, the probable
 2. **Cross-cutting concerns threaded through every layer.** <span class="ev ev-moderate">moderate</span><br>Errors, authentication, repository detection and file synchronisation have no single home. 4 of the 6 shared commits after the feature's first month were such concerns (e.g. "Allow configuration of git PAT", "Gracefully handle JGit errors"); the 4 commits of the initial build (2025-08, one contributor) are not counted.
 3. **Two parallel actions without a shared abstraction.** <span class="ev ev-moderate">moderate</span><br>Pull and push repeat the same skeleton (13 shared dependencies, no shared code), so changes are mirrored by hand: a structural DRY violation that CPD cannot see.
 
-<figure id="fig-8" data-title="The pull protocol in three UI flows">
+<figure id="fig-9" data-title="The pull protocol in three UI flows">
 
 ![Git pull protocol](./charts/report/12_git_pull_protocol.png)
 
-<figcaption><strong>Figure 8.</strong> The pull protocol as assembled in three UI flows; numbers give the order of the steps. The manual pull applies the automatic changes <em>before</em> asking about conflicts, the automatic flows ask first.</figcaption>
+<figcaption><strong>Figure 9.</strong> The pull protocol as assembled in three UI flows; numbers give the order of the steps. The manual pull applies the automatic changes <em>before</em> asking about conflicts, the automatic flows ask first.</figcaption>
 </figure>
 
 **Refactorings.**
@@ -460,11 +494,11 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 
 ### <span class="num">5.3</span> Refactorings ranked
 
-<figure id="fig-9" data-title="Prioritisation matrix: cost, value and risk">
+<figure id="fig-10" data-title="Prioritisation matrix: cost, value and risk">
 
 ![Prioritisation matrix](./charts/report/14_prioritization_matrix.png)
 
-<figcaption><strong>Figure 9.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
+<figcaption><strong>Figure 10.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
 </figure>
 
 <p class="table-caption" id="tab-12" data-title="Prioritised refactorings"><strong>Table 12.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>

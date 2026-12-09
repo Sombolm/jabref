@@ -39,14 +39,15 @@ python PROGRESS/charts/generate_visuals.py
 | Report figure | File |
 | :--- | :--- |
 | 1 Code smells | `charts/report/02_code_smell_distribution.png` |
-| 2 Hotspot matrix | `charts/report/01_hotspot_matrix.png` (robustness and profile: `charts/05`, `06`) |
-| 3 Hidden coupling | `charts/report/08_coupling_pairs.png` (all 21 pairs: `charts/08`; funnel and threshold grid: `charts/07`) |
-| 4 Knowledge loss | `charts/report/09_knowledge_loss.png` |
-| 5 Coverage | `charts/report/13_coverage_risk.png` (both panels: `charts/13`) |
-| 6 Evidence matrix | `charts/report/10_stage3_evidence_matrix.png` |
-| 7 Preferences today / proposed | `report/diagrams/preferences_today_vs_proposed.svg` (source `.mmd`) |
-| 8 Git pull protocol | `charts/report/12_git_pull_protocol.png` |
-| 9 Prioritisation matrix | `charts/report/14_prioritization_matrix.png` |
+| 2 Complexity against change frequency | `charts/report/01_complexity_vs_change.png` |
+| 3 Hotspot matrix (18 rankings) | `charts/report/05_hotspot_matrix.png` |
+| 4 Hidden coupling | `charts/report/08_coupling_pairs.png` (all 21 pairs: `charts/08`; funnel and threshold grid: `charts/07`) |
+| 5 Knowledge loss | `charts/report/09_knowledge_loss.png` |
+| 6 Coverage | `charts/report/13_coverage_risk.png` (both panels: `charts/13`) |
+| 7 Evidence matrix | `charts/report/10_stage3_evidence_matrix.png` |
+| 8 Preferences today / proposed | `report/diagrams/preferences_today_vs_proposed.svg` (source `.mmd`) |
+| 9 Git pull protocol | `charts/report/12_git_pull_protocol.png` |
+| 10 Prioritisation matrix | `charts/report/14_prioritization_matrix.png` |
 
 ## PDF export
 

@@ -2,12 +2,11 @@
 pair or component was selected, not only *that* it was.
 
 Figures (PROGRESS/charts/):
-    01_hotspot_matrix.png                Task 2.1  complexity x change frequency, log axes, P90 quadrants
-    05_hotspot_robustness.png            Task 2.1  rank of the top candidates under six hotspot definitions
-    06_hotspot_profile.png               Task 2.1  percentile profile of the top 10 hotspots + package hotspots
+    01_complexity_vs_change.png          Task 2.1  complexity x change frequency, log axes, complexity thresholds
+    05_hotspot_matrix.png                Task 2.1  rank of the leading files in each of the 18 hotspot rankings
     07_coupling_funnel_sensitivity.png   Task 2.2  selection funnel + threshold sensitivity grid
     08_coupling_pairs.png              Task 2.2  >70% co-change pairs with / without static dependency
-    09_knowledge_loss.png                Task 2.3  selection funnel + component Bus Factor map
+    09_knowledge_loss.png                Task 2.3  DOA file funnel + truck-factor-1 packages whose developer left
     10_stage3_evidence_matrix.png        Bridge    candidate issue areas x Stage 2 signals
 
 Palette: validated with the dataviz skill validator (light mode). Emphasis = blue #257de0, context = grey,
@@ -24,6 +23,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 import networkx as nx  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
@@ -76,172 +76,132 @@ def short(p: str) -> str:
 
 
 def load() -> dict:
-    d = {
+    return {
         "hs": pd.read_csv(STAGE2_DIR / "stage2_hotspots_all.csv"),
-        "robust": pd.read_csv(STAGE2_DIR / "stage2_hotspot_robustness.csv"),
-        "pkg": pd.read_csv(STAGE2_DIR / "stage2_package_hotspots.csv"),
+        "variants": pd.read_csv(STAGE2_DIR / "stage2_hotspot_variants.csv"),
         "coupling": pd.read_csv(STAGE2_DIR / "stage2_logical_coupling_gt70.csv"),
         "grid": pd.read_csv(STAGE2_DIR / "stage2_coupling_sensitivity.csv"),
         "kl": pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_all.csv"),
-        "comp": pd.read_csv(STAGE2_DIR / "stage2_component_bus_factor.csv"),
+        "kl_pk": pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_packages.csv"),
         "cand": pd.read_csv(STAGE2_DIR / "stage2_stage3_candidates.csv"),
         "dec": json.loads((STAGE2_DIR / "stage2_decisions.json").read_text(encoding="utf-8")),
     }
-    return d
 
 
 # ---------------------------------------------------------------------------------------------------------------
 # Task 2.1
 # ---------------------------------------------------------------------------------------------------------------
-def hotspot_matrix(d: dict) -> plt.Figure:
-    hs, dec = d["hs"], d["dec"]["task_2_1"]
-    thr = dec["quadrant_thresholds"]
-    cx, cy = thr["commits_24m_p90"], thr["cognitive_sum_p90"]
-    fig, ax = plt.subplots(figsize=(12, 7.6))
-    x = hs["commits_24m"]
-    y = hs["pmd_cog_sum"] + 1
-    top5 = hs.nsmallest(5, "hotspot_rank")
-    rest = hs[~hs.index.isin(top5.index)]
-    q_hot = rest["quadrant"] == "Hotspot"
-    ax.scatter(rest.loc[~q_hot, "commits_24m"], rest.loc[~q_hot, "pmd_cog_sum"] + 1, s=10, c=CONTEXT, alpha=0.55, linewidths=0, zorder=2)
-    ax.scatter(rest.loc[q_hot, "commits_24m"], rest.loc[q_hot, "pmd_cog_sum"] + 1, s=16, c="#84b9f3", alpha=0.9, linewidths=0, zorder=3)
-    ax.scatter(top5["commits_24m"], top5["pmd_cog_sum"] + 1, s=90, c=BLUE, edgecolors="white", linewidths=2, zorder=5)
+MEASURE_LABEL = {"cyclomatic_sum": "Cyclomatic", "cognitive_sum": "Cognitive", "loc": "LOC"}
+
+
+def top_hotspots(hs: pd.DataFrame) -> pd.DataFrame:
+    return hs[hs["hotspot_top5"]].sort_values(["median_rank", "commits_24m"], ascending=[True, False])
+
+
+def complexity_vs_change(d: dict) -> plt.Figure:
+    """Scatter of all production files: commits in 24 months against the summed cyclomatic complexity, with the
+    three complexity thresholds of the 18 rankings and the top hotspots labelled."""
+    hs, var = d["hs"], d["variants"]
+    thr = var[(var["measure"] == "cyclomatic_sum") & (var["window"] == "commits_24m")].set_index("quantile")["threshold"]
+    x, y = hs["commits_24m"], hs["cyclomatic_sum"] + 1
+    complex80 = hs["cyclomatic_sum"] > thr[0.8]
+    top = top_hotspots(hs)
+    fig, ax = plt.subplots(figsize=(12, 6.6))
+    rng = np.random.default_rng(7)
+    jitter = lambda s: s * np.exp(rng.uniform(-0.06, 0.06, len(s)))  # noqa: E731  (integer commits overlap)
+    rest = ~complex80 & ~hs["hotspot_top5"]
+    ax.scatter(jitter(x[rest]), y[rest], s=9, color=CONTEXT, alpha=0.55, lw=0, zorder=2, label="Other files")
+    sel = complex80 & ~hs["hotspot_top5"]
+    ax.scatter(jitter(x[sel]), y[sel], s=16, color="#84b9f3", lw=0, zorder=3, label="Complex files (above the 80% threshold)")
+    ax.scatter(top["commits_24m"], top["cyclomatic_sum"] + 1, s=70, color=BLUE, edgecolor="white", lw=1, zorder=5,
+               label="Top hotspots (median rank over 18 rankings)")
+    for q, ls in ((0.7, (0, (1, 2))), (0.8, (0, (5, 3))), (0.9, (0, (1, 2)))):
+        ax.axhline(thr[q] + 1, color=INK2, lw=1, ls=ls, zorder=1)
+        ax.text(1.02, thr[q] + 1, f"{int(q * 100)}%: {thr[q]:g}", transform=ax.get_yaxis_transform(), va="center",
+                fontsize=8.5, color=INK2)
+    ax.text(1.02, thr[0.9] * 1.6, "Complexity threshold\n(quantile: value)", transform=ax.get_yaxis_transform(), va="bottom", fontsize=8.5, color=INK2)
+    lines = []
+    for i, r in enumerate(top.itertuples()):
+        tie = (top["median_rank"] == r.median_rank).sum() > 1
+        tag = f"{'=' if tie else ''}{r.hotspot_rank}"
+        ax.annotate(tag, (r.commits_24m, r.cyclomatic_sum + 1), xytext=(-9, 0), textcoords="offset points", ha="right",
+                    va="center", fontsize=9, fontweight="bold", color=INK,
+                    bbox=dict(boxstyle="square,pad=0.08", fc="white", ec="none"), zorder=6)
+        lines.append(f"{tag:>3}  {short(r.file_path)}: {r.commits_24m} commits, cyclomatic {r.cyclomatic_sum:g}")
+    ax.text(0.6, 0.36, "Top hotspots (position by median rank)\n" + "\n".join(lines), transform=ax.transAxes,
+            fontsize=8.8, color=INK, va="top", linespacing=1.5,
+            bbox=dict(boxstyle="round,pad=0.5", fc="white", ec=AXIS), zorder=7)
     ax.set_xscale("log")
     ax.set_yscale("log")
-    ax.axvline(cx, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
-    ax.axhline(cy + 1, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
-    ax.set_xlim(0.8, x.max() * 7.5)
-    ax.set_ylim(0.4, y.max() * 2.2)
-    counts = dec["quadrant_counts"]
-    quad_text = {
-        "Hotspot": (x.max() * 7.2, y.max() * 2.0, "right", "top", "HOTSPOT\ncomplex and frequently changed"),
-        "Latent debt": (0.9, y.max() * 2.0, "left", "top", "LATENT DEBT\ncomplex but stable"),
-        "Churn without complexity": (x.max() * 7.2, 0.45, "right", "bottom", "CHURN WITHOUT COMPLEXITY\nchanged often, simple"),
-        "Stable & simple": (0.9, 0.45, "left", "bottom", "STABLE & SIMPLE"),
-    }
-    for q, (tx, ty, ha, va, label) in quad_text.items():
-        ax.text(tx, ty, f"{label}\n{counts.get(q, 0):,} files", ha=ha, va=va, fontsize=9, color=INK if q == "Hotspot" else INK2,
-                fontweight="bold" if q == "Hotspot" else "normal", zorder=6)
-    # labels in the empty area right of the data, ordered like the points (top to bottom) so leader lines do not cross
-    top5 = top5.sort_values("pmd_cog_sum", ascending=False)
-    for r, ly in zip(top5.itertuples(), [290, 185, 118, 75, 47]):
-        ax.annotate(
-            f"#{r.hotspot_rank} {short(r.file_path)}\n{r.commits_24m} commits · Cog {int(r.pmd_cog_sum)} · {int(r.scc_sloc):,} SLOC",
-            (r.commits_24m, r.pmd_cog_sum + 1), xytext=(x.max() * 1.45, ly), textcoords="data", fontsize=8.6, color=INK, va="center",
-            bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85),
-            arrowprops=dict(arrowstyle="-", color=INK2, lw=0.8, shrinkA=0, shrinkB=4, relpos=(0, 0.5)), zorder=7,
-        )
-    latent = hs[hs["quadrant"] == "Latent debt"].nlargest(3, "pmd_cog_sum")
-    for r, ly in zip(latent.itertuples(), [360, 265, 195]):
-        ax.annotate(f"{short(r.file_path)} (Cog {int(r.pmd_cog_sum)}, {r.commits_24m} commits)", (r.commits_24m, r.pmd_cog_sum + 1),
-                    xytext=(1.0, ly), textcoords="data", fontsize=8, color=INK2, va="center",
-                    arrowprops=dict(arrowstyle="-", color=AXIS, lw=0.7, shrinkB=3, relpos=(1, 0.5)))
-    ax.set_xlabel("Change frequency: human commits touching the file, last 24 months (log scale)")
-    ax.set_ylabel("Cognitive Complexity, sum over methods + 1 (log scale)")
-    fig.suptitle(f"Task 2.1 · Hotspot matrix: {len(hs):,} production Java files", fontsize=12.5, fontweight="bold", color=INK, y=0.985)
-    subtitle(fig, f"Dashed lines = 90th percentiles (commits >= {cx:g}, Cognitive >= {cy:g}).  Blue = top 5 by hotspot score; "
-                  f"light blue = other files in the hotspot quadrant; grey = rest.", y=0.945)
-    legend = [
-        Line2D([], [], marker="o", ls="", color=BLUE, markersize=8, label="Top 5 hotspots (score M1)"),
-        Line2D([], [], marker="o", ls="", color="#84b9f3", markersize=6, label="Other files in hotspot quadrant"),
-        Line2D([], [], marker="o", ls="", color=CONTEXT, markersize=6, label="All other files"),
-    ]
-    ax.legend(handles=legend, loc="lower center", bbox_to_anchor=(0.5, -0.17), ncol=3, fontsize=9)
-    fig.tight_layout(rect=(0, 0, 1, 0.92))
+    ax.set_xlim(0.8, x.max() * 1.6)
+    ax.set_xlabel("Change frequency: commits touching the file in the last 24 months (log scale)")
+    ax.set_ylabel("Cyclomatic complexity, sum over the file's methods + 1 (log scale)")
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, fontsize=9)
+    fig.suptitle("Task 2.1 · Complexity against change frequency of the 2,291 production files", fontsize=12.5,
+                 fontweight="bold", color=INK)
+    subtitle(fig, "A hotspot is a complex file that changes often: files above a complexity threshold are ranked by commits.", y=0.94)
+    fig.subplots_adjust(top=0.88, right=0.88, bottom=0.2)
     return fig
 
 
-def rank_color(r: float) -> tuple[str, str]:
-    if r <= 5:
-        return RANK_RAMP[0], "white"
-    if r <= 10:
-        return RANK_RAMP[1], "white"
-    if r <= 25:
-        return RANK_RAMP[2], "white"
-    return "#eef3fa", INK
-
-
-def hotspot_robustness(d: dict) -> plt.Figure:
-    rb = d["robust"].sort_values("hotspot_rank").copy()
-    methods = d["dec"]["task_2_1"]["methods"]
-    keys = list(methods)
-    n = len(rb)
-    fig, ax = plt.subplots(figsize=(13, 0.42 * n + 2.6))
-    ax.set_xlim(0, len(keys) + 1.6)
-    ax.set_ylim(n, -0.9)
+def hotspot_ranking_matrix(d: dict, n: int = 15) -> plt.Figure:
+    """Hotspot matrix: rank of the leading files in each of the 18 rankings (3 measures x 3 thresholds x 2 windows)."""
+    hs, var = d["hs"], d["variants"]
+    rows = hs.sort_values(["median_rank", "rankings_in_top5", "commits_24m"], ascending=[True, False, False]).head(n)
+    order = [(m, w, q) for m in MEASURE_LABEL for w in ("commits_24m", "commits_12m") for q in (0.7, 0.8, 0.9)]
+    cols = [f"rank_{m}_q{int(q * 100)}_{w.split('_')[1]}" for m, w, q in order]
+    fig, ax = plt.subplots(figsize=(13, 0.42 * n + 2.2))
+    ax.set_xlim(-0.1, len(cols) + 2.6)
+    ax.set_ylim(n, -1.6)
     ax.axis("off")
-    for j, k in enumerate(keys):
-        ax.text(j + 0.5, -0.45, k, ha="center", va="center", fontsize=10, fontweight="bold", color=INK)
-    ax.text(len(keys) + 0.8, -0.45, "in top 10", ha="center", va="center", fontsize=10, fontweight="bold", color=INK)
-    for i, r in enumerate(rb.itertuples()):
-        name = f"#{r.hotspot_rank}  {short(r.file_path)}"
-        ax.text(-0.08, i + 0.5, name, ha="right", va="center", fontsize=9.5, color=INK, fontweight="bold" if r.hotspot_rank <= 5 else "normal")
-        for j, k in enumerate(keys):
-            v = getattr(r, f"rank_{k}")
-            bg, fg = rank_color(v)
-            ax.add_patch(Rectangle((j + 0.04, i + 0.06), 0.92, 0.88, color=bg, lw=0))
-            ax.text(j + 0.5, i + 0.5, f"{v}", ha="center", va="center", fontsize=9.5, color=fg)
-        k10 = r.methods_in_top10
-        ax.text(len(keys) + 0.8, i + 0.5, f"{k10}/6", ha="center", va="center", fontsize=10,
-                color=INK if k10 >= 5 else INK2, fontweight="bold" if k10 >= 5 else "normal")
-    ax.add_patch(Rectangle((-3.2, 0), len(keys) + 4.8, 5, fill=False, ec=INK, lw=1.2))
-    fig.suptitle("Task 2.1 · Are the top 5 hotspots robust to how 'hotspot' is defined?", fontsize=12.5, fontweight="bold", color=INK, y=0.995)
-    fig.text(0.5, 0.955, "Rank of each file (1 = most critical) under six definitions. Rows = every file that is in the top 10 of at least one definition.",
-             ha="center", fontsize=9.5, color=INK2)
-    fig.text(0.02, 0.012, "\n".join(f"{k}: {v.replace('  [primary]', ' (primary)')}" for k, v in methods.items()), fontsize=8.2, color=INK2, va="bottom")
-    handles = [Patch(color=RANK_RAMP[0], label="rank 1-5"), Patch(color=RANK_RAMP[1], label="rank 6-10"),
-               Patch(color=RANK_RAMP[2], label="rank 11-25"), Patch(color="#eef3fa", label="rank > 25")]
-    fig.legend(handles=handles, loc="lower right", ncol=4, fontsize=9, bbox_to_anchor=(0.98, 0.01))
-    fig.text(0.98, 0.075, "Decision rule: a top-5 file is robust if it is in the top 10 of >= 5 of the 6 definitions (boxed rows).",
-             ha="right", fontsize=9, color=INK)
-    fig.subplots_adjust(left=0.24, right=0.98, top=0.93, bottom=0.2)
+
+    def color(r: float) -> tuple[str, str]:
+        if np.isnan(r):
+            return "#f3f3f3", INK2
+        if r <= 5:
+            return RANK_RAMP[0], "white"
+        if r <= 10:
+            return RANK_RAMP[2], "white"
+        if r <= 25:
+            return "#cce3fd", INK
+        return "#f4f8fe", INK
+
+    for j, (m, w, q) in enumerate(order):
+        ax.text(j + 0.5, -0.35, f"{int(q * 100)}%", ha="center", va="center", fontsize=8.2, color=INK2)
+    for k, m in enumerate(MEASURE_LABEL):
+        for wi, w in enumerate(("24 months", "12 months")):
+            c0 = k * 6 + wi * 3
+            ax.text(c0 + 1.5, -0.85, w, ha="center", va="center", fontsize=8.6, color=INK)
+        ax.text(k * 6 + 3, -1.35, f"Complexity = {MEASURE_LABEL[m]}{' sum' if m != 'loc' else ''}", ha="center",
+                va="center", fontsize=9.2, fontweight="bold", color=INK)
+        if k:
+            ax.plot([k * 6, k * 6], [-1.1, n], color=AXIS, lw=1)
+    for i, r in enumerate(rows.itertuples()):
+        ax.text(-0.15, i + 0.5, short(r.file_path), ha="right", va="center", fontsize=9.2, color=INK)
+        for j, c in enumerate(cols):
+            v = getattr(r, c)
+            bg, fg = color(v)
+            ax.add_patch(Rectangle((j + 0.05, i + 0.08), 0.9, 0.84, color=bg, lw=0))
+            ax.text(j + 0.5, i + 0.5, "–" if np.isnan(v) else f"{int(v)}", ha="center", va="center", fontsize=8.4, color=fg)
+        med = f"{r.median_rank:g}".replace("inf", "–")
+        span = f"{r.best_rank:g} / –" if np.isinf(r.worst_rank) else f"{r.best_rank:g}–{r.worst_rank:g}"
+        ax.text(len(cols) + 0.8, i + 0.5, med, ha="center", va="center", fontsize=9.2, fontweight="bold", color=INK)
+        ax.text(len(cols) + 2.0, i + 0.5, span, ha="center", va="center", fontsize=8.8, color=INK2)
+    ax.text(len(cols) + 0.8, -0.6, "Median\nrank", ha="center", va="center", fontsize=8.8, fontweight="bold", color=INK)
+    ax.text(len(cols) + 2.0, -0.6, "Best–\nworst", ha="center", va="center", fontsize=8.8, fontweight="bold", color=INK)
+    cut = int((rows["hotspot_top5"]).sum())
+    ax.plot([-3.2, len(cols) + 2.6], [cut, cut], color=INK, lw=1.2, clip_on=False)
+    ax.text(-3.2, cut - 0.06, "top 5 (tie for 5th)", ha="left", va="bottom", fontsize=8.2, color=INK)
+    handles = [Patch(color=RANK_RAMP[0], label="rank 1–5"), Patch(color=RANK_RAMP[2], label="6–10"),
+               Patch(color="#cce3fd", label="11–25"), Patch(color="#f4f8fe", label="> 25"),
+               Patch(color="#f3f3f3", label="– below the complexity threshold")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.45, 0.0), ncol=5, fontsize=8.6)
+    fig.suptitle("Task 2.1 · Hotspot matrix: rank of each file in the 18 rankings", fontsize=12.5, fontweight="bold", color=INK)
+    subtitle(fig, "Column = complexity measure × commit window × complexity threshold (quantile of production files).", y=0.95)
+    fig.subplots_adjust(left=0.17, right=0.99, top=0.9, bottom=0.08)
     return fig
-
-
-def hotspot_profile(d: dict) -> plt.Figure:
-    hs = d["hs"]
-    metrics = [
-        ("commits_24m", "Commits\n24m"), ("commits_12m", "Commits\n12m"), ("distinct_authors_24m", "Authors\n24m"),
-        ("pmd_cog_sum", "Cognitive\nsum"), ("pmd_cog_max", "Cognitive\nmax method"), ("scc_sloc", "SLOC"),
-        ("ck_primary_wmc", "WMC"), ("ck_primary_cbo", "CBO"), ("static_fan_in", "Static\nfan-in"), ("pmd_total_smells", "PMD\nsmells"),
-    ]
-    pct = pd.DataFrame({c: hs[c].rank(pct=True) for c, _ in metrics})
-    top = hs.nsmallest(10, "hotspot_rank")
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(16, 6.6), gridspec_kw={"width_ratios": [1.45, 1]})
-    ax.set_xlim(0, len(metrics))
-    ax.set_ylim(len(top), -0.9)
-    ax.axis("off")
-    for j, (_, lab) in enumerate(metrics):
-        ax.text(j + 0.5, -0.45, lab, ha="center", va="center", fontsize=8.6, color=INK, fontweight="bold")
-    for i, (idx, r) in enumerate(top.iterrows()):
-        ax.text(-0.08, i + 0.5, f"#{int(r.hotspot_rank)} {short(r.file_path)}", ha="right", va="center", fontsize=9.5, color=INK)
-        for j, (c, _) in enumerate(metrics):
-            p = pct.loc[idx, c]
-            k = 1 if p < 0.5 else 3 if p < 0.75 else 5 if p < 0.9 else 7
-            bg = SEQ[k]
-            fg = "white" if k >= 4 else INK
-            ax.add_patch(Rectangle((j + 0.04, i + 0.06), 0.92, 0.88, color=bg, lw=0))
-            v = r[c]
-            ax.text(j + 0.5, i + 0.5, "-" if pd.isna(v) else f"{int(v):,}", ha="center", va="center", fontsize=8.8, color=fg)
-    ax.set_title("Top 10 hotspots: raw value, shaded by percentile among 2,291 files", loc="left", fontsize=10.5, pad=2)
-    handles = [Patch(color=SEQ[i], label=lab) for i, lab in [(1, "below median"), (3, "P50-P75"), (5, "P75-P90"), (7, ">= P90 (top 10%)")]]
-    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=4, fontsize=8.5)
-
-    pkg = d["pkg"].head(10).iloc[::-1]
-    labels = [p.replace("org.jabref.", "") for p in pkg["package"]]
-    ax2.barh(labels, pkg["package_score"], color=BLUE, height=0.62)
-    ax2.set_axisbelow(True)
-    for i, r in enumerate(pkg.itertuples()):
-        ax2.text(r.package_score + 1, i, f"{r.distinct_commits_24m} commits · Cog {int(r.cog_sum):,} · {r.files} files", va="center", fontsize=8.4, color=INK2)
-    ax2.set_xlim(0, 160)
-    ax2.set_xticks([0, 25, 50, 75, 100])
-    ax2.set_xlabel("Package hotspot score = pct(Cognitive sum) x pct(distinct commits) x 100")
-    ax2.set_title("Package level: top 10 of packages with >= 3 files", loc="left", fontsize=10.5)
-    ax2.grid(axis="y", visible=False)
-    fig.suptitle("Task 2.1 · What makes the hotspots hot: per-metric profile and package view", fontsize=12.5, fontweight="bold", color=INK)
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
-    return fig
-
 
 # ---------------------------------------------------------------------------------------------------------------
 # Task 2.2
@@ -362,57 +322,41 @@ def coupling_pairs(d: dict, hidden_only: bool = False) -> plt.Figure:
 # ---------------------------------------------------------------------------------------------------------------
 def knowledge_loss(d: dict) -> plt.Figure:
     dec = d["dec"]["task_2_3"]
-    comp = d["comp"]
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(17, 9), gridspec_kw={"width_ratios": [1, 1.05], "wspace": 0.95})
+    pk = d["kl_pk"]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 6.0), gridspec_kw={"width_ratios": [1, 1.15], "wspace": 0.62})
     funnel = dec["funnel"]
-    labels = [f["step"] for f in funnel][::-1]
-    vals = [f["files"] for f in funnel][::-1]
-    colors = [CRIT] + [BLUE] * (len(vals) - 1)
-    ax.barh(range(len(vals)), vals, color=colors, height=0.6)
-    ax.set_axisbelow(True)
+    labels = [f["step"] for f in funnel]
+    vals = [f["files"] for f in funnel]
+    y = np.arange(len(vals))
+    ax.barh(y, [max(v, 0.9) for v in vals], color=[BLUE] * (len(vals) - 1) + [CRIT], height=0.6)
     ax.set_xscale("log")
-    ax.set_xlim(1, max(vals) * 25)
-    ax.set_yticks(range(len(vals)))
-    ax.set_yticklabels([f"{i}. {l}" for i, l in zip(range(len(vals), 0, -1), labels)], fontsize=9)
+    ax.set_xlim(0.8, max(vals) * 12)
+    ax.set_ylim(len(vals) - 0.4, -0.6)
+    ax.set_yticks(y, [f"{i + 1}. {l}" for i, l in enumerate(labels)], fontsize=9)
     for i, v in enumerate(vals):
-        ax.text(v * 1.15, i, f"{v:,}", va="center", fontsize=10, color=INK, fontweight="bold")
+        ax.text(max(v, 0.9) * 1.15, i, f"{v:,}", va="center", fontsize=10, color=INK, fontweight="bold")
     ax.grid(axis="y", visible=False)
+    ax.set_axisbelow(True)
     ax.set_xlabel("Production files (log scale)")
-    ax.set_title("File level: selection funnel", loc="left", fontsize=10.5)
-    names = sorted(f"{short(r['file_path'])} ({r['nb_owner_24m']})" for r in dec["inactive_owner_files"])
-    lines = [", ".join(names[i:i + 3]) for i in range(0, len(names), 3)]
-    bc = dec["bulk_filter_comparison_with_vs_without"]
-    ax.text(0, -0.12, "Step 6 result (owner inactive > 6 months):\n" + "\n".join(lines), transform=ax.transAxes, fontsize=8.6, color=INK, va="top")
-    ax.text(0, -0.31, f"Ownership counts non-bulk commits (<= 30 Java files). With bulk commits counted, steps 5-6\n"
-            f"would give {bc['confirmed_all_time'][0]} / {bc['owner_inactive'][0]} files: mass refactorings by maintainers dilute the original\n"
-            "author's share. The whole-history check (step 5) follows file renames.", transform=ax.transAxes, fontsize=8.4, color=INK2, va="top")
+    ax.set_title("A · Files: complex core code with one author who has left", loc="left", fontsize=10.5)
+    left = [r for r in dec["complex_core_files"] if r["n_authors"] == 1 and r["all_authors_left"]]
+    note = "; ".join(f"{short(r['file_path'])} ({r['authors']})" for r in left)
+    ax.text(0, -0.2, f"Step 5: {note}", transform=ax.transAxes, fontsize=8.8, color=INK, va="top")
 
-    bf = comp[comp["component_bus_factor"] == 1].sort_values("cog_sum", ascending=True).reset_index(drop=True)
-    inact = ~bf["top_author_active_6m"]
-    cols = np.where(inact, CRIT, BLUE)
-    ax2.barh(range(len(bf)), bf["cog_sum"] + 1, color=cols, height=0.62)
-    ax2.set_axisbelow(True)
-    ax2.set_xscale("log")
-    ax2.set_xlim(1, bf["cog_sum"].max() * 40)
-    ax2.set_yticks(range(len(bf)))
-    ax2.set_yticklabels([p.replace("org.jabref.", "") for p in bf["package"]], fontsize=8.6)
-    for i, r in bf.iterrows():
-        ax2.text(r.cog_sum + 1.6, i, f"{r.top_author} {r.top_author_share * 100:.0f}%" + ("  · inactive" if not r.top_author_active_6m else ""),
-                 va="center", fontsize=8, color=CRIT if not r.top_author_active_6m else INK2,
-                 bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"), zorder=4)
-    p75 = dec["thresholds"]["component_cognitive_sum_p75"]
-    ax2.axvline(p75 + 1, color=INK2, lw=1, ls=(0, (4, 3)), zorder=1)
+    top = pk.head(15).iloc[::-1].reset_index(drop=True)
+    ax2.barh(range(len(top)), top["commits_24m"], color=CRIT, height=0.62)
+    ax2.set_yticks(range(len(top)), [p.replace("org.jabref.", "") for p in top["package"]], fontsize=8.8)
+    for i, r in top.iterrows():
+        ax2.text(r.commits_24m + 0.4, i, f"{r.tf_developers}, left {str(r.last_commit)[:7]}", va="center", fontsize=8.3, color=INK2)
+    ax2.set_xlim(0, top["commits_24m"].max() * 1.75)
     ax2.grid(axis="y", visible=False)
-    ax2.set_xlabel(f"Cognitive Complexity of the package (sum + 1, log scale); dashed line = complex-component threshold P75 = {p75:g}")
-    ax2.set_title(f"Component level: {len(bf)} of {len(comp)} packages have Bus Factor = 1", loc="left", fontsize=10.5)
-    handles = [Patch(color=CRIT, label=f"top author inactive > 6 months ({int(inact.sum())})"),
-               Patch(color=BLUE, label=f"top author still active ({int((~inact).sum())})")]
-    ax2.legend(handles=handles, loc="lower right", fontsize=8.6)
-    fig.suptitle("Task 2.3 · Knowledge loss risk: complex code held by one person", fontsize=12.5, fontweight="bold", color=INK)
-    fig.text(0.5, 0.935, "Component Bus Factor = smallest number of authors covering >= 50% of the package's non-bulk file changes in 24 months "
-             f"(packages with >= {d['dec']['params']['component_min_files']} files, >= {d['dec']['params']['component_min_sloc']} SLOC, "
-             f">= {d['dec']['params']['component_min_changes']} changes). Label = top author and their share.", ha="center", fontsize=9, color=INK2)
-    fig.subplots_adjust(left=0.2, right=0.93, top=0.88, bottom=0.27)
+    ax2.set_axisbelow(True)
+    ax2.set_xlabel("Commits touching the package in the last 24 months")
+    ax2.set_title(f"B · Packages: {dec['packages_truck_factor_1_developer_left']} of {dec['packages']} have truck factor 1 "
+                  "and that developer has left (15 most changed)", loc="left", fontsize=10.5)
+    fig.suptitle("Task 2.3 · Knowledge loss: code whose only author has left", fontsize=12.5, fontweight="bold", color=INK)
+    subtitle(fig, "Authors by Degree of Authorship over the whole history; left = no commit in the last year.", y=0.95)
+    fig.subplots_adjust(left=0.24, right=0.97, top=0.86, bottom=0.2)
     return fig
 
 
@@ -422,15 +366,14 @@ def knowledge_loss(d: dict) -> plt.Figure:
 def evidence_matrix(d: dict) -> plt.Figure:
     cand = d["cand"]
     cols = [
-        ("best_hotspot_rank", "Best\nhotspot rank", True), ("files_in_hotspot_quadrant", "Files in\nhotspot quadr.", False),
-        ("distinct_commits_24m", "Commits\n24m", False), ("cog_sum", "Cognitive\nsum", False), ("max_method_cog", "Max method\nCognitive", False),
-        ("god_classes", "God\nclasses", False), ("shotgun_surgery_files", "Shotgun\nSurgery files", False),
-        ("hidden_coupling_pairs", "Hidden\ncoupling pairs", False), ("knowledge_loss_files", "Bus Factor 1\nfiles (confirmed)", False),
-        ("inactive_owner_files", "Inactive-\nowner files", False), ("duplicated_lines", "Duplicated\nlines (CPD)", False),
-        ("signals_hit", "Signals\nhit (of 5)", False),
+        ("best_median_rank", "Best hotspot\nmedian rank", True), ("distinct_commits_24m", "Commits\n24m", False),
+        ("god_classes", "God\nClasses", False), ("long_methods", "Long\nMethods", False),
+        ("hidden_coupling_pairs", "Hidden\ncoupling pairs", False), ("files_one_author_left", "Files, one author\nwho has left", False),
+        ("tf1_packages_developer_left", "TF-1 packages,\ndeveloper left", False), ("duplicated_lines", "Duplicated\nlines", False),
+        ("signals_hit", "Signals\n(of 5)", False),
     ]
     n = len(cand)
-    fig, ax = plt.subplots(figsize=(16, 0.62 * n + 3))
+    fig, ax = plt.subplots(figsize=(14, 0.5 * n + 2.2))
     ax.set_xlim(0, len(cols))
     ax.set_ylim(n, -1.1)
     ax.axis("off")
@@ -438,30 +381,33 @@ def evidence_matrix(d: dict) -> plt.Figure:
         ax.text(j + 0.5, -0.55, lab, ha="center", va="center", fontsize=8.8, fontweight="bold", color=INK)
     for j, (c, _, invert) in enumerate(cols):
         vals = cand[c].astype(float)
-        rank = (-vals if invert else vals).rank(pct=True, method="max")
+        finite = vals.replace(np.inf, np.nan)
+        rank = (-finite if invert else finite).rank(pct=True, method="max")
         for i, v in enumerate(vals):
-            if v == 0 and not invert:
+            if (v == 0 and not invert) or np.isinf(v):
                 bg, fg = "#f7f7f7", INK2
             else:
-                k = min(int(rank.iloc[i] * (len(SEQ) - 1)), len(SEQ) - 1)
-                k = max(k, 1)
+                k = max(min(int(rank.iloc[i] * (len(SEQ) - 1)), len(SEQ) - 1), 1)
                 bg, fg = SEQ[k], ("white" if k >= 4 else INK)
             ax.add_patch(Rectangle((j + 0.04, i + 0.06), 0.92, 0.88, color=bg, lw=0))
-            ax.text(j + 0.5, i + 0.5, f"{int(v):,}", ha="center", va="center", fontsize=9.5, color=fg, fontweight="bold" if c == "signals_hit" else "normal")
+            txt = "–" if np.isinf(v) else f"{v:,.1f}".rstrip("0").rstrip(".") if invert else f"{int(v):,}"
+            ax.text(j + 0.5, i + 0.5, txt, ha="center", va="center", fontsize=9.3, color=fg,
+                    fontweight="bold" if c == "signals_hit" else "normal")
     for i, r in enumerate(cand.itertuples()):
-        ax.text(-0.08, i + 0.5, f"{r.area}  ({r.files} file{'s' if r.files != 1 else ''}, {r.sloc:,} SLOC)", ha="right", va="center", fontsize=9.5, color=INK)
-    fig.suptitle("Stage 2 → 3 · Evidence matrix: which candidate areas are hit by which Stage 2 signals", fontsize=12.5, fontweight="bold", color=INK, y=0.985)
-    fig.text(0.5, 0.925, "Cells show raw values, shaded by rank among the areas (darker = stronger signal; 'best hotspot rank': lower = darker; grey = zero).\n"
-             "Signals: hotspot (rank <= 10) · change coupling (Shotgun Surgery or hidden pair) · design smell (God class or method Cognitive >= 25) · "
-             "knowledge loss (confirmed BF 1 file) · duplication (CPD).", ha="center", fontsize=8.8, color=INK2, va="top")
-    fig.subplots_adjust(left=0.24, right=0.99, top=0.87, bottom=0.03)
+        ax.text(-0.08, i + 0.5, f"{r.area}  ({r.files} file{'s' if r.files != 1 else ''}, {r.loc:,} LOC)", ha="right",
+                va="center", fontsize=9.3, color=INK)
+    fig.suptitle("Stage 2 → 3 · Evidence matrix: candidate areas and the signals of Stage 2", fontsize=12.5,
+                 fontweight="bold", color=INK, y=0.99)
+    fig.text(0.5, 0.93, "Shading = rank among the areas (darker = stronger; grey = none). Signals: hotspot (top 5) · change "
+             "coupling (hidden pair) · design smell (God Class or Long Method) · knowledge loss (TF-1 package, developer left) · duplication.",
+             ha="center", fontsize=8.6, color=INK2, va="top")
+    fig.subplots_adjust(left=0.27, right=0.99, top=0.86, bottom=0.02)
     return fig
 
 
 FIGURES = [
-    ("01_hotspot_matrix.png", hotspot_matrix),
-    ("05_hotspot_robustness.png", hotspot_robustness),
-    ("06_hotspot_profile.png", hotspot_profile),
+    ("01_complexity_vs_change.png", complexity_vs_change),
+    ("05_hotspot_matrix.png", hotspot_ranking_matrix),
     ("07_coupling_funnel_sensitivity.png", coupling_funnel_sensitivity),
     ("08_coupling_pairs.png", coupling_pairs),
     ("09_knowledge_loss.png", knowledge_loss),

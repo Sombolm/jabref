@@ -12,10 +12,10 @@
 <a class="toc-1" href="#glossary"><span class="n"></span><span class="t">Glossary</span><span class="p">1</span></a>
 <a class="toc-1" href="#1-executive-summary"><span class="n">1</span><span class="t">Executive summary</span><span class="p">2</span></a>
 <a class="toc-1" href="#2-methodology-and-setup"><span class="n">2</span><span class="t">Methodology and setup</span><span class="p">2</span></a>
-<a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">5</span></a>
-<a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">9</span></a>
-<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">13</span></a>
-<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">16</span></a>
+<a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">6</span></a>
+<a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">10</span></a>
+<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">14</span></a>
+<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">17</span></a>
 </div>
 <!-- toc:end -->
 
@@ -84,7 +84,7 @@ Authorship is the exception. Who knows a file depends on who created it, so it i
 
 ### <span class="num">2.2</span> Toolchain and configuration
 
-We chose one primary tool for each analysis category the assignment requires and ran all of them ourselves on the analysed version. Table 3 lists what each tool measured and every setting we chose or changed. Our Python scripts then apply the rules of [section 2.4](#24-methods-and-selection-rules) to these outputs.
+We chose one primary tool for each analysis category the assignment requires and ran all of them ourselves on the analysed version. Table 3 lists what each tool measured and every setting we chose or changed. Our Python scripts then apply the rules of sections 2.4–2.9 to these outputs.
 
 <p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> The tool used for each analysis category, its version, and what we measured with it and how.</p>
 
@@ -101,55 +101,102 @@ We chose one primary tool for each analysis category the assignment requires and
 
 Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded. Authors who appear under several e-mail addresses are merged by GitHub login or full name, which affects 46 people. The coupling and ownership analyses also ignore the 57 bulk commits that touch more than 30 Java files at once: each was made for one mechanical reason, such as a formatter run or the 2025 module split, yet together they account for 7,908 of the 14,447 Java file changes.
 
-### <span class="num">2.4</span> Methods and selection rules
+Root causes are reported only if they are still present in the analysed version; the history serves as their evidence.
 
-Each task asks a question, and each answer depends on where a threshold is set. To keep those thresholds out of our hands, every rule is taken from a published study. Table 4 lists them task by task. The text below it explains the three methods that need more than one line: the rating, the hotspots and the knowledge loss.
+### <span class="num">2.4</span> Thresholds and their sources
 
-<p class="table-caption" id="tab-4" data-title="Methods and selection rules"><strong>Table 4.</strong> The method behind each result, the rule that selects what the report shows, and its source.</p>
+Most results in this report are produced in two steps. First a tool measures something for every method, file or commit. Then a rule decides which of the measured values count as a problem.
 
-| Result | Method | Selection rule | Source |
-| :--- | :--- | :--- | :---: |
-| Overall rating | SIG maintainability model | Model's grade bands, explained below | [1] |
-| Thresholds (Task 1.1) | Benchmark of 100 systems, 70 / 80 / 90% quantiles | McCabe per method 6 / 8 / 14; method size 30 / 44 / 74 lines; fan-in 10 / 22 / 56 | [2] |
-| Long Method (Task 1.2) | Method size | More than 74 lines | [2] |
-| Duplication (Task 1.2) | Identical blocks of 6 or more lines | Share of all code, model's grade bands | [1] |
-| Shotgun Surgery, Feature Envy (Task 1.2) | HIST: methods that change in the same commits | Rules in ≥ 0.8% of commits with confidence ≥ 70%. Shotgun Surgery: a method changes with methods of more than 3 other classes. Feature Envy: a method changes with another class at least 80% more often than with its own | [3] |
-| Hotspots (Task 2.1) | Complex files ranked by number of commits, 18 variants | Best median rank, explained below | [4–6] |
-| Logical coupling (Task 2.2) | Files changed in the same commits | At least 5 shared commits; confidence above 70%, set by the assignment; no direct dependency | [7] |
-| Knowledge loss (Task 2.3) | Degree of Authorship, truck factor | One author who has left, explained below | [8, 9] |
-| Risk (Task 3.3) | Unit-test coverage of the changed code | Below 60% high, 60–80% medium, 80% and above low | [1] |
+Cyclomatic complexity shows how this works. It counts the independent paths through a method: a method without branches has 1, and each `if`, loop or `case` adds one. The number alone does not say whether a method is too complex. For that we need a **threshold**, a value above which the method is reported.
 
-The **overall rating** uses the SIG maintainability model [1]. It grades five properties of the code: volume, complexity per method, duplication, method size and unit-test coverage. Each grade runs from ++ (5) to −− (1).
+The threshold decides the result as much as the measurement does. A threshold of 10 reports many more methods than a threshold of 50. So we did not set any threshold ourselves; each one is taken from a published study.
 
-Complexity and method size are graded by how much of the code lies in risky methods. A method carries moderate, high or very high risk above McCabe 10, 20 and 50. For size the model gives no bands, so we use 30, 44 and 74 lines from [2].
+Most thresholds come from Alves et al. [2]. They measured 100 Java and C# systems and, for each metric, set three thresholds: the values below which 70%, 80% and 90% of the code of those systems lies. For cyclomatic complexity these are 6, 8 and 14. A method above 14 is therefore more complex than the methods that make up 90% of the code in comparable software.
 
-The five grades are then averaged, with equal weights, into analysability, changeability, stability and testability. These four are averaged into the overall rating.
+Some results need more than one threshold, and for those the studies describe a whole procedure. Sections 2.5–2.9 explain these procedures in the order of the tasks. Table 4 lists every rule used in the report, with its source and the section that explains it.
 
-A **hotspot** is code that is complex and changed often [4]. The files above a complexity threshold are ranked by their number of commits.
+<p class="table-caption" id="tab-4" data-title="Rules and their sources"><strong>Table 4.</strong> The rule behind each result of the report and its source; the last column points to the explanation.</p>
 
-Three choices in this definition are open:
-- the complexity measure: Cyclomatic sum, Cognitive sum or lines of code;
-- the threshold: above 70, 80 or 90% of production files;
-- the window: commits of 12 or 24 months.
+| Result | Rule | Source | Explained in |
+| :--- | :--- | :---: | :---: |
+| Overall rating | Five properties of the code graded and averaged | [1] | [2.5](#25-maintainability-rating) |
+| Complex method (Task 1.1) | Cyclomatic complexity above 6, 8 or 14 (three risk levels) | [2] | 2.4 |
+| Long Method (Task 1.2) | More than 74 lines | [2] | 2.4 |
+| Duplicated code (Task 1.2) | Identical blocks of at least 6 lines | [1] | [2.5](#25-maintainability-rating) |
+| Shotgun Surgery, Feature Envy (Task 1.2) | Methods that keep changing together across classes | [3] | [2.6](#26-code-smells-in-the-change-history) |
+| Hotspot (Task 2.1) | The most changed of the complex files | [4–6] | [2.7](#27-hotspots) |
+| Hidden coupling (Task 2.2) | Files that keep changing together without using each other | [7] | [2.8](#28-logical-coupling) |
+| Knowledge at risk (Task 2.3) | Complex central files with one author, who has left | [1, 2, 8, 9] | [2.9](#29-knowledge-loss) |
+| Risk of a refactoring (Task 3.3) | Unit-test coverage below 60% high, 60–80% medium, 80% and above low | [1] | [2.5](#25-maintainability-rating) |
 
-Instead of picking one combination, we compute all 18 rankings, as the uncertainty analysis of a ranking prescribes [5, 6]. The top 5 are the files with the best median rank. Each is shown with the range of ranks it took.
+### <span class="num">2.5</span> Maintainability rating
 
-**Knowledge loss** starts from the question of who knows a file. The Degree of Authorship [8] answers it from the file's history. It grows when a developer creates the file and with each of their changes, and it falls with the changes of others:
+The executive summary rates JabRef with the maintainability model of the Software Improvement Group (SIG) [1], which was built to compare systems with each other. The model looks at five properties of the code:
+- its volume in lines of code;
+- the complexity of its methods;
+- how much of it is duplicated;
+- the size of its methods;
+- how much of it the unit tests cover.
+
+Each property gets one of five grades, from ++ (5) to −− (1). Volume, duplication and coverage are graded directly. Duplication, for example, earns ++ if at most 3% of the code lies in identical blocks of 6 or more lines, and −− above 20%. Coverage earns − between 20% and 60% and o from 60%; the same bands set the risk of a refactoring in Task 3.3.
+
+Complexity and method size are graded in two steps. First every method is placed in one of four risk levels. For complexity the levels start at cyclomatic complexity 11, 21 and 51, as in the model. For size the model gives no values, so we use 31, 45 and 75 lines from [2]. Then the grade follows from the share of the code in each risky level. A system earns −, for example, if at most 50% of its code lies in methods of moderate risk, 15% in high risk and 5% in very high risk.
+
+Finally the model turns the five grades into four qualities of maintainability. Analysability is how easily a fault or the place of a change is found; changeability, how easily a change is made; stability, how rarely a change breaks something; testability, how easily a change is tested. Each quality is the average of the properties that affect it, and the overall rating is the average of the four qualities.
+
+### <span class="num">2.6</span> Code smells in the change history
+
+Two of the smells the assignment requires describe how code changes rather than how it looks. Shotgun Surgery means that one change forces small changes in many classes. Feature Envy means that a method is more interested in another class than in its own. We detect both with HIST [3], which reads them from the commit history.
+
+HIST looks at pairs of methods that are changed in the same commit. It keeps a pair only if it is both frequent and reliable:
+- **support:** the pair is changed together in at least 0.8% of all commits;
+- **confidence:** when the first method changes, the second changes too in at least 70% of cases.
+
+A class has Shotgun Surgery if one of its methods forms such pairs with methods of more than 3 other classes. A method has Feature Envy if it changes together with another class at least 80% more often than with its own class.
+
+### <span class="num">2.7</span> Hotspots
+
+Task 2.1 asks for code that is both complex and changed often. Tornhill [4] calls such code a hotspot and finds it in two steps: select the complex files, then rank them by how often they changed, counted in commits.
+
+Three choices in this procedure are left open:
+- how to measure the complexity of a file: the sum of the cyclomatic complexity of its methods, the sum of their cognitive complexity, or its lines of code;
+- where "complex" starts: above 70%, 80% or 90% of the production files;
+- which commits to count: those of the last 12 or of the last 24 months.
+
+Each choice can change the ranking. Rather than pick one combination, we compute all 3 × 3 × 2 = 18 rankings and see how far each file moves between them. This is the standard check for a ranking that rests on open choices [5, 6].
+
+A file's place in the final top 5 is its median rank: the rank it reaches or beats in half of the 18 rankings. Each file is shown with the best and the worst rank it took.
+
+### <span class="num">2.8</span> Logical coupling
+
+Task 2.2 looks for files that change together although neither uses the other. Support and confidence, introduced in [section 2.6](#26-code-smells-in-the-change-history), are used here for files instead of methods.
+
+Two files count as coupled if both conditions hold:
+- they were changed together in at least 5 commits, the strictest setting Zimmermann et al. [7] tested;
+- one of them was changed in more than 70% of the commits that changed the other, the limit the assignment sets.
+
+A coupled pair is hidden if no import or reference in the code connects the two files.
+
+### <span class="num">2.9</span> Knowledge loss
+
+Task 2.3 asks which complex, central parts of the code depend on a single person. To answer it we must first decide who knows a file. We use the Degree of Authorship (DOA) of Avelino et al. [8]. It gives every developer a score for each file:
 
 <p class="formula">DOA = 3.293 + 1.098·FA + 0.164·DL − 0.321·ln(1 + AC)</p>
 
-FA is 1 for the developer who created the file, DL counts their changes and AC the changes of everyone else. A developer is an author if their DOA is at least 3.293 and above 75% of the file's highest DOA. The Bus Factor of a file is its number of authors.
+FA is 1 for the developer who created the file and 0 for everyone else. DL counts the developer's own changes to the file, and AC the changes made by everyone else. The score grows with creating the file and with every own change, and it falls as others change the file.
 
-For a package, the truck factor is found by removing authors one at a time, the one with most files first, until more than half of the files have no author left [8]. A developer has left the project when their last commit is at least a year older than the newest commit [9].
+A developer is an **author** of a file if their score is at least 3.293 and above 75% of the highest score for that file. The number of authors is the file's **Bus Factor**: a file with one author depends on one person.
 
-Task 2.3 asks for complex core components with a Bus Factor of 1. A file is complex if one of its methods has high complexity risk (McCabe above 20 [1]), and core if more than 22 files depend on it [2].
+The **truck factor** applies the same idea to a package or the whole system. It counts how many developers would have to leave before more than half of the files have no author left. Following [8], it is found by removing the developer with the most files, then the next, until that point is reached.
 
-A **root cause** (Task 3.1) is reported only if it is still present in the analysed version, and it lists the measurements that support it. The scoring rules of Task 3.3 are given in [section 5.1](#51-method).
+A developer counts as having **left** the project if their last commit is at least one year older than the newest commit in the repository. Avelino et al. [9] compared periods from 3 to 24 months and found one year the most reliable.
 
-### <span class="num">2.5</span> Limitations
+Task 2.3 itself asks about complex core components with a Bus Factor of 1. A file counts as complex if one of its methods has high complexity risk, that is cyclomatic complexity above 20 [1]. It counts as core if more than 22 other files depend on it, the 80% threshold of [2].
+
+### <span class="num">2.10</span> Limitations
 
 - The root causes are probable rather than proven. The process causes rest on commit data alone.
-- The rating model's bands come from its authors' experience, and its method-size bands from another study [2].
+- The rating model's grade bands come from its authors' experience, and its method-size levels from another study [2].
 - HIST identifies a method by its signature, so a renamed method starts a new history.
 - Coverage counts unit tests only: suites that need a network or a database were not run, and `LocalizationConsistencyTest` was excluded after it deadlocked on the audit machine.
 - CK computes fan-in per module, so it misses references through interfaces from other modules.

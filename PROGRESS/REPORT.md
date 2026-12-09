@@ -74,11 +74,9 @@ Sections 3â€“5 follow the Stage and Task numbering of the assignment (Tasks 1.1â
 
 ### <span class="num">2.1</span> Scope
 
-**What was analysed.** The audit covers the public JabRef repository (`github.com/JabRef/jabref`) as it stood on **18 November 2026**, at commit `454ee66`. Every static measurement in this report describes this version of the code, and every root cause is checked against it.
+The audit covers the public JabRef repository (`github.com/JabRef/jabref`) as it stood on **18 November 2026**, at commit `454ee66`. Every static measurement in this report describes this version of the code, and every root cause is checked against it. The repository holds 4,073 files with 446,248 lines of source code (SLOC, counted by `scc`), 72% of them Java. The analysis concentrates on the **production code: 2,291 Java files with 208,262 SLOC**. Almost all of it lies in two of the 7 Gradle modules: `jablib`, the logic and data model, and `jabgui`, the user interface. The tests add 966 files and 112,603 SLOC, about half a line of test code for every line of production code.
 
-**How large it is.** The repository holds 4,073 files with 446,248 lines of source code (SLOC, counted by `scc`), 72% of them Java. The analysis concentrates on the **production code: 2,291 Java files with 208,262 SLOC**. Almost all of it lies in two of the 7 Gradle modules: `jablib`, the logic and data model, and `jabgui`, the user interface. The tests add 966 files and 112,603 SLOC, about half a line of test code for every line of production code.
-
-**Which history was analysed.** The analysis of change frequency, ownership and coupling covers the **two years before that version, from 18 November 2024 to 18 November 2026**. In that period 4,330 commits were made, merges not counted. Bots wrote 1,352 of them and are excluded, which leaves **2,978 commits by 360 people**.
+The analysis of change frequency, ownership and coupling covers the **two years before that version, from 18 November 2024 to 18 November 2026**. In that period 4,330 commits were made, merges not counted. Bots wrote 1,352 of them and are excluded, which leaves **2,978 commits by 360 people**.
 
 ### <span class="num">2.2</span> Toolchain and configuration
 

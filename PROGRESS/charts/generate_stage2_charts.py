@@ -445,7 +445,7 @@ def evidence_matrix(d: dict) -> plt.Figure:
             ax.text(j + 0.5, i + 0.5, f"{int(v):,}", ha="center", va="center", fontsize=9.5, color=fg, fontweight="bold" if c == "signals_hit" else "normal")
     for i, r in enumerate(cand.itertuples()):
         ax.text(-0.08, i + 0.5, f"{r.area}  ({r.files} file{'s' if r.files != 1 else ''}, {r.sloc:,} SLOC)", ha="right", va="center", fontsize=9.5, color=INK)
-    fig.suptitle("Bridge to Stage 3 · Evidence matrix: which candidate areas are hit by which Stage 2 signals", fontsize=12.5, fontweight="bold", color=INK, y=0.985)
+    fig.suptitle("Stage 2 → 3 · Evidence matrix: which candidate areas are hit by which Stage 2 signals", fontsize=12.5, fontweight="bold", color=INK, y=0.985)
     fig.text(0.5, 0.925, "Cells show raw values, shaded by rank among the areas (darker = stronger signal; 'best hotspot rank': lower = darker; grey = zero).\n"
              "Signals: hotspot (rank <= 10) · change coupling (Shotgun Surgery or hidden pair) · design smell (God class or method Cognitive >= 25) · "
              "knowledge loss (confirmed BF 1 file) · duplication (CPD).", ha="center", fontsize=8.8, color=INK2, va="top")

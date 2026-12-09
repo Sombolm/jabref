@@ -288,7 +288,7 @@
         ]
       },
       "language server (jabls)": {
-        "classes": 20,
+        "classes": 18,
         "with_name_matched_test": 2,
         "sloc_in_tested_classes_share": 0.12,
         "cognitive_in_untested_classes": 119,

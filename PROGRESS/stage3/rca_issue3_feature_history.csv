@@ -1,5 +1,5 @@
 feature,production_files,test_files,dev_doc,human_commits,authors,first_commit,owner,owner_share_of_added_lines,owner_commits,owner_last_commit,two_largest_commits_share_of_added_lines,commits_by_others_after_owner_left,lines_added_by_others_after_owner_left,median_lines_per_later_commit
 guided walkthrough,42,10,docs/code-howtos/walkthrough.md,34,11,2025-07-03,Yubo Cao,0.903,8,2025-08-30,0.793,26,715,3.5
 welcome tab / quick settings,18,3,,42,16,2025-08-03,Yubo Cao,0.783,7,2025-10-20,0.742,34,563,7.0
-language server (jabls),20,2,,28,10,2025-08-01,Philip,0.952,10,2025-12-24,0.511,12,69,5.0
+language server (jabls),18,2,,28,10,2025-08-01,Philip,0.952,10,2025-12-24,0.511,12,69,5.0
 CAYW picker GUI (jabsrv),7,3,,11,6,2025-07-01,Philip,0.78,3,2025-07-11,0.817,6,127,3.5

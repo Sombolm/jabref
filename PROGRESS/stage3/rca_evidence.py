@@ -392,6 +392,9 @@ FEATURES = {
 }
 
 
+DESCRIPTORS = {"module-info.java", "package-info.java"}
+
+
 def issue3(resolver) -> dict:
     rows, detail = [], {}
     for name, (src, test, doc) in FEATURES.items():
@@ -413,8 +416,9 @@ def issue3(resolver) -> dict:
         own = df[df.a == owner]
         after = df[df.d > own.d.max()]
         biggest = df.sort_values("ins", ascending=False).head(2)
-        prod_files = len(list((REPO / src).rglob("*.java")))
-        test_files = len(list((REPO / test).rglob("*.java"))) if (REPO / test).exists() else 0
+        # application code only: module / package descriptors are not counted (same rule as Stage 1)
+        prod_files = len([f for f in (REPO / src).rglob("*.java") if f.name not in DESCRIPTORS])
+        test_files = len([f for f in (REPO / test).rglob("*.java") if f.name not in DESCRIPTORS]) if (REPO / test).exists() else 0
         rows.append({
             "feature": name,
             "production_files": prod_files,

@@ -247,12 +247,17 @@ FEATURES = {
 }
 
 
+DESCRIPTORS = {"module-info.java", "package-info.java"}
+
+
 def orphaned() -> dict:
     m = pd.read_csv(STAGE1 / "stage1_master_java_metrics.csv").set_index("file_path")
     rows, summary = [], {}
     for feat, (src, test) in FEATURES.items():
         tests = {p.stem for p in (REPO / test).rglob("*Test.java")}
         for p in sorted((REPO / src).rglob("*.java")):
+            if p.name in DESCRIPTORS:  # module / package descriptors are not application code (same rule as Stage 1)
+                continue
             rel = p.relative_to(REPO).as_posix()
             r = m.loc[rel] if rel in m.index else None
             rows.append({"feature": feat, "class": p.stem, "file": rel,
@@ -319,7 +324,7 @@ def catalog(p: dict, g: dict, o: dict) -> pd.DataFrame:
          "Share of hub commits that are other features' work",
          f"{act['feature_share']:.0%} ({act['feature_work']} of {act['commits']}, finished reset/import series excluded)", "near 0 for migrated groups",
          "Round-trip test per group (store -> import -> equal; reset -> defaults); stored key names unchanged"),
-        ("R1.2", "#1", "Inject the settings group a class needs, not the whole preferences object",
+        ("R1.2", "#1", "Inject only the settings group a class needs",
          "Interface Segregation: narrow constructor parameters (extend the logic layer's convention to the GUI)", "2",
          f"{c['files']} consumers: {c['read_0_groups']} read no group (pass-through), {c['read_1_or_2_groups']} read 1-2; "
          f"GUI: {gui_inj.get('whole object only', 0)} files take the whole object vs {gui_inj.get('group only', 0)} a group; "
@@ -327,7 +332,7 @@ def catalog(p: dict, g: dict, o: dict) -> pd.DataFrame:
          "Consumers that receive the whole object but read <= 2 groups", f"{c['read_0_groups'] + c['read_1_or_2_groups']} of {c['files']}",
          f"only composition roots ({c['read_6_or_more_groups']} files read >= 6 groups)",
          "ArchUnit rule (freeze) on new whole-object dependencies; existing unit tests of the touched classes"),
-        ("R1.3", "#1", "Compose GUI and CLI preferences instead of inheriting",
+        ("R1.3", "#1", "Compose GUI and CLI preferences by delegation",
          "Replace Inheritance with Delegation", "2",
          f"JabRefGuiPreferences extends JabRefCliPreferences ({gui['lines']:,} lines); {act['also_change_gui_hub_share']:.0%} of CLI-hub commits "
          f"({act['also_change_gui_hub']} of {act['commits']}, series excluded) also change the GUI hub",

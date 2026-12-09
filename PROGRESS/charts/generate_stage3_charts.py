@@ -95,7 +95,7 @@ def preferences_injection(d: dict) -> plt.Figure:
     b.annotate("composition roots\n(JabRefGUI, LibraryTab, ...)", xy=(6, vals[-1] + 7), xytext=(4.75, max(vals) * 0.5), fontsize=9, color=INK2,
                arrowprops={"arrowstyle": "-", "color": AXIS, "lw": 1})
 
-    fig.suptitle("R1.2 · The logic layer already injects settings groups; the GUI passes the whole preferences object around",
+    fig.suptitle("Task 3.2 · R1.2: The logic layer already injects settings groups; the GUI passes the whole preferences object around",
                  fontsize=12.5, fontweight="bold", color=INK, y=1.02)
     fig.text(0.5, 0.955, f"Median consumer reads 1 group; {cons['read_0_groups'] + cons['read_1_or_2_groups']} of {cons['files']} read at most 2. "
              "Reads are counted by method name, so the numbers are an upper bound.", ha="center", fontsize=9.5, color=INK2)
@@ -146,7 +146,7 @@ def coverage_risk(d: dict) -> plt.Figure:
     b.set_axisbelow(True)
     b.set_xlabel("Line coverage of the classes the refactoring changes")
     b.set_title("B · Risk: how well the changed code is protected\n(refactorings that change production code)", loc="left")
-    fig.suptitle("3.3 · Unit-test coverage decides the risk of each refactoring",
+    fig.suptitle("Task 3.3 · Unit-test coverage decides the risk of each refactoring",
                  fontsize=12.5, fontweight="bold", color=INK, y=1.02)
     fig.text(0.5, 0.955, "Risk rule: high < 30% < medium < 60% <= low; a user-visible behaviour that must be decided raises risk to at least medium. "
              "Unit tests only (no fetcher / database suites).", ha="center", fontsize=9.5, color=INK2)
@@ -186,7 +186,7 @@ def prioritization_matrix(d: dict) -> plt.Figure:
     ax.grid(False)
     handles = [plt.Line2D([], [], marker="o", ls="", markersize=10, color=RISK_COLORS[k]) for k in (1, 2, 3)]
     ax.legend(handles, [f"risk {RISK_NAMES[k]}" for k in (1, 2, 3)], loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3)
-    fig.suptitle("3.3 · Prioritisation: cost vs. impact, coloured by risk (unit-test coverage of the changed code)",
+    fig.suptitle("Task 3.3 · Prioritisation: cost vs. impact, coloured by risk (unit-test coverage of the changed code)",
                  fontsize=12.5, fontweight="bold", color=INK, y=0.99)
     fig.text(0.5, 0.935, "Scores follow the written rules in prioritization.py / SUMMARY 3.3. Within a cell, items are ordered by priority rank.",
              ha="center", fontsize=9.5, color=INK2)
@@ -231,7 +231,7 @@ def git_pull_protocol(d: dict) -> plt.Figure:
             ax.scatter([j + 0.5], [i + 0.5], s=620, color=col, zorder=2, linewidths=0)
             ax.text(j + 0.5, i + 0.5, f"{int(v)}", ha="center", va="center", fontsize=10.5, color="white", fontweight="bold", zorder=3)
     ax.plot([-1.9, len(SITE_ORDER)], [-0.15, -0.15], color=GRID, lw=1)
-    fig.suptitle("R2.1 · The pull protocol is assembled three times in the UI layer, and not in the same order",
+    fig.suptitle("Task 3.2 · R2.1: The pull protocol is assembled three times in the UI layer, and not in the same order",
                  fontsize=12.5, fontweight="bold", color=INK, y=0.995)
     fig.text(0.5, 0.935,
              "Numbers give the order in which each flow runs the step (helper methods inlined at their call). Orange: the manual pull applies the\n"

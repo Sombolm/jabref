@@ -140,15 +140,16 @@ JUDGEMENT = {
              "encodes the absent authors' knowledge (jabls 2 of 20 classes tested)",
              "language server keeps working for editor users"),
     "R3.3": (1, 1, 1, "2 files", "326 duplicated lines -> 0", "internal"),
-    "R3.4": (1, 2, 1, "PR template change", "prevents new orphaned features", "internal"),
+    "R3.4": (1, 2, 1, "PR template change + switching the existing coverage job back on",
+             "prevents new orphaned features; makes coverage of new code visible", "internal"),
 }
 SHORT = {
-    "R1.1": "Preference groups move to their features", "R1.2": "Inject a group, not the whole object",
+    "R1.1": "Preference groups move to their features", "R1.2": "Inject only the needed group",
     "R1.3": "GUI preferences by delegation", "R2.1": "Pull use case in the logic layer",
     "R2.2": "One Git failure mapping", "R2.3": "Shared action preconditions",
     "R2.4": "ArchUnit rule for gui.git", "R3.1": "Named owners + CODEOWNERS",
     "R3.2": "Characterisation tests + how-to", "R3.3": "Remove the PanelStep / TooltipStep clone",
-    "R3.4": "PR checklist for new features",
+    "R3.4": "PR checklist + coverage in CI",
 }
 NO_CODE = {"R2.4": "adds a test rule", "R3.1": "process change", "R3.2": "adds tests and docs", "R3.4": "process change"}
 DECISION_NEEDED = {"R2.1": "order of 'apply automatic changes' vs. 'resolve conflicts' must be decided (it differs today)"}

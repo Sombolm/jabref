@@ -392,7 +392,7 @@
       },
       {
         "feature": "language server (jabls)",
-        "production_files": 20,
+        "production_files": 18,
         "test_files": 2,
         "dev_doc": "",
         "human_commits": 28,

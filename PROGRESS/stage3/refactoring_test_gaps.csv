@@ -46,8 +46,6 @@ language server (jabls),DefinitionProviderFactory,jabls/src/main/java/org/jabref
 language server (jabls),LatexDefinitionProvider,jabls/src/main/java/org/jabref/languageserver/util/definition/LatexDefinitionProvider.java,39,2,2,False
 language server (jabls),BibtexWorkspaceService,jabls/src/main/java/org/jabref/languageserver/BibtexWorkspaceService.java,37,1,1,False
 language server (jabls),LspClientHandler,jabls/src/main/java/org/jabref/languageserver/LspClientHandler.java,96,1,1,False
-language server (jabls),module-info,jabls/src/main/java/module-info.java,15,0,0,False
-language server (jabls),package-info,jabls/src/main/java/org/jabref/languageserver/controller/package-info.java,1,0,0,False
 language server (jabls),MarkdownDefinitionProvider,jabls/src/main/java/org/jabref/languageserver/util/definition/MarkdownDefinitionProvider.java,12,0,0,False
 welcome tab / quick settings,WelcomeTab,jabgui/src/main/java/org/jabref/gui/welcome/WelcomeTab.java,368,18,6,False
 welcome tab / quick settings,PushApplicationDialogViewModel,jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/viewmodel/PushApplicationDialogViewModel.java,138,9,4,False

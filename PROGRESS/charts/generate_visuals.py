@@ -27,6 +27,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 STAGE1_DIR = REPO_ROOT / "PROGRESS" / "stage1"
 STAGE2_DIR = REPO_ROOT / "PROGRESS" / "stage2"
 CHARTS_DIR = Path(__file__).resolve().parent
+REPORT_DIR = CHARTS_DIR / "report"  # chart variants without title block, used by REPORT.md
 
 
 
@@ -166,15 +167,32 @@ def main() -> None:
     figs.sort(key=lambda nf: order[nf[0]])
 
     pdf_path = CHARTS_DIR / "jabref_audit_charts.pdf"
+    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    report_only = dict(generate_stage2_charts.build_report_only() + generate_stage3_charts.build_report_only())
     with PdfPages(pdf_path) as pdf:
         for fname, fig in figs:
             out_png = CHARTS_DIR / fname
             fig.savefig(out_png, bbox_inches="tight", facecolor="white")
             pdf.savefig(fig, bbox_inches="tight", facecolor="white")
+            save_report_variant(report_only.pop(fname, fig), REPORT_DIR / fname)
             plt.close(fig)
             print(f"Saved {out_png}")
 
-    print(f"Saved combined PDF: {pdf_path} ({len(figs)} pages)")
+    print(f"Saved combined PDF: {pdf_path} ({len(figs)} pages); report variants in {REPORT_DIR}")
+
+
+def save_report_variant(fig: plt.Figure, path: Path) -> None:
+    """Save the figure for REPORT.md without its title block: the report's caption carries the title, and
+    'bbox_inches=tight' then crops the space the title took. Texts below the axes (legends, notes) stay."""
+    top = max((ax.get_position().y1 for ax in fig.axes), default=1.0)
+    hidden = [fig._suptitle] if fig._suptitle is not None and fig._suptitle.get_visible() else []
+    hidden += [t for t in fig.texts if t.get_visible() and t.get_position()[1] > top]
+    for t in hidden:
+        t.set_visible(False)
+    fig.savefig(path, bbox_inches="tight", facecolor="white")
+    for t in hidden:
+        t.set_visible(True)
+    plt.close(fig)
 
 
 if __name__ == "__main__":

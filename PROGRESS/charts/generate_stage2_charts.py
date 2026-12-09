@@ -298,13 +298,17 @@ def coupling_funnel_sensitivity(d: dict) -> plt.Figure:
     return fig
 
 
-def coupling_pairs(d: dict) -> plt.Figure:
-    """Dumbbell per pair: confidence in both directions vs the 70% rule; hidden pairs first."""
+def coupling_pairs(d: dict, hidden_only: bool = False) -> plt.Figure:
+    """Dumbbell per pair: confidence in both directions vs the 70% rule; hidden pairs first.
+    hidden_only: the report version, which shows the 10 reported pairs only."""
     c = d["coupling"]
     c = c[~c["is_module_info"]].copy()
     c["lo"] = c[["confidence_a_to_b", "confidence_b_to_a"]].min(axis=1)
     c["hi"] = c[["confidence_a_to_b", "confidence_b_to_a"]].max(axis=1)
     c["hidden"] = ~c["has_direct_dep"]
+    n_all = len(c)
+    if hidden_only:
+        c = c[c["hidden"]]
     c = c.sort_values(["hidden", "shared_commits", "hi"], ascending=[False, False, False]).reset_index(drop=True)
     n_hidden = int(c["hidden"].sum())
     rows = []
@@ -333,9 +337,10 @@ def coupling_pairs(d: dict) -> plt.Figure:
         ax.text(1.015, y, why, ha="left", va="center", fontsize=8.5, color=INK if r.hidden else INK2, transform=ax.get_yaxis_transform())
     ax.text(-0.015, -0.9, f"HIDDEN COUPLING ({n_hidden} pairs): reported", ha="right", fontsize=9.5, fontweight="bold", color=BLUE,
             transform=ax.get_yaxis_transform())
-    ax.text(-0.015, n_hidden + 0.35, f"EXPLAINED BY A DIRECT DEPENDENCY ({len(c) - n_hidden} pairs): excluded", ha="right", fontsize=9.5,
-            fontweight="bold", color=INK2, transform=ax.get_yaxis_transform())
-    ax.axhline(n_hidden + 0.1, color=AXIS, lw=0.8)
+    if not hidden_only:
+        ax.text(-0.015, n_hidden + 0.35, f"EXPLAINED BY A DIRECT DEPENDENCY ({len(c) - n_hidden} pairs): excluded", ha="right",
+                fontsize=9.5, fontweight="bold", color=INK2, transform=ax.get_yaxis_transform())
+        ax.axhline(n_hidden + 0.1, color=AXIS, lw=0.8)
     ax.set_yticks([])
     ax.grid(axis="y", visible=False)
     ax.spines["left"].set_visible(False)
@@ -343,7 +348,7 @@ def coupling_pairs(d: dict) -> plt.Figure:
     ax.set_xticklabels(["0%", "20%", "40%", "60%", "70%", "80%", "100%"])
     ax.set_xlabel("Co-change confidence = shared commits / commits of the file  (filled dot = stronger direction, hollow = weaker)")
     dec = d["dec"]["task_2_2"]
-    fig.suptitle(f"Task 2.2 · All {len(c)} production pairs with > 70% co-change (>= 5 shared commits): {n_hidden} have no direct static dependency",
+    fig.suptitle(f"Task 2.2 · All {n_all} production pairs with > 70% co-change (>= 5 shared commits): {n_hidden} have no direct static dependency",
                  fontsize=12.5, fontweight="bold", color=INK)
     fig.text(0.5, 0.945, f"A pair qualifies when either direction exceeds 70%. {dec['cross_module_hidden_pairs']} hidden pairs cross a module "
              "boundary (orange tag). Indirect link = two-hop static path or shared dependency, found in the import graph.",
@@ -468,6 +473,12 @@ def build_all() -> list[tuple[str, plt.Figure]]:
     style()
     d = load()
     return [(name, fn(d)) for name, fn in FIGURES]
+
+
+def build_report_only() -> list[tuple[str, plt.Figure]]:
+    """Figures that the report shows in a shorter form than the chart collection."""
+    style()
+    return [("08_coupling_pairs.png", coupling_pairs(load(), hidden_only=True))]
 
 
 def main() -> None:

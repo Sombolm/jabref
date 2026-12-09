@@ -102,11 +102,14 @@ def preferences_injection(d: dict) -> plt.Figure:
     return fig
 
 
-def coverage_risk(d: dict) -> plt.Figure:
+def coverage_risk(d: dict, panel_b: bool = True) -> plt.Figure:
     pr = d["prio"]
     areas = d["prio_json"]["area_line_coverage"]
     mods = d["prio_json"]["module_line_coverage"]
-    fig, (a, b) = plt.subplots(1, 2, figsize=(15, 6), gridspec_kw={"width_ratios": [1, 1], "wspace": 0.62})
+    if panel_b:
+        fig, (a, b) = plt.subplots(1, 2, figsize=(15, 6), gridspec_kw={"width_ratios": [1, 1], "wspace": 0.62})
+    else:  # report version: panel A only (panel B repeats the risk column of the ranking table)
+        fig, a = plt.subplots(figsize=(9, 3.6))
 
     # A: coverage of the areas behind the three issues, with the module averages as reference
     names = list(areas.keys())
@@ -126,7 +129,10 @@ def coverage_risk(d: dict) -> plt.Figure:
     a.grid(axis="y", visible=False)
     a.set_axisbelow(True)
     a.set_xlabel("Line coverage by unit tests (JaCoCo)")
-    a.set_title("A · Coverage of the code behind the three issues\n(dashed: module averages)", loc="left")
+    if panel_b:
+        a.set_title("A · Coverage of the code behind the three issues\n(dashed: module averages)", loc="left")
+    if not panel_b:
+        return fig
 
     # B: coverage of the code each refactoring changes, against the risk thresholds
     sub = pr[pr.touched_line_coverage.notna()].sort_values("touched_line_coverage")
@@ -159,38 +165,45 @@ def short_title(s: str, n: int = 46) -> str:
 
 def prioritization_matrix(d: dict) -> plt.Figure:
     pr = d["prio"]
-    fig, ax = plt.subplots(figsize=(13, 7))
+    fig, ax = plt.subplots(figsize=(12, 5.6))
     ax.set_xlim(0.5, 3.5)
-    ax.set_ylim(0.5, 3.5)
-    zones = [((0.5, 1.5), (1.5, 3.5), "QUICK WINS", "#eef6ff"), ((1.5, 3.5), (1.5, 3.5), "STRATEGIC", "#f6f6f6"),
-             ((0.5, 1.5), (0.5, 1.5), "FILL-INS", "white"), ((1.5, 3.5), (0.5, 1.5), "LATER", "white")]
+    ax.set_ylim(2.5, 6.5)
+    # value = technical (how often the code is touched) + business (how much it slows feature delivery), 2-6
+    zones = [((0.5, 1.5), (2.5, 6.5), "COST S: QUICK WIN (low risk) or FILL-IN", "#eef6ff"),
+             ((1.5, 3.5), (3.5, 6.5), "STRATEGIC (value >= 4)", "#f6f6f6"),
+             ((1.5, 3.5), (2.5, 3.5), "LATER", "white")]
     for (x0, x1), (y0, y1), lab, col in zones:
         ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, color=col, zorder=0, lw=0))
-        ax.text(x0 + 0.04, y1 - 0.06, lab, fontsize=10, fontweight="bold", color=INK2, va="top", zorder=1)
+        ax.text(x0 + 0.04, y1 - 0.08, lab, fontsize=9.5, fontweight="bold", color=INK2, va="top", zorder=1)
     ax.axvline(1.5, color=AXIS, lw=1)
-    ax.axhline(1.5, color=AXIS, lw=1)
+    ax.plot([1.5, 3.5], [3.5, 3.5], color=AXIS, lw=1)
     cells = {}
     for r in pr.itertuples():
-        cells.setdefault((r.cost, r.impact), []).append(r)
+        cells.setdefault((r.cost, r.value), []).append(r)
     for (cx, cy), items in cells.items():
         n = len(items)
         for k, r in enumerate(sorted(items, key=lambda r: r.priority_rank)):
             dy = (k - (n - 1) / 2) * 0.2
-            x, y = cx - 0.4, cy - dy
-            ax.scatter([x], [y], s=150, color=RISK_COLORS[int(r.risk)], zorder=3, edgecolors="white", linewidths=1.5)
-            ax.text(x + 0.07, y, f"{r.id}  {r.short_name}", va="center", fontsize=9.2, color=INK, zorder=4)
+            x, y = cx - 0.42, cy - dy - (0.12 if n == 1 else 0)
+            qw = r.quadrant == "Quick win"
+            ax.scatter([x], [y], s=330 if qw else 150, marker="*" if qw else "o", color=RISK_COLORS[int(r.risk)],
+                       zorder=3, edgecolors="white", linewidths=1.0 if qw else 1.5)
+            ax.text(x + 0.07, y, f"{r.id}  {r.short_name}", va="center", fontsize=9.2, color=INK, zorder=4,
+                    fontweight="bold" if qw else "normal")
     ax.set_xticks([1, 2, 3], ["S\n<= 5 files, one PR", "M\n6-30 files or cross-module API", "L\n> 30 files, many PRs"])
-    ax.set_yticks([1, 2, 3], ["1 local /\ninternal", "2 removes a cause\nbehind a Stage 2 signal /\nuser-visible", "3 #1 hotspot's churn /\nuser data or\nfirst-run experience"])
+    ax.set_yticks([3, 4, 5, 6], ["3", "4", "5", "6"])
     ax.set_xlabel("Cost (effort)")
-    ax.set_ylabel("Impact: higher of technical and business")
+    ax.set_ylabel("Value = technical + business impact\n(how often touched + how much it slows delivery)")
     ax.grid(False)
     handles = [plt.Line2D([], [], marker="o", ls="", markersize=10, color=RISK_COLORS[k]) for k in (1, 2, 3)]
-    ax.legend(handles, [f"risk {RISK_NAMES[k]}" for k in (1, 2, 3)], loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3)
-    fig.suptitle("Task 3.3 · Prioritisation: cost vs. impact, coloured by risk (unit-test coverage of the changed code)",
+    handles.append(plt.Line2D([], [], marker="*", ls="", markersize=15, color=RISK_COLORS[1]))
+    ax.legend(handles, [f"risk {RISK_NAMES[k]}" for k in (1, 2, 3)] + ["quick win (cost S, risk low)"], loc="upper center",
+              bbox_to_anchor=(0.5, -0.2), ncol=4)
+    fig.suptitle("Task 3.3 · Prioritisation: cost vs. value, coloured by risk (unit-test coverage of the changed code)",
                  fontsize=12.5, fontweight="bold", color=INK, y=0.99)
     fig.text(0.5, 0.935, "Scores follow the written rules in prioritization.py / SUMMARY 3.3. Within a cell, items are ordered by priority rank.",
              ha="center", fontsize=9.5, color=INK2)
-    fig.subplots_adjust(top=0.9, bottom=0.2, left=0.15, right=0.98)
+    fig.subplots_adjust(top=0.88, bottom=0.22, left=0.12, right=0.98)
     return fig
 
 
@@ -253,6 +266,13 @@ def build_all() -> list[tuple[str, plt.Figure]]:
     style()
     d = load()
     return [(name, fn(d)) for name, fn in FIGURES if "prio" in d or name < "13"]
+
+
+def build_report_only() -> list[tuple[str, plt.Figure]]:
+    """Figures that the report shows in a shorter form than the chart collection."""
+    style()
+    d = load()
+    return [("13_coverage_risk.png", coverage_risk(d, panel_b=False))] if "prio" in d else []
 
 
 def main() -> None:

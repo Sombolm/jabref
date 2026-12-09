@@ -348,80 +348,79 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 - **Same symptoms, partly different causes.** `JabRefFrame` accretes features like the preferences hub, so the idea of [R1.1](#r1-1) (features register, the central class iterates) carries over to menus and actions. `LibraryTab` also needs narrower interfaces for its 58 consumers (the idea of [R1.2](#r1-2)). `CitationRelationsTab` needs no refactoring now.
 - **Latent debt in the import path.** `ImportHandler` (hotspot #6, robust 6/6, a method with Cognitive 72) is the next candidate after the three issues. The legacy parsers (`RisImporter`, `RTFChars`, `BstNameFormatter`) are complex but change rarely (5–9 commits in 24 months): refactor them when a change touches them.
 
-## <span class="num">5</span> Prioritised roadmap
+## <span class="num">5</span> Prioritised roadmap (Task 3.3)
 
 ### <span class="num">5.1</span> Method
 
-Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 9](#tab-9)). **Risk is measured**: the unit-test line coverage of the classes the refactoring changes. **Cost and impact are judgements** against the written rules; every reason is recorded in `stage3/prioritization.csv`.
+Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](#tab-10)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
 
-<p class="table-caption" id="tab-9" data-title="Scoring rules"><strong>Table 9.</strong> Rules for scoring the cost, risk and impact of each refactoring.</p>
+<p class="table-caption" id="tab-10" data-title="Scoring rules"><strong>Table 10.</strong> Rules for scoring cost, risk and impact.</p>
 
 | Score | 1 | 2 | 3 |
 | :--- | :--- | :--- | :--- |
 | **Cost** | S: ≤ 5 production files, one pull request | M: 6–30 files, an API change between modules, or a new test suite for ~10 classes | L: > 30 files or many pull requests |
 | **Risk** (measured) | low: process or test-only change, or ≥ 60% coverage | medium: 30–60%, or a user-visible behaviour must be decided | high: < 30% |
-| **Technical impact** | local: one class or duplicate | removes a cause behind a Stage 2 signal | removes the cause of most of the #1 hotspot's commits |
-| **Business impact** | internal only | user-visible: messages, consistent behaviour, safe evolution of a visible feature | user data correctness or every new user's first run |
+| **Technical impact**: how often the team touches the code (measured) | less than monthly: < 24 commits in 24 months to the code the item changes or protects | monthly to weekly: 24–103 commits | weekly or more: ≥ 104 commits |
+| **Business impact**: how much it slows feature delivery | does not slow feature work | some feature changes need extra work: the same change in two places or modules, no knowledgeable reviewer, or behaviour to be worked out first | most feature work in the area has to edit this code (≥ 50% of its commits are other features' work) |
 
-**Quadrants** use impact = max(technical, business): **Quick win** = cost S and impact ≥ 2; **Strategic** = cost M/L and impact ≥ 2; **Fill-in** = cost S and impact 1 (do when touching the code); **Later** = cost M/L and impact 1. Risk decides what has to exist before the change, and so the wave.
+**Value** = technical + business impact (2–6). **Quick win** = cost S, risk low and value ≥ 3 (low risk, immediate value); **Strategic** = value ≥ 4 otherwise; **Fill-in** = cost S, value 3 or not low-risk (done in the pull request that touches the same code); **Later** = cost M/L and value ≤ 3.
 
-### <span class="num">5.2</span> Result
+### <span class="num">5.2</span> Issues ranked
 
-[Figure 12](#fig-12) places the 11 refactorings in the quadrants of [section 5.1](#51-method); [Table 10](#tab-10) ranks them.
+<p class="table-caption" id="tab-11" data-title="Issues ranked"><strong>Table 11.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
 
-<figure id="fig-12" data-title="Prioritisation matrix: cost, impact and risk">
+| Priority | Issue | Commits 24m | Slows delivery because | Coverage | Fix cost | Value |
+| :---: | :--- | ---: | :--- | :---: | :---: | :---: |
+| 1 | [#1 Preferences subsystem](#41-issue-1-preferences-subsystem-cost-of-change) | 258 | 91% of hub commits are other features' work: a new setting means editing the hub, in two modules | 19% | L | 6 |
+| 2 | [#3 Orphaned features](#43-issue-3-orphaned-features-knowledge-loss) | 97 | changes have no knowledgeable reviewer; changes by others stay small | 14% | M | 4 |
+| 3 | [#2 Git integration](#42-issue-2-git-integration-hidden-coupling) | 50 | a pull-protocol change is made in 3 UI flows and across the module boundary | 26% | M | 4 |
 
-![Prioritisation matrix](./charts/14_prioritization_matrix.png)
+Issue #1 comes first on both criteria: its code is touched weekly and most of that work belongs to other features. Issues #3 and #2 tie on value; #3 ranks higher because the team touches it twice as often and its first steps are cheap and safe. Issue #2 carries the only user-visible defect (a cancelled manual pull leaves changes in the library); a team that weighs this higher can swap ranks 2 and 3 without changing the waves.
 
-<figcaption><strong>Figure 12.</strong> Cost × impact quadrants; the colour gives the risk from the coverage of the changed code.</figcaption>
+### <span class="num">5.3</span> Refactorings ranked
+
+<figure id="fig-9" data-title="Prioritisation matrix: cost, value and risk">
+
+![Prioritisation matrix](./charts/report/14_prioritization_matrix.png)
+
+<figcaption><strong>Figure 9.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
 </figure>
 
-<p class="table-caption" id="tab-10" data-title="Prioritised refactorings"><strong>Table 10.</strong> The 11 refactorings ranked by impact, then cost, then risk, with their quadrant and roadmap wave.</p>
+<p class="table-caption" id="tab-12" data-title="Prioritised refactorings"><strong>Table 12.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
 
-| Rank | ID | Refactoring | Cost | Risk (coverage) | Impact T / B | Quadrant | Wave |
-| ---: | :--- | :--- | :---: | :--- | :---: | :--- | :---: |
-| 1 | [R3.1](#r3-1) | Named owners + `CODEOWNERS` | <span class="size">S</span> | <span class="risk risk-low">low</span> (process) | 2 / **3** | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 2 | [R2.1](#r2-1) | Pull use case in the logic layer | <span class="size">M</span> | <span class="risk risk-high">high</span> (24%) + order decision | 2 / **3** | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
-| 3 | [R1.1](#r1-1) | Preference groups move to their features | <span class="size">L</span> | <span class="risk risk-high">high</span> (19%) | **3** / 1 | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
-| 4 | [R2.4](#r2-4) | ArchUnit rule for `gui.git` | <span class="size">S</span> | <span class="risk risk-low">low</span> (test rule) | 2 / 1 | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 5 | [R3.4](#r3-4) | PR checklist + coverage in CI | <span class="size">S</span> | <span class="risk risk-low">low</span> (process) | 2 / 1 | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 6 | [R2.2](#r2-2) | One Git failure mapping | <span class="size">S</span> | <span class="risk risk-high">high</span> (5%) | 1 / 2 | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 7 | [R3.2](#r3-2) | Characterisation tests + how-to | <span class="size">M</span> | <span class="risk risk-low">low</span> (adds tests) | 2 / 2 | <span class="pill pill-strat">Strategic</span> | <span class="wave">2</span> |
-| 8 | [R1.2](#r1-2) | Inject only the needed group | <span class="size">L</span> | <span class="risk risk-medium">medium</span> (33%) | 2 / 1 | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
-| 9 | [R2.3](#r2-3) | Shared action preconditions | <span class="size">S</span> | <span class="risk risk-medium">medium</span> (37%) | 1 / 1 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">4</span> |
-| 10 | [R3.3](#r3-3) | Remove the `PanelStep` / `TooltipStep` clone | <span class="size">S</span> | <span class="risk risk-high">high</span> (0%) | 1 / 1 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">4</span> |
-| 11 | [R1.3](#r1-3) | GUI preferences by delegation | <span class="size">M</span> | <span class="risk risk-high">high</span> (19%) | 1 / 1 | <span class="pill pill-later">Later</span> | <span class="wave">4</span> |
+| Rank | ID | Refactoring | Cost | Risk (coverage) | Commits 24m | T / B | Value | Quadrant | Wave |
+| ---: | :--- | :--- | :---: | :--- | ---: | :---: | :---: | :--- | :---: |
+| 1 | [R1.1](#r1-1) | Preference groups move to their features | <span class="size">L</span> | <span class="risk risk-high">high</span> (19%) | 161 | 3 / 3 | **6** | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
+| 2 | [R3.1](#r3-1) | Named owners + `CODEOWNERS` | <span class="size">S</span> | <span class="risk risk-low">low</span> (process) | 97 | 2 / 2 | **4** | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
+| 3 | [R3.4](#r3-4) | PR checklist + coverage in CI | <span class="size">S</span> | <span class="risk risk-low">low</span> (process) | 97 | 2 / 2 | **4** | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
+| 4 | [R3.2](#r3-2) | Characterisation tests + how-to | <span class="size">M</span> | <span class="risk risk-low">low</span> (adds tests) | 57 | 2 / 2 | **4** | <span class="pill pill-strat">Strategic</span> | <span class="wave">2</span> |
+| 5 | [R2.1](#r2-1) | Pull use case in the logic layer | <span class="size">M</span> | <span class="risk risk-high">high</span> (24%) | 24 | 2 / 2 | **4** | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
+| 6 | [R2.4](#r2-4) | ArchUnit rule for `gui.git` | <span class="size">S</span> | <span class="risk risk-low">low</span> (test rule) | 50 | 2 / 1 | 3 | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
+| 7 | [R2.3](#r2-3) | Shared action preconditions | <span class="size">S</span> | <span class="risk risk-medium">medium</span> (37%) | 20 | 1 / 2 | 3 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">3</span> |
+| 8 | [R2.2](#r2-2) | One Git failure mapping | <span class="size">S</span> | <span class="risk risk-high">high</span> (5%) | 11 | 1 / 2 | 3 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">3</span> |
+| 9 | [R3.3](#r3-3) | Remove the `PanelStep` / `TooltipStep` clone | <span class="size">S</span> | <span class="risk risk-high">high</span> (0%) | 2 | 1 / 2 | 3 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">4</span> |
+| 10 | [R1.3](#r1-3) | GUI preferences by delegation | <span class="size">M</span> | <span class="risk risk-high">high</span> (19%) | 27 | 2 / 1 | 3 | <span class="pill pill-later">Later</span> | <span class="wave">4</span> |
+| 11 | [R1.2](#r1-2) | Inject only the needed group | <span class="size">L</span> | <span class="risk risk-medium">medium</span> (33%) | 88 | 2 / 1 | 3 | <span class="pill pill-later">Later</span> | <span class="wave">4</span> |
 
-<p class="note">T / B = technical / business impact. Business impact 3: <a href="#r3-1">R3.1</a> (walkthrough and welcome tab are every new user's first run), <a href="#r2-1">R2.1</a> (manual and automatic pull leave different library states on cancel). Technical impact 3: <a href="#r1-1">R1.1</a> (removes the reason for 91% of hub commits).</p>
+- **Quick wins ([R3.1](#r3-1), [R3.4](#r3-4), [R2.4](#r2-4))** are cheap, low-risk and change no production code. [R3.1](#r3-1) leads them: every month without an owner moves the knowledge further away.
+- **Strategic refactoring ([R1.1](#r1-1), [R3.2](#r3-2), [R2.1](#r2-1)).** [R1.1](#r1-1) has the highest value but also high risk, so it starts only behind round-trip tests. [R2.1](#r2-1) needs its service-level tests and a decision on the step order. [R3.2](#r3-2) is itself the safety net of issue #3.
+- **Fill-ins and Later.** [R2.3](#r2-3) and [R2.2](#r2-2) go into the pull requests of [R2.1](#r2-1), [R3.3](#r3-3) follows [R3.2](#r3-2). [R1.3](#r1-3) and [R1.2](#r1-2) follow [R1.1](#r1-1); the consumers of a migrated group switch to the group in the same pull request.
+- **How firm is the result?** Moving one score by one step: [R1.1](#r1-1) stays Strategic in every case; [R3.1](#r3-1) and [R3.4](#r3-4) would become Strategic at cost M. [R2.1](#r2-1) and [R3.2](#r3-2) drop to Later if either impact drops a step; [R2.1](#r2-1) sits exactly at the monthly threshold (24 commits).
 
-**Quick wins vs. strategic refactoring.**
-- **Quick wins ([R3.1](#r3-1), [R3.4](#r3-4), [R2.4](#r2-4), [R2.2](#r2-2)).** Three change no production code. [R3.1](#r3-1) ranks first: it is cheap, and the risk it addresses grows while nothing is done. [R2.2](#r2-2) is cheap but its code has 5% coverage, so the new mapping class comes with its own unit test.
-- **Strategic refactoring ([R2.1](#r2-1), [R1.1](#r1-1), [R3.2](#r3-2), [R1.2](#r1-2)).** The two with the highest impact are also high risk: the code they move is 19–24% covered. Neither starts before its tests exist; [R3.2](#r3-2) is the safety net of [issue #3](#43-issue-3-orphaned-features-knowledge-loss).
-- **Fill-ins and Later ([R2.3](#r2-3), [R3.3](#r3-3), [R1.3](#r1-3))** go with the work they depend on.
+### <span class="num">5.4</span> Roadmap in waves
 
-**How firm is the result?** Moving one judged score by one step: [R3.1](#r3-1), [R2.1](#r2-1) and [R1.1](#r1-1) stay in the plan in every case (impact 3). [R2.4](#r2-4), [R3.4](#r3-4), [R2.2](#r2-2) and [R1.2](#r1-2) depend on one judgement each (they would become Fill-in or Later). A cost change only swaps Quick win and Strategic.
+The rank says what is worth most; the waves say what can safely go first.
 
-### <span class="num">5.3</span> Roadmap in waves
-
-The rank says what is worth most; the waves say what can safely go first. [Figure 13](#fig-13) shows the dependencies, [Table 11](#tab-11) the entry and exit criteria.
-
-<figure id="fig-13" data-title="Roadmap in four waves">
-
-![Roadmap in four waves](./report/diagrams/roadmap_waves.svg)
-
-<figcaption><strong>Figure 13.</strong> Roadmap in four waves; arrows are dependencies. Wave 2 holds the safety nets that the strategic items of wave 3 require.</figcaption>
-</figure>
-
-<p class="table-caption" id="tab-11" data-title="Waves, entry conditions and exit criteria"><strong>Table 11.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards">section 4</a>).</p>
+<p class="table-caption" id="tab-13" data-title="Waves, entry conditions and exit criteria"><strong>Table 13.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
 
 | Wave | Items | Starts when | Done when |
 | :---: | :--- | :--- | :--- |
-| <span class="wave">1</span> Quick wins | [R3.1](#r3-1), [R3.4](#r3-4), [R2.4](#r2-4) (frozen), [R2.2](#r2-2) | now | 3 of 3 orphaned features have a named maintainer; coverage reported on pull requests; new `gui.git` → `logic.git.merge` / `io` imports fail the build; Git failures mapped in 1 place |
-| <span class="wave">2</span> Safety nets | [R3.2](#r3-2); service-level pull tests; one round-trip test per preference group | owners named (for [R3.2](#r3-2)) | the five pull cases pass at service level; every group about to move has a round-trip test; the top 5 untested `jabls` classes are tested |
-| <span class="wave">3</span> Strategic | [R2.1](#r2-1); [R1.1](#r1-1) with [R1.2](#r1-2), one group at a time | its wave-2 tests exist; the pull step order is decided | pull assembled in 1 place (today 3); migrated groups no longer change the hub; their consumers take the group |
-| <span class="wave">4</span> Follow-ups | [R2.4](#r2-4) strict, [R2.3](#r2-3), [R1.3](#r1-3), [R3.3](#r3-3) | the item it depends on is done | 0 frozen violations; 1 precondition helper; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
+| <span class="wave">1</span> Quick wins | [R3.1](#r3-1), [R3.4](#r3-4), [R2.4](#r2-4) (frozen) | now | 4 of 4 orphaned features have a named maintainer; coverage reported on pull requests; new `gui.git` → `logic.git.merge` / `io` imports fail the build |
+| <span class="wave">2</span> Safety nets | [R3.2](#r3-2); service-level pull tests; one round-trip test per preference group | owners named (for [R3.2](#r3-2)) | the five pull cases pass at service level; every group about to move has a round-trip test; the five classes of [R3.2](#r3-2) are tested |
+| <span class="wave">3</span> Strategic | [R1.1](#r1-1) one group at a time, its consumers taking the group; [R2.1](#r2-1) with [R2.2](#r2-2) and [R2.3](#r2-3) | its wave-2 tests exist; the pull step order is decided | migrated groups no longer change the hub; pull assembled in 1 place (today 3); Git failures mapped in 1 place; 1 precondition helper |
+| <span class="wave">4</span> Follow-ups | [R2.4](#r2-4) strict, [R1.2](#r1-2) for the rest, [R1.3](#r1-3), [R3.3](#r3-3) | the item it depends on is done | 0 frozen violations; no whole-object consumer reading ≤ 2 groups; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
 
-**Re-measuring progress.** Every success check is a number the audit scripts produce. Re-running them on a later commit ([Appendix A](#appendix-a-artifacts-and-reproduction)) shows whether the causes are going away: hub commits that are other features' work, places that assemble the pull protocol, orphaned features without a maintainer, coverage of the issue areas.
+Every success check is a number the audit scripts produce, so re-running them on a later commit ([Appendix A](#appendix-a-artifacts-and-reproduction)) shows whether the causes are going away.
 
 ## <span class="num">Appendix A</span> Artifacts and reproduction
 

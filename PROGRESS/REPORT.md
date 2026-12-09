@@ -74,13 +74,17 @@ Sections 3â€“5 follow the Stage and Task numbering of the assignment (Tasks 1.1â
 
 ### <span class="num">2.1</span> Scope
 
-The audit covers the public JabRef repository (`github.com/JabRef/jabref`) as it stood on **18 November 2026**, at commit `454ee66`. Every static measurement in this report describes this version of the code, and every root cause is checked against it. The repository holds 4,073 files with 446,248 lines of source code (SLOC, counted by `scc`), 72% of them Java. The analysis concentrates on the **production code: 2,291 Java files with 208,262 SLOC**. Almost all of it lies in two of the 7 Gradle modules: `jablib`, the logic and data model, and `jabgui`, the user interface. The tests add 966 files and 112,603 SLOC, about half a line of test code for every line of production code.
+The audit covers the public JabRef repository (`github.com/JabRef/jabref`) as it stood on **18 November 2026**, at commit `454ee66`. Every static measurement in this report describes this version of the code, and every root cause is checked against it. 
+
+The repository holds 4,073 files with 446,248 lines of source code (SLOC, counted by `scc`), 72% of them Java. The analysis concentrates on the **production code: 2,291 Java files with 208,262 SLOC**. Almost all of it lies in two of the 7 Gradle modules: `jablib`, the logic and data model, and `jabgui`, the user interface. The tests add 966 files and 112,603 SLOC, about half a line of test code for every line of production code.
 
 The analysis of change frequency, ownership and coupling covers the **two years before that version, from 18 November 2024 to 18 November 2026**. In that period 4,330 commits were made, merges not counted. Bots wrote 1,352 of them and are excluded, which leaves **2,978 commits by 360 people**.
 
 ### <span class="num">2.2</span> Toolchain and configuration
 
-<p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> Tools per analysis category, with versions and configuration.</p>
+We chose one primary tool for each analysis category the assignment requires (size, complexity, dependencies and coupling, code smells and duplication, evolution) and ran all of them ourselves on the analysed version. Two steps were added on top: our own detectors for Feature Envy and Shotgun Surgery, the two required smells that no tool in the chain reports, and a coverage measurement for the risk scores of Task 3.3. Every tool ran with its default settings unless Table 3 says otherwise; the last column lists what we measured with it and every setting we chose or changed. Python scripts combine the outputs and hold all thresholds, so each number in this report can be reproduced ([Appendix A](#appendix-a-artifacts-and-reproduction)).
+
+<p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> The tool used for each analysis category, its version, and what we measured with it and how.</p>
 
 | Category | Tool | Configuration |
 | :--- | :--- | :--- |

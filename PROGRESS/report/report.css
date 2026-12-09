@@ -272,18 +272,6 @@ p:has(+ pre) {
   color: var(--muted);
 }
 
-.cols2 ul {
-  margin: 3pt 0 3pt;
-  padding-left: 12pt;
-  columns: 2;
-  column-gap: 18pt;
-}
-
-.cols2 li {
-  margin: 0 0 2.5pt;
-  break-inside: avoid;
-}
-
 /* glossary: unnumbered section before section 1, a plain two-column table */
 .glossary-intro {
   color: var(--muted);
@@ -302,11 +290,6 @@ p:has(+ pre) {
 
 .glossary tr {
   break-inside: avoid;
-}
-
-.cols2 {
-  font-size: 8.4pt;
-  line-height: 1.4;
 }
 
 /* ------------------------------------------------------------------ figures and captions */

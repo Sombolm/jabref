@@ -95,24 +95,15 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 
 ### <span class="num">2.3</span> Data rules
 
-- **Bots excluded** (Dependabot 1,170 commits, Renovate 167, other `[bot]` accounts): they only change version numbers.
-- **Author aliases merged** on the same GitHub login or the same full name (46 people use several e-mail addresses).
-- **Bulk commits ignored for coupling and ownership**: the 57 commits that touch more than 30 Java files make up 7,908 of the 14,447 Java file changes, each for one mechanical reason (formatter runs, the 2025 module split).
-- **Hotspot score M1** = (0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits) × 100, with n(x) = log(1+x) / log(1+max). A top file is *robust* if it stays in the top 10 under at least 5 of 6 definitions (M1, equal weights, 12-month window, raw Cognitive × commits, SLOC × commits, percentile product).
-- **Only causes still present in the analysed version are reported**; history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is left out of the churn evidence; without it the top 5 hotspots are the same files.
+Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded. Authors who appear under several e-mail addresses are merged by GitHub login or full name, which affects 46 people. The coupling and ownership analyses also ignore the 57 bulk commits that touch more than 30 Java files at once: each was made for one mechanical reason, such as a formatter run or the 2025 module split, yet together they account for 7,908 of the 14,447 Java file changes.
+
+Hotspots are ranked by the score M1 = (0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits) × 100, where n(x) = log(1+x) / log(1+max). A top file counts as *robust* if it stays in the top 10 under at least 5 of 6 definitions: M1, equal weights, a 12-month window, raw Cognitive × commits, SLOC × commits and a percentile product.
+
+Root causes are reported only if they are still present in the analysed version; the history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is therefore left out of the churn evidence. Without it the top 5 hotspots are the same files.
 
 ### <span class="num">2.4</span> Limitations
 
-<div class="cols2">
-
-- **Root causes are probable.** Each carries an evidence label; process causes rest on commit data alone.
-- **Coverage counts unit tests only.** Suites that need network or a database are not run. `LocalizationConsistencyTest` was excluded (it deadlocked on the audit machine); 12 failing tests lie outside the code the refactorings change.
-- **Feature Envy and Shotgun Surgery are derived detectors**, built from the toolchain's data with the detection strategies of Lanza & Marinescu.
-- **CK fan-in is per module** and misses references through interfaces from other modules.
-- **Cost and business impact are judgements**, scored against written rules ([section 5.1](#51-method)).
-- **The area scores of Table 1** were suggested by an AI assistant (Claude) from the measurements and reviewed by the authors; the overall rating is the authors'.
-
-</div>
+The root causes in this report are probable rather than proven: each carries an evidence label, and the process causes rest on commit data alone. Coverage counts unit tests only, because suites that need a network or a database were not run; `LocalizationConsistencyTest` was also excluded after it deadlocked on the audit machine, and the 12 failing tests lie outside the code the refactorings change. Feature Envy and Shotgun Surgery are not reported by the tools directly but derived from their data with the detection strategies of Lanza & Marinescu. CK computes fan-in per module and so misses references through interfaces from other modules. Cost and business impact are judgements, scored against written rules ([section 5.1](#51-method)). The area scores of Table 1 were suggested by an AI assistant (Claude) from the measurements and reviewed by the authors; the overall rating is the authors' own.
 
 ## <span class="num">3</span> Results of the analysis
 
@@ -125,13 +116,13 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 <figcaption><strong>Figure 1.</strong> Code smells in production code. A: PMD findings per rule, stacked by module, and the two derived detectors (hatched). B: the 12 files with the most findings.</figcaption>
 </figure>
 
-- **Size and complexity.** The median production file has 50 SLOC (P90: 203). 297 methods in 198 files reach the Cognitive Complexity threshold of 15. The extremes are parsers and formatters: one `RisImporter` method has Cognitive Complexity 304, one `RTFChars` method Cyclomatic Complexity 148; per file, `MedlineImporter` (504), `BracketedPattern` (375) and `BibtexParser` (296) lead.
-- **Inheritance is shallow, coupling is not.** Mean DIT is 1.4 and only 34 files reach DIT ≥ 4 (maximum 8). The one inheritance link that matters is `JabRefGuiPreferences extends JabRefCliPreferences` ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)). 191 files have CBO > 20, led by `JabRefCliPreferences` (104), `LibraryTab` (102) and `MainMenu` (89).
-- **3,007 PMD findings** ([Figure 1](#fig-1)). The largest rule, `LawOfDemeter` (896), is mostly static look-ups and call chains, not Feature Envy. **God Class**: 108 files; **Long Method**: 46 methods; **Duplicated Code**: 28 clone groups, 4 of them between `PanelStep` and `TooltipStep` ([issue #3](#43-issue-3-orphaned-features-knowledge-loss)); **Shotgun Surgery**: 15 files, 5 in the preferences subsystem ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)); **Feature Envy**: 7 methods, 5 true positives, none in a hotspot (a Move Method when the code is touched).
+The median production file has 50 SLOC (90th percentile: 203), and 297 methods in 198 files reach the Cognitive Complexity threshold of 15. The extremes are parsers and formatters: one `RisImporter` method has Cognitive Complexity 304 and one `RTFChars` method Cyclomatic Complexity 148; per file, `MedlineImporter` (504), `BracketedPattern` (375) and `BibtexParser` (296) lead. Inheritance is shallow: the mean DIT is 1.4, only 34 files reach DIT ≥ 4 (maximum 8), and the one inheritance link that matters is `JabRefGuiPreferences extends JabRefCliPreferences` ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)). Coupling is not: **191 files have CBO > 20**, led by `JabRefCliPreferences` (104), `LibraryTab` (102) and `MainMenu` (89).
+
+PMD reports **3,007 findings** ([Figure 1](#fig-1)). The largest rule, `LawOfDemeter` (896), mostly flags static look-ups and call chains rather than Feature Envy. Of the smells named in the assignment, God Class affects 108 files and Long Method 46 methods. Duplicated code forms 28 clone groups, 4 of them between `PanelStep` and `TooltipStep` ([issue #3](#43-issue-3-orphaned-features-knowledge-loss)). Shotgun Surgery affects 15 files, 5 of them in the preferences subsystem ([issue #1](#41-issue-1-preferences-subsystem-cost-of-change)). Feature Envy appears in 7 methods, 5 of them true positives; none is in a hotspot, so each can be fixed with a Move Method when the code is next touched.
 
 ### <span class="num">3.2</span> Evolution and hotspots (Tasks 1.3, 2.1)
 
-- **Evolution.** 2,978 human commits by 360 authors; 135 were active in the last six months. The median production file has 3 commits (P90: 9) and 2 authors; in 785 files one author made ≥ 80% of the commits. The most changed files are the two preference hubs (119 and 69 commits), `JabRefGUI` (68), `LibraryTab` (65) and `JabRefFrame` (63). 303 file pairs share at least 5 commits ([section 3.3](#33-logical-coupling-task-22)).
+In the analysed two years **2,978 commits were made by 360 authors**, 135 of whom were active in the last six months. The median production file has 3 commits (90th percentile: 9) and 2 authors, and in 785 files one author made at least 80% of the commits. The most changed files are the two preference hubs (119 and 69 commits), `JabRefGUI` (68), `LibraryTab` (65) and `JabRefFrame` (63). 303 file pairs share at least 5 commits ([section 3.3](#33-logical-coupling-task-22)).
 
 <figure id="fig-2" data-title="Hotspot matrix: complexity and change frequency">
 
@@ -150,7 +141,7 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 | 4 | `JabRefFrame` | `jabgui` | 63 | 31 | 833 | 114 | 78 | 6 |
 | 5 | `CitationRelationsTab` | `jabgui` | 53 | 31 | 911 | 96 | 71 | 5 |
 
-- The top 5 are at or above the 98th percentile for commits, authors, SLOC, WMC, CBO and Cognitive sum. Few classes depend on them directly (static fan-in 1–2 for the GUI classes, 10 for `JabRefCliPreferences`, which 304 files reach through its interface): features are added *into* them. `LibraryTab`, with 58 dependents, is the exception ([section 4.4](#44-other-findings)).
+The top 5 are at or above the 98th percentile for commits, authors, SLOC, WMC, CBO and Cognitive sum. Few classes depend on them directly: the static fan-in is 1–2 for the GUI classes and 10 for `JabRefCliPreferences`, which 304 files reach through its interface. New features are added *into* these classes rather than built on top of them. `LibraryTab`, with 58 dependents, is the exception ([section 4.4](#44-other-findings)).
 
 ### <span class="num">3.3</span> Logical coupling (Task 2.2)
 
@@ -161,8 +152,7 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 <figcaption><strong>Figure 3.</strong> The 10 production pairs with more than 70% co-change (≥ 5 shared commits) and no direct static dependency, with the confidence in both directions. Another 11 pairs above the threshold are explained by a direct dependency.</figcaption>
 </figure>
 
-- **Funnel:** 24,979 co-changed pairs → 303 with ≥ 5 shared commits → 50 above 70% → 26 production pairs → 21 without build manifests → **10 without a direct dependency**. The setting is stable: > 80% leaves 1 pair, > 60% adds 9 weaker ones.
-- **6 of the 10 pairs are the Git integration** (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`), 4 of them across the `jabgui` ↔ `jablib` boundary. Each pair is linked through an intermediary class, which carries the hidden contract ([issue #2](#42-issue-2-git-integration-hidden-coupling)).
+Of 24,979 co-changed file pairs, 303 share at least 5 commits, and 50 of those change together in more than 70% of the commits of one file. 26 of them are production pairs, 21 remain once build manifests are removed, and **10 have no direct dependency**. The result is stable: a threshold of 80% leaves 1 pair, one of 60% adds 9 weaker ones. **6 of the 10 pairs belong to the Git integration** (`GitPullAction`, `GitPushAction`, `GitHandler`, `GitStatusChecker`, `GitRevisionLocator`), 4 of them across the `jabgui` ↔ `jablib` boundary. Each pair is linked through an intermediary class, which carries the hidden contract ([issue #2](#42-issue-2-git-integration-hidden-coupling)).
 
 ### <span class="num">3.4</span> Knowledge loss (Task 2.3)
 
@@ -173,9 +163,9 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 <figcaption><strong>Figure 4.</strong> Left: file-level funnel to the 9 complex files whose only knowledgeable author has been inactive for more than 6 months. Right: the 28 packages with component Bus Factor 1.</figcaption>
 </figure>
 
-- **Funnel:** 2,291 files → 604 with ≥ 100 SLOC → 558 complex → 146 with one author ≥ 80% of the commits → 63 confirmed over the whole history → **9 with that owner inactive**.
-- **7 of the 9 files belong to features of two authors**, inactive since 2025-10-20 (author A: guided walkthrough and welcome tab) and 2026-03-10 (author B: language server `jabls`; also the CAYW picker GUI in `jabsrv`). They also make up 6 of the 28 packages with Bus Factor 1 ([issue #3](#43-issue-3-orphaned-features-knowledge-loss)).
-- **No core component is affected.** Of the 63 confirmed files, only `EntryEditorTabModel` is a core file (static fan-in ≥ 10, the 90th percentile), and its owner is active. The knowledge-loss risk sits in user-facing features (the walkthrough and welcome tab are every new user's first run), not in the core.
+Of the 2,291 production files, 604 have at least 100 SLOC and 558 of those are complex. In 146 of them one author made at least 80% of the commits, 63 are confirmed over the whole history, and in **9 that owner has been inactive for more than 6 months**. Seven of these nine files belong to features of two authors. Author A, inactive since 2025-10-20, wrote the guided walkthrough and the welcome tab; author B, inactive since 2026-03-10, wrote the language server `jabls` and the CAYW picker GUI in `jabsrv`. The same features make up 6 of the 28 packages with Bus Factor 1 ([issue #3](#43-issue-3-orphaned-features-knowledge-loss)).
+
+No core component is affected. Of the 63 confirmed files only `EntryEditorTabModel` is a core file (static fan-in ≥ 10, the 90th percentile), and its owner is active. The knowledge-loss risk sits in user-facing features rather than in the core, although the walkthrough and the welcome tab are every new user's first run.
 
 ### <span class="num">3.5</span> Test coverage (input to Task 3.3)
 
@@ -186,8 +176,7 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 <figcaption><strong>Figure 5.</strong> Line coverage by unit tests of the code behind the three issues; dashed lines: module averages.</figcaption>
 </figure>
 
-- `jablib` 64.5% (12,486 tests), `jabgui` 41.0% (2,116 tests), `jabls` 5.8% (3 tests).
-- **Each issue is weakest where the change has to happen**: Git logic 78% but Git UI 26% (`GitPullAction` 0%); preference hubs 19%; walkthrough 17%, welcome tab 11%, `jabls` 6%. Coverage of the classes each refactoring changes sets its risk ([section 5](#5-prioritised-roadmap-task-33)).
+Line coverage is 64.5% in `jablib` (12,486 tests), 41.0% in `jabgui` (2,116 tests) and 5.8% in `jabls` (3 tests). Each issue is weakest where the change has to happen: the Git logic is 78% covered but the Git UI only 26% (`GitPullAction` 0%), the preference hubs 19%, the walkthrough 17%, the welcome tab 11% and `jabls` 6%. The coverage of the classes each refactoring changes sets its risk ([section 5](#5-prioritised-roadmap-task-33)).
 
 ### <span class="num">3.6</span> From signals to issues
 

@@ -15,7 +15,6 @@
 <a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">4</span></a>
 <a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">8</span></a>
 <a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">12</span></a>
-<a class="toc-1" href="#appendix-a-artifacts-and-reproduction"><span class="n">A</span><span class="t">Artifacts and reproduction</span><span class="p">15</span></a>
 </div>
 <!-- toc:end -->
 
@@ -82,7 +81,7 @@ The analysis of change frequency, ownership and coupling covers the **two years 
 
 ### <span class="num">2.2</span> Toolchain and configuration
 
-We chose one primary tool for each analysis category the assignment requires (size, complexity, dependencies and coupling, code smells and duplication, evolution) and ran all of them ourselves on the analysed version. Two steps were added on top: our own detectors for Feature Envy and Shotgun Surgery, the two required smells that no tool in the chain reports, and a coverage measurement for the risk scores of Task 3.3. Every tool ran with its default settings unless Table 3 says otherwise; the last column lists what we measured with it and every setting we chose or changed. Python scripts combine the outputs and hold all thresholds, so each number in this report can be reproduced ([Appendix A](#appendix-a-artifacts-and-reproduction)).
+We chose one primary tool for each analysis category the assignment requires (size, complexity, dependencies and coupling, code smells and duplication, evolution) and ran all of them ourselves on the analysed version. Two steps were added on top: our own detectors for Feature Envy and Shotgun Surgery, the two required smells that no tool in the chain reports, and a coverage measurement for the risk scores of Task 3.3. Every tool ran with its default settings unless Table 3 says otherwise; the last column lists what we measured with it and every setting we chose or changed. Our Python scripts combine the outputs and keep every threshold in one place.
 
 <p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> The tool used for each analysis category, its version, and what we measured with it and how.</p>
 
@@ -409,7 +408,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 
 ### <span class="num">5.4</span> Roadmap in waves
 
-The rank says what is worth most; the waves say what can safely go first.
+The rank says what is worth most; the waves say what can safely go first. Every success check is a number that can be measured again on a later version of the code, so the team can see whether the causes are going away.
 
 <p class="table-caption" id="tab-12" data-title="Waves, entry conditions and exit criteria"><strong>Table 12.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
 
@@ -419,31 +418,3 @@ The rank says what is worth most; the waves say what can safely go first.
 | <span class="wave">2</span> Safety nets | [R3.2](#r3-2); service-level pull tests; one round-trip test per preference group | owners named (for [R3.2](#r3-2)) | the five pull cases pass at service level; every group about to move has a round-trip test; the five classes of [R3.2](#r3-2) are tested |
 | <span class="wave">3</span> Strategic | [R1.1](#r1-1) one group at a time, its consumers taking the group; [R2.1](#r2-1) with [R2.2](#r2-2) and [R2.3](#r2-3) | its wave-2 tests exist; the pull step order is decided | migrated groups no longer change the hub; pull assembled in 1 place (today 3); Git failures mapped in 1 place; 1 precondition helper |
 | <span class="wave">4</span> Follow-ups | [R2.4](#r2-4) strict, [R1.2](#r1-2) for the rest, [R1.3](#r1-3), [R3.3](#r3-3) | the item it depends on is done | 0 frozen violations; no whole-object consumer reading ≤ 2 groups; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
-
-Every success check is a number the audit scripts produce, so re-running them on a later commit ([Appendix A](#appendix-a-artifacts-and-reproduction)) shows whether the causes are going away.
-
-## <span class="num">Appendix A</span> Artifacts and reproduction
-
-<p class="table-caption" id="tab-13" data-title="Where the evidence is"><strong>Table 13.</strong> Scripts and main outputs of each stage, under <code>PROGRESS/</code>.</p>
-
-| Stage | Scripts | Main outputs |
-| :--- | :--- | :--- |
-| 1 Data collection | `stage1/mine_git_history.py`, `git_identity.py`, `build_stage1_metrics.py`, `detect_missing_smells.py`; PMD rulesets `stage1/*.xml` | `stage1_master_java_metrics.csv` (all metrics per file), `pmd_*.csv`, `ck_*.csv`, `scc_*`, `git_*_24m.csv` |
-| 2 Correlation | `stage2/analyze_stage2.py` | `stage2_hotspots_all.csv`, `stage2_logical_coupling_gt70.csv`, `stage2_knowledge_loss_all.csv`, `stage2_decisions.json` |
-| 3 Root causes, refactorings, prioritisation | `stage3/rca_evidence.py`, `refactoring_scope.py`, `jacoco-init.gradle`, `prioritization.py` | `rca_*.csv`, `refactoring_catalog.csv`, `coverage_*.csv`, `prioritization.csv`, `prioritization_issues.csv` |
-| Figures | `charts/generate_visuals.py`, `report/render_mermaid.py` | `charts/01`–`14`, report versions in `charts/report/`, `report/diagrams/*.svg`; interactive `dashboard.html` |
-
-**Reproduction** (repository root, Python environment in `.venv`; PDF export described in `PROGRESS/README.md`):
-
-```text
-python PROGRESS/stage1/build_stage1_metrics.py    # after the PMD / CK / scc / PyDriller exports
-python PROGRESS/stage2/analyze_stage2.py
-python PROGRESS/stage3/rca_evidence.py
-python PROGRESS/stage3/refactoring_scope.py
-./gradlew --init-script PROGRESS/stage3/jacoco-init.gradle --continue \
-    :jabls:test  :jabls:jacocoTestReport \
-    :jablib:test :jablib:jacocoTestReport \
-    :jabgui:test :jabgui:jacocoTestReport
-python PROGRESS/stage3/prioritization.py
-python PROGRESS/charts/generate_visuals.py
-```

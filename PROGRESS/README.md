@@ -13,6 +13,20 @@ This directory stores all raw data, analysis scripts, intermediate artifacts, vi
 - `report/` — Report assets: PDF stylesheet (`report.css`), Mermaid sources and rendered diagrams (`diagrams/`, built by `render_mermaid.py`), contents generator with page numbers (`build_toc.py`), fonts (`fonts/`, SIL OFL)
 - `dashboard.html` — Interactive dashboard incl. the Stage 2 Decision Lab
 
+## Reproduction
+
+From the repository root, with the Python environment in `.venv`:
+
+```text
+python PROGRESS/stage1/build_stage1_metrics.py    # after the PMD / CK / scc / PyDriller exports
+python PROGRESS/stage2/analyze_stage2.py
+python PROGRESS/stage3/rca_evidence.py
+python PROGRESS/stage3/refactoring_scope.py
+./gradlew --init-script PROGRESS/stage3/jacoco-init.gradle --continue     :jabls:test  :jabls:jacocoTestReport     :jablib:test :jablib:jacocoTestReport     :jabgui:test :jabgui:jacocoTestReport
+python PROGRESS/stage3/prioritization.py
+python PROGRESS/charts/generate_visuals.py
+```
+
 ## Report figures and their source
 
 | Report figure | File |

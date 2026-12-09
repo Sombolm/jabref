@@ -466,3 +466,45 @@ The rank says what is worth most; the waves say what can safely go first. [Figur
 
 **Re-measuring progress.** Every success check is a number the audit scripts produce. Re-running them on a later commit ([Appendix A](#appendix-a-artifacts-and-reproduction)) shows whether the causes are going away: hub commits that are other features' work, places that assemble the pull protocol, orphaned features without a maintainer, coverage of the issue areas.
 
+## <span class="num">Appendix A</span> Artifacts and reproduction
+
+<p class="table-caption" id="tab-12" data-title="Where the evidence is"><strong>Table 12.</strong> Scripts and main output files of each audit stage.</p>
+
+| Stage | Scripts | Main outputs |
+| :--- | :--- | :--- |
+| 1 Data collection | `stage1/mine_git_history.py`, `git_identity.py`, `build_stage1_metrics.py`, `detect_missing_smells.py`; PMD rulesets `stage1/*.xml` | `stage1_master_java_metrics.csv` (all metrics per file), `pmd_*.csv`, `ck_*.csv`, `scc_*`, `git_*_24m.csv` |
+| 2 Correlation | `stage2/analyze_stage2.py` (all thresholds in `PARAMS`) | `stage2_hotspots_all.csv`, `stage2_logical_coupling_gt70.csv`, `stage2_knowledge_loss_all.csv`, `stage2_decisions.json` |
+| 3.1 Root causes | `stage3/rca_evidence.py` | `rca_*.csv`, `rca_evidence.json` |
+| 3.2 Refactorings | `stage3/refactoring_scope.py` | `refactoring_catalog.csv`, `refactoring_scope.json` |
+| 3.3 Prioritisation | `stage3/jacoco-init.gradle`, `stage3/prioritization.py` | `coverage_*.csv`, `prioritization.csv`, `prioritization.json` |
+| Figures | `charts/generate_visuals.py` (+ `generate_stage2_charts.py`, `generate_stage3_charts.py`), `report/render_mermaid.py` | `charts/01`–`14` (all in `jabref_audit_charts.pdf`), `report/diagrams/*.svg`; interactive `dashboard.html` |
+
+<p class="table-caption" id="tab-13" data-title="Figures and their source files"><strong>Table 13.</strong> Source file of each figure in this report.</p>
+
+| Figure | File |
+| :---: | :--- |
+| [1](#fig-1), [2](#fig-2) | `charts/02_code_smell_distribution.png`, `charts/04_module_health_overview.png` |
+| [3](#fig-3) | `charts/01_hotspot_matrix.png` (robustness and profile: `charts/05`, `06`) |
+| [4](#fig-4) | `charts/08_coupling_pairs.png` (funnel and threshold grid: `charts/07`) |
+| [5](#fig-5), [6](#fig-6), [7](#fig-7) | `charts/09_knowledge_loss.png`, `charts/13_coverage_risk.png`, `charts/10_stage3_evidence_matrix.png` |
+| [8](#fig-8), [11](#fig-11), [13](#fig-13) | `report/diagrams/*.svg` (sources `*.mmd`) |
+| [9](#fig-9), [10](#fig-10), [12](#fig-12) | `charts/11_preferences_injection.png`, `charts/12_git_pull_protocol.png`, `charts/14_prioritization_matrix.png` |
+
+**Reproduction** (repository root, Python environment in `.venv`):
+
+```text
+python PROGRESS/stage1/build_stage1_metrics.py    # after the PMD / CK / scc / PyDriller exports
+python PROGRESS/stage2/analyze_stage2.py
+python PROGRESS/stage3/rca_evidence.py
+python PROGRESS/stage3/refactoring_scope.py
+./gradlew --init-script PROGRESS/stage3/jacoco-init.gradle --continue \
+    :jabls:test  :jabls:jacocoTestReport \
+    :jablib:test :jablib:jacocoTestReport \
+    :jabgui:test :jabgui:jacocoTestReport
+python PROGRESS/stage3/prioritization.py
+python PROGRESS/charts/generate_visuals.py
+python PROGRESS/report/render_mermaid.py
+python PROGRESS/report/build_toc.py --pdf PROGRESS/REPORT.pdf    # after an export: page numbers
+```
+
+The PDF of this report is produced with the VS Code extension *Markdown PDF* (yzane.markdown-pdf) using `PROGRESS/report/report.css` (fonts Inter and JetBrains Mono under the SIL Open Font License in `report/fonts/`); the settings are in `.vscode/settings.json`. `report/build_toc.py` writes the contents with page numbers, which it reads from an exported PDF, and checks that every cross-reference has a target.

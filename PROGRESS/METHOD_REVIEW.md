@@ -131,6 +131,10 @@ Each step is committed separately (data and scripts, then the report per section
 | HIST smells | `stage1/detect_hist_smells.py` | support ≥ 0.008·T (≥ 11 commits), confidence ≥ 0.70: 9 rules, all within one class; **0 Shotgun Surgery, 0 Feature Envy**. Also 0 at the lowest support HIST tested (0.004, 40 rules). |
 | DOA authorship | `stage2/doa_authorship.py` | system truck factor 9; 1,561 files with one author; 711 files whose authors all left (≥ 1 year); 187 of 361 packages with truck factor 1, 42 of them with a departed developer (top by 24-month commits: OpenOffice model `uno` / `style` (antalk2, left 2022), `gui.walkthrough` (Yubo Cao, left 2025-10), `gui.autocompleter` (Tobias Diez, left 2023)); `jabls` keeps an active author (Philip) |
 
+Decisions of the authors (2026-12-09, after step 1):
+- **Overall rating stays the authors' judgement.** The SIG model is not used for the rating in section 1; its output (`stage1/sig_model.json`) stays as a data file only. At the end of the re-run, Table 1 and the overall rating are re-checked against the new data. From the SIG model the report keeps only the 6-line duplication measure, the coverage bands for refactoring risk and the McCabe > 20 high-risk level.
+- **Smells named in the assignment are examples, not a list to fill.** The audit reports the smells it finds; a smell that a sourced detector does not find (Shotgun Surgery and Feature Envy by HIST) is reported as not found, not searched for with other means.
+
 Consequences for the next steps:
 - Shotgun Surgery and Feature Envy: HIST finds none, so the Shotgun Surgery evidence of issue #1 cannot be kept in its old form. A static Feature Envy check by the Lanza & Marinescu strategy (ATFD, LAA, FDP) is the sourced alternative for Task 1.2.
 - Knowledge loss: DOA widens issue #3 from the walkthrough/welcome tab to all packages whose only author has left and that are still changed (OpenOffice integration first). `jabls` and the CAYW picker drop out.

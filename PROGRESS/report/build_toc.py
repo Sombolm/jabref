@@ -1,7 +1,8 @@
 """Write the contents of PROGRESS/REPORT.md.
 
-The block between <!-- toc:begin --> and <!-- toc:end --> is regenerated from the headings
-(## / ### with a <span class="num">); every entry links to its section.  Figures and tables are
+The block between <!-- toc:begin --> and <!-- toc:end --> is regenerated from the section headings
+(## with a <span class="num">); every entry links to its section. Subsections (###) are not listed,
+so that the contents fit on the first page next to the title block.  Figures and tables are
 not listed: the text links to them where it mentions them, and the link check below covers them.
 
 Page numbers come from a PDF exported with the Markdown PDF extension (--pdf): Chrome writes a
@@ -87,7 +88,7 @@ def main():
     pg = lambda a: pages.get(a, "")
 
     lines = [BEGIN, '<div class="toc">', '<div class="toc-title">Contents</div>']
-    lines += [row(f"toc-{lvl - 1}", a, n, t, pg(a)) for lvl, n, t, a in heads]
+    lines += [row("toc-1", a, n, t, pg(a)) for lvl, n, t, a in heads if lvl == 2]  # sections only
     lines += ["</div>", END]
     block = "\n".join(lines)
 
@@ -103,7 +104,7 @@ def main():
     missing = sorted(targets - ids)
     if missing:
         sys.exit("links to missing anchors: " + ", ".join(missing))
-    blank = [a for a in [h[3] for h in heads] if not pg(a)]
+    blank = [h[3] for h in heads if h[0] == 2 and not pg(h[3])]
 
     REPORT.write_text(md, encoding="utf-8")
     print(f"{len(heads)} headings in the contents; {len(figs)} figures, {len(tabs)} tables; {len(targets)} link targets ok;"

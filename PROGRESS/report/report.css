@@ -53,8 +53,8 @@ body {
 
 body {
   font-family: var(--sans);
-  font-size: 9.3pt;
-  line-height: 1.55;
+  font-size: 9pt;
+  line-height: 1.45;
   color: var(--text);
   font-feature-settings: "kern", "liga", "calt";
   -webkit-print-color-adjust: exact;
@@ -62,7 +62,7 @@ body {
 }
 
 p {
-  margin: 0 0 6pt;
+  margin: 0 0 5pt;
   orphans: 3;
   widows: 3;
 }
@@ -88,12 +88,12 @@ a[href^="#"] {
 
 ul,
 ol {
-  margin: 2pt 0 8pt;
-  padding-left: 15pt;
+  margin: 2pt 0 6pt;
+  padding-left: 14pt;
 }
 
 li {
-  margin: 2.5pt 0;
+  margin: 1.5pt 0;
   padding-left: 2pt;
 }
 
@@ -122,24 +122,15 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
+/* sections run on without a forced page break: a new page only where the content ends */
 h2 {
-  break-before: page;
-  page-break-before: always;
-  font-size: 20pt;
+  font-size: 15pt;
   font-weight: 750;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.02em;
   line-height: 1.2;
-  margin: 0 0 12pt;
-}
-
-h2::before {
-  content: "";
-  display: block;
-  width: 30pt;
-  height: 4pt;
-  border-radius: 2pt;
-  background: linear-gradient(90deg, var(--accent-deep), var(--accent-2));
-  margin-bottom: 11pt;
+  margin: 16pt 0 7pt;
+  padding-top: 7pt;
+  border-top: 2.5pt solid var(--accent-deep);
 }
 
 h2 .num {
@@ -148,11 +139,11 @@ h2 .num {
 }
 
 h3 {
-  font-size: 12.5pt;
+  font-size: 11pt;
   font-weight: 700;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
   line-height: 1.3;
-  margin: 18pt 0 7pt;
+  margin: 11pt 0 5pt;
 }
 
 h3 .num {
@@ -171,18 +162,18 @@ p:has(+ pre) {
 /* ------------------------------------------------------------------ title block (page 1, followed by the contents) */
 
 .cover {
-  margin-bottom: 16pt;
+  margin-bottom: 8pt;
 }
 
 .cover-hero {
-  border-radius: 12px;
-  padding: 16pt 18pt 15pt;
+  border-radius: 10px;
+  padding: 12pt 16pt 11pt;
   color: #fff;
   background: linear-gradient(120deg, #0a2d5e 0%, var(--accent-deep) 45%, var(--accent) 100%);
 }
 
 .cover-title {
-  font-size: 24pt;
+  font-size: 20pt;
   font-weight: 750;
   letter-spacing: -0.025em;
   line-height: 1.15;
@@ -196,9 +187,9 @@ p:has(+ pre) {
 }
 
 .cover-purpose {
-  margin: 11pt 2pt 0;
-  font-size: 9.6pt;
-  line-height: 1.55;
+  margin: 7pt 2pt 0;
+  font-size: 9.2pt;
+  line-height: 1.5;
 }
 
 .terms-title {
@@ -213,27 +204,19 @@ p:has(+ pre) {
 
 /* ------------------------------------------------------------------ contents, lists, terms */
 
+/* contents: sections only, on page 1 under the title block */
 .toc {
-  break-after: page;
-  page-break-after: always;
+  margin: 0 2pt 4pt;
+  break-inside: avoid;
 }
 
 .toc-title {
-  font-size: 20pt;
-  font-weight: 750;
-  letter-spacing: -0.022em;
-  color: var(--ink);
-  margin: 0 0 12pt;
-}
-
-.toc-title::before {
-  content: "";
-  display: block;
-  width: 30pt;
-  height: 4pt;
-  border-radius: 2pt;
-  background: linear-gradient(90deg, var(--accent-deep), var(--accent-2));
-  margin-bottom: 11pt;
+  font-size: 6.8pt;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin: 0 0 1pt;
 }
 
 .toc a {
@@ -270,9 +253,8 @@ p:has(+ pre) {
 }
 
 .toc-1 {
-  font-size: 11pt;
-  margin-top: 8pt;
-  padding-bottom: 2pt;
+  font-size: 9.2pt;
+  margin-top: 1.5pt;
 }
 
 .toc a.toc-1 {
@@ -303,25 +285,35 @@ p:has(+ pre) {
   break-inside: avoid;
   margin: 0 0 6pt;
   background: var(--soft);
-  border-radius: 12px;
-  padding: 9pt 14pt 4pt;
-  font-size: 8.1pt;
-  line-height: 1.42;
+  border-radius: 10px;
+  padding: 7pt 12pt 3pt;
+  font-size: 7.9pt;
+  line-height: 1.38;
 }
 
-.terms ul {
-  margin: 4pt 0 4pt;
+.terms ul,
+.cols2 ul {
+  margin: 3pt 0 3pt;
   padding-left: 12pt;
+  columns: 2;
+  column-gap: 18pt;
 }
 
-.terms li {
-  margin: 2pt 0;
+.terms li,
+.cols2 li {
+  margin: 0 0 2.5pt;
+  break-inside: avoid;
+}
+
+.cols2 {
+  font-size: 8.4pt;
+  line-height: 1.4;
 }
 
 /* ------------------------------------------------------------------ figures and captions */
 
 figure {
-  margin: 10pt 0 14pt;
+  margin: 7pt 0 9pt;
   break-inside: avoid;
   page-break-inside: avoid;
 }
@@ -334,11 +326,11 @@ figure img {
   display: block;
   box-sizing: border-box;
   max-width: 100%;
-  max-height: 150mm;
+  max-height: 95mm;
   margin: 0 auto;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 7pt;
+  border-radius: 8px;
+  padding: 3pt;
   background: #fff;
 }
 
@@ -350,12 +342,12 @@ figcaption,
 }
 
 figcaption {
-  margin-top: 6pt;
+  margin-top: 3pt;
   padding: 0 2pt;
 }
 
 .table-caption {
-  margin: 14pt 0 5pt;
+  margin: 9pt 0 4pt;
   break-after: avoid;
   page-break-after: avoid;
 }
@@ -374,11 +366,11 @@ table {
   border-collapse: separate;
   border-spacing: 0;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
-  margin: 0 0 12pt;
-  font-size: 8.1pt;
-  line-height: 1.42;
+  margin: 0 0 8pt;
+  font-size: 7.8pt;
+  line-height: 1.36;
   font-variant-numeric: tabular-nums;
   break-inside: avoid;
   page-break-inside: avoid;
@@ -400,13 +392,13 @@ th {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-align: left;
-  padding: 6pt 8pt 5pt;
+  padding: 4pt 6pt 3pt;
   border-bottom: 1px solid var(--line-2);
   vertical-align: bottom;
 }
 
 td {
-  padding: 5pt 8pt;
+  padding: 3pt 6pt;
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
@@ -443,13 +435,13 @@ a code {
 pre.hljs,
 pre {
   font-family: var(--mono);
-  font-size: 7.5pt;
-  line-height: 1.6;
+  font-size: 7.2pt;
+  line-height: 1.45;
   background: var(--soft);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 9pt 12pt;
-  margin: 8pt 0 12pt;
+  border-radius: 8px;
+  padding: 6pt 10pt;
+  margin: 5pt 0 8pt;
   white-space: pre;
   overflow: hidden;
   break-inside: avoid;
@@ -645,15 +637,15 @@ pre code {
 /* ------------------------------------------------------------------ diagnostic cards */
 
 .card {
-  margin: 16pt 0 8pt;
+  margin: 12pt 0 6pt;
 }
 
 .card h3 {
-  margin: 0 0 9pt;
-  padding: 10pt 14pt;
-  border-radius: 12px;
+  margin: 0 0 6pt;
+  padding: 6pt 12pt;
+  border-radius: 8px;
   color: #fff;
-  font-size: 13pt;
+  font-size: 11.5pt;
   background: linear-gradient(120deg, #0a2d5e 0%, var(--accent-deep) 40%, var(--accent) 100%);
 }
 
@@ -663,21 +655,22 @@ pre code {
 
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   gap: 6pt;
-  margin: 0 0 11pt;
+  margin: 0 0 7pt;
   break-inside: avoid;
 }
 
 .kpi {
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 7pt 9pt 8pt;
+  border-radius: 8px;
+  padding: 4pt 8pt 5pt;
 }
 
 .kpi .kv {
   display: block;
-  font-size: 15pt;
+  font-size: 13pt;
   font-weight: 750;
   letter-spacing: -0.02em;
   color: var(--accent-deep);
@@ -706,13 +699,26 @@ pre code {
 
 /* ------------------------------------------------------------------ layout tuning for this report */
 
-/* two wide charts a little narrower, so section 3.6 and section 5.2 keep their figure on the page */
-#fig-7 img,
-#fig-12 img {
-  max-width: 88%;
+/* figure sizes: the dense charts get more height, the simple bar chart less */
+#fig-2 img {
+  max-height: 120mm;
 }
 
-/* the note under Table 11 stays with the table */
+#fig-4 img {
+  max-height: 135mm;
+}
+
+#fig-5 img {
+  max-height: 62mm;
+}
+
+/* short score columns of the ranking tables stay on one line */
+#tab-11 + table td:nth-child(n+5),
+#tab-12 + table td:nth-child(n+4) {
+  white-space: nowrap;
+}
+
+/* the note under a table stays with the table */
 table:has(+ .note) {
   break-after: avoid;
   page-break-after: avoid;

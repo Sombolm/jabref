@@ -35,3 +35,22 @@
 </div>
 <!-- toc:end -->
 
+## <span class="num">1</span> Executive summary
+
+<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, scored from 1 (poor) to 5 (very good). The scores are suggestions of an AI assistant (Claude), based on the measurements in <a href="#3-results-of-the-analysis">section 3</a> and <a href="#4-diagnostic-cards">section 4</a>.</p>
+
+| Area | Score | Main reason |
+| :--- | :---: | :--- |
+| Size and modularity | 4 | Clear split into modules; layer rules are checked by tests |
+| Complexity | 3 | Most files are simple; complexity sits in a few hotspots and old parsers |
+| Code smells and duplication | 3 | Little duplication; large classes are concentrated in a few central places |
+| Coupling and architecture | 2 | One preferences object reaches most of the code; the Git UI bypasses its service |
+| Change and knowledge | 3 | Many active contributors; a few features depend on one inactive author |
+| Tests | 3 | Logic well covered, user interface much less; coverage is not tracked |
+
+We estimate the maintainability of JabRef as **3 out of 5 (adequate)**. Most of the code is simple and stable, has little duplication, and the logic layer is well tested. The debt is concentrated in a small part of the code, since only about 5% of the files are both complex and changed often. For each of the three risks we analysed, cost of change, hidden coupling and knowledge loss, we selected the most critical issue; [section 4](#4-diagnostic-cards) analyses them in detail.
+
+The rating weighs the area scores in [Table 1](#tab-1) against how the debt is distributed. A rating of 4 would require code in which changes stay local; each of the three issues makes future changes costly or risky. A rating of 2 would correspond to debt spread across the code base; the measured debt sits in about 5% of the files. The code base also contains building blocks for the fixes (a registry for preference bindings, an interface for resolving Git conflicts, automated architecture tests), and 135 of the 360 contributors of the last 24 months were active in the last six months.
+
+[Section 5](#5-prioritised-roadmap) sets out the order in which we recommend fixing the three issues.
+

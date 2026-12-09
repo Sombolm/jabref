@@ -34,7 +34,7 @@
       0.8,
       0.9
     ],
-    "kl_complex_mccabe_gt": 20,
+    "kl_complex_mccabe_gt": 14,
     "kl_core_fanin_gt": 22,
     "long_method_loc_gt": 74
   },
@@ -477,6 +477,10 @@
         "GitStatusChecker"
       ],
       [
+        "BSTReferenceMarkManager",
+        "OOBibBase"
+      ],
+      [
         "OcrMyPdfEngine",
         "OcrTabViewModel"
       ],
@@ -487,10 +491,6 @@
       [
         "Convert",
         "GenerateBibFromAux"
-      ],
-      [
-        "BSTReferenceMarkManager",
-        "OOBibBase"
       ]
     ],
     "indirect_link_counts": {
@@ -501,7 +501,7 @@
   },
   "task_2_3": {
     "rules": {
-      "complex": "a method with cyclomatic complexity > 20",
+      "complex": "a method with cyclomatic complexity > 14",
       "core": "static fan-in > 22",
       "bus_factor": "number of DOA authors",
       "left": "last commit on or before 2025-11-18"
@@ -512,23 +512,31 @@
         "files": 2291
       },
       {
-        "step": "Complex: a method with cyclomatic complexity > 20",
-        "files": 56
+        "step": "Complex: a method with cyclomatic complexity > 14",
+        "files": 114
       },
       {
         "step": "Core: more than 22 files depend on it",
-        "files": 5
+        "files": 10
       },
       {
         "step": "Bus Factor 1: one author",
-        "files": 1
+        "files": 3
       },
       {
         "step": "That author has left",
-        "files": 0
+        "files": 2
       }
     ],
     "complex_core_files": [
+      {
+        "file_path": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
+        "max_method_mccabe": 15.0,
+        "static_fan_in": 58,
+        "authors": "mortenalver",
+        "n_authors": 1,
+        "all_authors_left": true
+      },
       {
         "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java",
         "max_method_mccabe": 21.0,
@@ -546,12 +554,44 @@
         "all_authors_left": false
       },
       {
+        "file_path": "jablib/src/main/java/org/jabref/logic/util/strings/StringUtil.java",
+        "max_method_mccabe": 16.0,
+        "static_fan_in": 232,
+        "authors": "Oliver Kopp; Oscar Gustafsson",
+        "n_authors": 2,
+        "all_authors_left": false
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/net/URLDownload.java",
+        "max_method_mccabe": 18.0,
+        "static_fan_in": 45,
+        "authors": "Oliver Kopp; Simon Harrer; Stefan Kolb",
+        "n_authors": 3,
+        "all_authors_left": false
+      },
+      {
         "file_path": "jabgui/src/main/java/org/jabref/gui/desktop/os/NativeDesktop.java",
         "max_method_mccabe": 22.0,
         "static_fan_in": 56,
         "authors": "Oliver Kopp",
         "n_authors": 1,
         "all_authors_left": false
+      },
+      {
+        "file_path": "jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java",
+        "max_method_mccabe": 15.0,
+        "static_fan_in": 39,
+        "authors": "Tobias Boceck; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": true
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/entry/Date.java",
+        "max_method_mccabe": 18.0,
+        "static_fan_in": 25,
+        "authors": "Tobias Diez",
+        "n_authors": 1,
+        "all_authors_left": true
       },
       {
         "file_path": "jablib/src/main/java/org/jabref/model/entry/Month.java",
@@ -571,7 +611,7 @@
       }
     ],
     "other_views": {
-      "complex_bus_factor_1_left": 11,
+      "complex_bus_factor_1_left": 22,
       "core_bus_factor_1_left": 33,
       "bus_factor_1_left": 659
     },
@@ -597,7 +637,7 @@
         "tf_developers": "Tobias Boceck",
         "last_commit": "2017-04-11",
         "commits_24m": 18,
-        "complex_files": 0.0,
+        "complex_files": 1.0,
         "core_files": 0.0
       },
       {
@@ -633,7 +673,7 @@
         "tf_developers": "Tobias Diez",
         "last_commit": "2023-01-11",
         "commits_24m": 14,
-        "complex_files": 0.0,
+        "complex_files": 1.0,
         "core_files": 0.0
       },
       {
@@ -696,7 +736,7 @@
         "tf_developers": "antalk2",
         "last_commit": "2022-03-11",
         "commits_24m": 9,
-        "complex_files": 0.0,
+        "complex_files": 1.0,
         "core_files": 2.0
       },
       {

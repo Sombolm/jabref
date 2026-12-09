@@ -179,6 +179,8 @@ Findings:
 - **Development process differs, but does not explain the zero.** JabRef squash-merges pull requests (one change set per PR), whereas Zimmermann and three of the HIST systems used CVS/SVN developer commits. Support is relative to the number of change sets, so splitting PRs into more commits would raise both the counts and T.
 - The knowledge-loss zero is a cut-off effect (McCabe > 20, see the cut-off check above), not a scale effect.
 
+**Decision (2026-12-09, authors):** complex in Task 2.3 = a method with cyclomatic complexity > 14 (Alves 90% threshold, the level of Task 1.1) instead of > 20 (SIG). Result: 114 complex → 10 core → 3 with one author → 2 whose author left (`LibraryTab`, `Date`). The HIST zero stays and is reported as a limitation of the pairwise rule (report 2.9), together with the DOA bias towards creators of long-lived files. Report updated: Table 4 sources, 2.8, 2.9.
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

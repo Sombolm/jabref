@@ -27,8 +27,8 @@ Task 2.2  Logical Coupling Analysis
 Task 2.3  Knowledge Loss Risk
     Authorship by Degree of Authorship and truck factors (Avelino et al. 2016), developers who left by the one-year
     rule (Avelino et al. 2019); both computed by doa_authorship.py.
-    Funnel over production files: complex (a method with cyclomatic complexity > 20, the high-risk level of the SIG
-    model, Heitlager et al. 2007) -> core (static fan-in > 22, the 80% threshold of Alves et al. 2010) -> Bus Factor
+    Funnel over production files: complex (a method with cyclomatic complexity > 14, the 90% threshold of Alves et
+    al. 2010, as in Task 1.1) -> core (static fan-in > 22, the 80% threshold of Alves et al. 2010) -> Bus Factor
     1 (one DOA author) -> that author has left.
     Package level: packages with truck factor 1 whose developer has left, with their commits in 24 months.
 
@@ -89,8 +89,8 @@ PARAMS = {
     "coupling_min_confidence": 0.70,
     "sensitivity_min_shared": [3, 4, 5, 6, 8, 10],
     "sensitivity_confidence": [0.5, 0.6, 0.7, 0.8, 0.9],
-    # 2.3  Heitlager et al. 2007 (high risk McCabe > 20); Alves et al. 2010 (fan-in 80% threshold 22)
-    "kl_complex_mccabe_gt": 20,
+    # 2.3  Alves et al. 2010: complexity 90% threshold 14 (same level as Task 1.1), fan-in 80% threshold 22
+    "kl_complex_mccabe_gt": 14,
     "kl_core_fanin_gt": 22,
     # Stage 3 bridge: Long Method = method above the 90% threshold of Alves et al. 2010
     "long_method_loc_gt": 74,

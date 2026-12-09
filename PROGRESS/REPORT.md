@@ -125,7 +125,7 @@ Some results need more than one threshold, and for those the studies describe a 
 | Shotgun Surgery, Feature Envy (Task 1.2) | Methods that keep changing together across classes | [3] | [2.5](#25-code-smells-in-the-change-history) |
 | Hotspot (Task 2.1) | The most changed of the complex files | [4–6] | [2.6](#26-hotspots) |
 | Hidden coupling (Task 2.2) | Files that keep changing together without using each other | [7] | [2.7](#27-logical-coupling) |
-| Knowledge at risk (Task 2.3) | Complex central files with one author, who has left | [1, 2, 8, 9] | [2.8](#28-knowledge-loss) |
+| Knowledge at risk (Task 2.3) | Complex central files with one author, who has left | [2, 8, 9] | [2.8](#28-knowledge-loss) |
 | Risk of a refactoring (Task 3.3) | Unit-test coverage below 60% high, 60–80% medium, 80% and above low | [1] | 2.4 |
 
 ### <span class="num">2.5</span> Code smells in the change history
@@ -175,15 +175,16 @@ The **truck factor** applies the same idea to a package or the whole system. It 
 
 A developer counts as having **left** the project if their last commit is at least one year older than the newest commit in the repository. Avelino et al. [9] compared periods from 3 to 24 months and found one year the most reliable.
 
-Task 2.3 itself asks about complex core components with a Bus Factor of 1. A file counts as complex if one of its methods has a cyclomatic complexity above 20, the level at which the SIG model rates a method as high risk [1]. It counts as core if more than 22 other files depend on it, the 80% threshold of [2].
+Task 2.3 itself asks about complex core components with a Bus Factor of 1. A file counts as complex if one of its methods has a cyclomatic complexity above 14, the highest of the thresholds in [section 2.4](#24-thresholds-and-their-sources). It counts as core if more than 22 other files depend on it, the 80% threshold for fan-in in [2].
 
 ### <span class="num">2.9</span> Limitations
 
 - The root causes are probable rather than proven. The process causes rest on commit data alone.
 - PMD could not parse 2 of the 2,291 production files (`NetworkTab`, `BindingsHelper`, 547 lines). Their methods are missing from the method-level measurements.
-- HIST's thresholds were set on other projects. In 24 months of JabRef history few method pairs reach them, so a smell that HIST does not find may still occur less often.
+- HIST judges each pair of methods on its own. A method that changes with many classes, but with each of them only a few times, forms no pair that reaches the thresholds, so HIST misses this form of Shotgun Surgery. JabRef has such a case: the constructor of `JabRefCliPreferences` changed in 51 commits together with 202 other classes, but with none of them more than 9 times.
 - HIST identifies a method by its signature, so a renamed method starts a new history.
 - Authorship leaves out only bot commits and keeps bulk commits. JabRef merges every pull request as one commit, so a large commit is often a whole feature, and leaving it out would erase its authors. In return, whoever made a mechanical bulk commit, such as a formatter run, gains some authorship of every file it touched.
+- DOA favours the developer who created a file. In files that have existed for many years, an early author who made many of the first changes can stay the only author after others have done most of the recent work. `LibraryTab` is such a file.
 - A developer who stopped committing but still reviews pull requests or answers issues counts as having left.
 - Fan-in counts the files that name a class in their source code. A class used only through its interface, such as `JabRefCliPreferences` through `CliPreferences`, therefore has a low fan-in.
 - Coverage counts unit tests of `jablib`, `jabgui` and `jabls` only. Suites that need a network or a database were not run, and `LocalizationConsistencyTest` was excluded after it deadlocked on the audit machine.

@@ -75,20 +75,20 @@
       "files": 2291
     },
     {
-      "step": "Complex: a method with cyclomatic complexity > 20",
-      "files": 56
+      "step": "Complex: a method with cyclomatic complexity > 14",
+      "files": 114
     },
     {
       "step": "Core: more than 22 files depend on it",
-      "files": 5
+      "files": 10
     },
     {
       "step": "Bus Factor 1: one author",
-      "files": 1
+      "files": 3
     },
     {
       "step": "That author has left",
-      "files": 0
+      "files": 2
     }
   ],
   "packages_truck_factor_1_developer_left": 42

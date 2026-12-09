@@ -2,21 +2,21 @@ file_path,module,loc,cyclomatic_sum,max_method_mccabe,static_fan_in,commits_24m,
 jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java,jablib,2246,287.0,8.0,10,119,org.jabref.logic.preferences,mortenalver,1,0,True,mortenalver,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java,jabgui,1130,133.0,13.0,2,69,org.jabref.gui.preferences,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/JabRefGUI.java,jabgui,530,44.0,6.0,1,68,org.jabref.gui,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,3,2,False,Oscar Gustafsson,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/LibraryTab.java,jabgui,1217,192.0,15.0,58,65,org.jabref.gui,mortenalver,1,0,True,mortenalver,False,True,True,True,0
+jabgui/src/main/java/org/jabref/gui/LibraryTab.java,jabgui,1217,192.0,15.0,58,65,org.jabref.gui,mortenalver,1,0,True,mortenalver,True,True,True,True,4 author left
 jabgui/src/main/java/org/jabref/gui/frame/JabRefFrame.java,jabgui,833,92.0,7.0,2,63,org.jabref.gui.frame,mortenalver,1,0,True,mortenalver,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java,jabgui,911,74.0,5.0,1,53,org.jabref.gui.entryeditor.citationrelationtab,Carl Christian Snethlage; Houssem Nasri; Oliver Kopp,3,3,False,Houssem Nasri,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/maintable/MainTable.java,jabgui,546,67.0,8.0,2,45,org.jabref.gui.maintable,Oliver Kopp; mortenalver; Tobias Diez,3,1,False,mortenalver,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java,jabgui,738,117.0,16.0,12,43,org.jabref.gui.externalfiles,Carl Christian Snethlage; Oliver Kopp; Christoph,3,3,False,Tobias Diez,False,False,False,False,0
+jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java,jabgui,738,117.0,16.0,12,43,org.jabref.gui.externalfiles,Carl Christian Snethlage; Oliver Kopp; Christoph,3,3,False,Tobias Diez,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/groups/GroupTreeViewModel.java,jabgui,630,71.0,7.0,1,36,org.jabref.gui.groups,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jabgui/src/main/java/org/jabref/migrations/PreferencesMigrations.java,jabgui,617,126.0,11.0,1,35,org.jabref.migrations,Carl Christian Snethlage; Oliver Kopp,2,2,False,Stefan Kolb,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/groups/GroupTreeView.java,jabgui,702,100.0,19.0,2,36,org.jabref.gui.groups,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,3,2,False,Tobias Diez,False,False,False,False,0
+jabgui/src/main/java/org/jabref/gui/groups/GroupTreeView.java,jabgui,702,100.0,19.0,2,36,org.jabref.gui.groups,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,3,2,False,Tobias Diez,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/entryeditor/EntryEditor.java,jabgui,317,29.0,3.0,5,37,org.jabref.gui.entryeditor,mortenalver,1,0,True,mortenalver,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,jabgui,958,144.0,11.0,3,33,org.jabref.gui.openoffice,Oscar Gustafsson; Subhramit Basu Bhowmick,2,1,False,mortenalver,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,jabgui,651,46.0,12.0,1,32,org.jabref.gui.openoffice,Oscar Gustafsson,1,0,True,mortenalver,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/groups/GroupNodeViewModel.java,jabgui,760,146.0,13.0,5,34,org.jabref.gui.groups,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/CSLCitationOOAdapter.java,jablib,401,67.0,8.0,3,30,org.jabref.logic.openoffice.oocsltext,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/welcome/WelcomeTab.java,jabgui,368,36.0,11.0,1,31,org.jabref.gui.welcome,Shlok Upadhyay; Oliver Kopp,2,1,False,Shlok Upadhyay,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/entryeditor/SourceTab.java,jabgui,318,36.0,16.0,2,25,org.jabref.gui.entryeditor,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
+jabgui/src/main/java/org/jabref/gui/entryeditor/SourceTab.java,jabgui,318,36.0,16.0,2,25,org.jabref.gui.entryeditor,Tobias Diez,1,0,True,Tobias Diez,True,False,True,True,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java,jablib,967,263.0,21.0,29,31,org.jabref.logic.importer.fileformat,Joerg Lenhard; Oliver Kopp; mortenalver; Oscar Gustafsson,4,1,False,mortenalver,True,True,False,False,2 core
 jabgui/src/main/java/org/jabref/gui/newentry/NewEntryView.java,jabgui,637,124.0,33.0,1,30,org.jabref.gui.newentry,Marika-Academic; Oliver Kopp,2,1,False,Marika-Academic,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/fieldeditors/LinkedFilesEditor.java,jabgui,375,30.0,6.0,5,28,org.jabref.gui.fieldeditors,Carl Christian Snethlage; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
@@ -29,10 +29,10 @@ jablib/src/main/java/org/jabref/logic/util/io/FileUtil.java,jablib,462,108.0,9.0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/ArXivFetcher.java,jablib,638,117.0,13.0,2,24,org.jabref.logic.importer.fetcher,Oliver Kopp,1,1,False,Thiago Ferreira,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/importer/actions/OpenDatabaseAction.java,jabgui,273,33.0,9.0,10,23,org.jabref.gui.importer.actions,Oliver Kopp; mortenalver; Tobias Diez,3,1,False,mortenalver,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/shared/SharedDatabaseLoginDialogViewModel.java,jabgui,545,66.0,8.0,1,21,org.jabref.gui.shared,Oliver Kopp,1,1,False,Christoph,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/util/strings/StringUtil.java,jablib,509,176.0,16.0,232,27,org.jabref.logic.util.strings,Oliver Kopp; Oscar Gustafsson,2,1,False,Simon Harrer,False,True,False,False,0
+jablib/src/main/java/org/jabref/logic/util/strings/StringUtil.java,jablib,509,176.0,16.0,232,27,org.jabref.logic.util.strings,Oliver Kopp; Oscar Gustafsson,2,1,False,Simon Harrer,True,True,False,False,2 core
 jablib/src/main/java/org/jabref/model/metadata/MetaData.java,jablib,467,94.0,3.0,39,22,org.jabref.model.metadata,Joerg Lenhard; Oliver Kopp; mortenalver; Oscar Gustafsson; Tobias Diez,5,1,False,mortenalver,False,True,False,False,0
 jabgui/src/main/java/org/jabref/gui/newentry/NewEntryViewModel.java,jabgui,575,60.0,5.0,1,23,org.jabref.gui.newentry,Marika-Academic; Oliver Kopp,2,1,False,Marika-Academic,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/preferences/ai/AiTabViewModel.java,jabgui,784,101.0,16.0,1,22,org.jabref.gui.preferences.ai,Ruslan,1,1,False,Ruslan,False,False,True,False,0
+jabgui/src/main/java/org/jabref/gui/preferences/ai/AiTabViewModel.java,jabgui,784,101.0,16.0,1,22,org.jabref.gui.preferences.ai,Ruslan,1,1,False,Ruslan,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/importer/WebFetchers.java,jablib,273,22.0,5.0,18,25,org.jabref.logic.importer,Oliver Kopp; Tobias Diez,2,1,False,Sascha Zeller,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/JabRefDialogService.java,jabgui,503,64.0,4.0,4,21,org.jabref.gui,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/ai/preferences/AiPreferences.java,jablib,716,153.0,7.0,33,19,org.jabref.logic.ai.preferences,Ruslan,1,1,False,Ruslan,False,True,True,False,0
@@ -44,7 +44,7 @@ jabgui/src/main/java/org/jabref/gui/icon/IconTheme.java,jabgui,382,29.0,4.0,121,
 jablib/src/main/java/org/jabref/model/database/BibDatabaseContext.java,jablib,261,52.0,4.0,338,20,org.jabref.model.database,Oliver Kopp,1,1,False,Simon Harrer,False,True,True,False,0
 jablib/src/main/java/org/jabref/model/database/BibDatabase.java,jablib,532,129.0,10.0,117,19,org.jabref.model.database,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer; Tobias Diez,5,1,False,mortenalver,False,True,False,False,0
 jabgui/src/main/java/org/jabref/gui/fieldeditors/LinkedFileViewModel.java,jabgui,457,77.0,8.0,17,19,org.jabref.gui.fieldeditors,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/maintable/MainTableColumnFactory.java,jabgui,279,33.0,15.0,7,18,org.jabref.gui.maintable,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
+jabgui/src/main/java/org/jabref/gui/maintable/MainTableColumnFactory.java,jabgui,279,33.0,15.0,7,18,org.jabref.gui.maintable,Tobias Diez,1,0,True,Tobias Diez,True,False,True,True,1 complex
 jabsrv/src/main/java/org/jabref/http/server/cayw/CAYWResource.java,jabsrv,375,59.0,10.0,1,19,org.jabref.http.server.cayw,Philip; Oliver Kopp,2,2,False,Philip,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/git/GitHandler.java,jablib,425,92.0,14.0,15,19,org.jabref.logic.git,Wanling; Dominik Voigt; Oliver Kopp,3,3,False,Dominik Voigt,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/CSLReferenceMarkManager.java,jablib,611,101.0,8.0,1,14,org.jabref.logic.openoffice.oocsltext,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
@@ -57,9 +57,9 @@ jabgui/src/main/java/org/jabref/gui/JabRefGuiStateManager.java,jabgui,274,49.0,3
 jabgui/src/main/java/org/jabref/gui/preferences/ai/AiTab.java,jabgui,290,16.0,3.0,1,17,org.jabref.gui.preferences.ai,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/search/GlobalSearchBar.java,jabgui,449,28.0,3.0,3,15,org.jabref.gui.search,Oliver Kopp; Tobias Diez,2,1,False,Christian Bartsch,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/citationkeypattern/BracketedPattern.java,jablib,916,255.0,58.0,4,18,org.jabref.logic.citationkeypattern,Oliver Kopp,1,1,False,Saulius Gražulis,True,False,True,False,1 complex
-jablib/src/main/java/org/jabref/logic/net/URLDownload.java,jablib,318,78.0,18.0,45,17,org.jabref.logic.net,Oliver Kopp; Simon Harrer; Stefan Kolb,3,1,False,eputrycz,False,True,False,False,0
+jablib/src/main/java/org/jabref/logic/net/URLDownload.java,jablib,318,78.0,18.0,45,17,org.jabref.logic.net,Oliver Kopp; Simon Harrer; Stefan Kolb,3,1,False,eputrycz,True,True,False,False,2 core
 jablib/src/main/java/org/jabref/logic/exporter/AtomicFileOutputStream.java,jablib,451,106.0,21.0,3,13,org.jabref.logic.exporter,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,True,False,False,False,1 complex
-jabgui/src/main/java/org/jabref/gui/util/component/MarkdownTextFlow.java,jabgui,720,156.0,17.0,5,12,org.jabref.gui.util.component,Yubo Cao; Oliver Kopp,2,1,False,Yubo Cao,False,False,False,False,0
+jabgui/src/main/java/org/jabref/gui/util/component/MarkdownTextFlow.java,jabgui,720,156.0,17.0,5,12,org.jabref.gui.util.component,Yubo Cao; Oliver Kopp,2,1,False,Yubo Cao,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/Launcher.java,jabgui,158,24.0,9.0,0,18,org.jabref,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,3,2,False,coezbek,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/ImportFormatReader.java,jablib,211,36.0,14.0,6,16,org.jabref.logic.importer,mortenalver,1,0,True,nbatada,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/maintable/MainTableDataModel.java,jabgui,318,39.0,5.0,2,16,org.jabref.gui.maintable,Simon Harrer; Tobias Diez,2,0,True,Simon Harrer,False,False,False,True,0
@@ -68,7 +68,7 @@ jabgui/src/main/java/org/jabref/gui/slr/ManageStudyDefinitionView.java,jabgui,33
 jablib/src/main/java/org/jabref/logic/quality/consistency/BibliographyConsistencyCheck.java,jablib,465,65.0,14.0,9,17,org.jabref.logic.quality.consistency,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/mergeentries/multiwaymerge/MultiMergeEntriesView.java,jabgui,401,35.0,4.0,4,15,org.jabref.gui.mergeentries.multiwaymerge,Benedikt Tutzer; Oliver Kopp,2,1,False,Benedikt Tutzer,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/util/URLUtil.java,jablib,101,30.0,11.0,47,20,org.jabref.logic.util,Hitalo Siriano; Oliver Kopp,2,1,False,Hitalo Siriano,False,True,False,False,0
-jabgui/src/main/java/org/jabref/gui/groups/GroupDialogViewModel.java,jabgui,619,90.0,19.0,1,16,org.jabref.gui.groups,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,False,False,False,False,0
+jabgui/src/main/java/org/jabref/gui/groups/GroupDialogViewModel.java,jabgui,619,90.0,19.0,1,16,org.jabref.gui.groups,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/model/entry/LinkedFile.java,jablib,201,46.0,6.0,88,15,org.jabref.model.entry,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,True,False,False,0
 jablib/src/main/java/org/jabref/logic/shared/DBMSSynchronizer.java,jablib,871,144.0,10.0,3,13,org.jabref.logic.shared,Admir Obralija; Oliver Kopp,2,1,False,Admir Obralija,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/openoffice/OpenOfficePreferences.java,jablib,289,64.0,3.0,18,15,org.jabref.logic.openoffice,matthiasgeiger; Stefan Kolb,2,0,True,matthiasgeiger,False,False,False,True,0
@@ -81,7 +81,7 @@ jabgui/src/main/java/org/jabref/gui/slr/ManageStudyDefinitionViewModel.java,jabg
 jabgui/src/main/java/org/jabref/gui/libraryproperties/general/GeneralPropertiesViewModel.java,jabgui,304,55.0,7.0,1,15,org.jabref.gui.libraryproperties.general,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,False,False,False,False,0
 jablib/src/main/java/org/jabref/model/entry/identifier/DOI.java,jablib,266,47.0,12.0,50,14,org.jabref.model.entry.identifier,Oliver Kopp; Stefan Kolb,2,1,False,Stefan Kolb,False,True,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/util/MetaDataParser.java,jablib,251,64.0,28.0,4,14,org.jabref.logic.importer.util,Oliver Kopp; Tobias Diez,2,1,False,Oscar Gustafsson,True,False,False,False,1 complex
-jablib/src/main/java/org/jabref/logic/database/DuplicateCheck.java,jablib,308,68.0,18.0,10,14,org.jabref.logic.database,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer; Stefan Kolb,5,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/database/DuplicateCheck.java,jablib,308,68.0,18.0,10,14,org.jabref.logic.database,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer; Stefan Kolb,5,1,False,mortenalver,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/search/sqlbased/indexing/BibFieldsIndexer.java,jablib,410,53.0,13.0,1,14,org.jabref.logic.search.sqlbased.indexing,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/preferences/customentrytypes/CustomEntryTypesTab.java,jabgui,434,32.0,4.0,1,12,org.jabref.gui.preferences.customentrytypes,Christoph,1,1,False,Christoph,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/preferences/entryeditor/EntryEditorTab.java,jabgui,350,32.0,5.0,1,12,org.jabref.gui.preferences.entryeditor,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
@@ -102,8 +102,8 @@ jabgui/src/main/java/org/jabref/gui/maintable/MainTableColumnModel.java,jabgui,1
 jablib/src/main/java/org/jabref/logic/citationstyle/CSLStyleLoader.java,jablib,146,21.0,6.0,11,18,org.jabref.logic.citationstyle,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/externalfiles/LinkedFileHandler.java,jablib,214,47.0,13.0,6,13,org.jabref.logic.externalfiles,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/util/UiTaskExecutor.java,jabgui,186,29.0,7.0,64,13,org.jabref.gui.util,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,True,False,False,0
-jablib/src/main/java/org/jabref/logic/importer/fetcher/IEEE.java,jablib,264,41.0,17.0,3,12,org.jabref.logic.importer.fetcher,Oliver Kopp; Oscar Gustafsson,2,1,False,Oscar Gustafsson,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/openoffice/style/JStyle.java,jablib,627,135.0,20.0,21,12,org.jabref.logic.openoffice.style,Oscar Gustafsson,1,0,True,mortenalver,False,False,True,True,0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/IEEE.java,jablib,264,41.0,17.0,3,12,org.jabref.logic.importer.fetcher,Oliver Kopp; Oscar Gustafsson,2,1,False,Oscar Gustafsson,True,False,False,False,1 complex
+jablib/src/main/java/org/jabref/logic/openoffice/style/JStyle.java,jablib,627,135.0,20.0,21,12,org.jabref.logic.openoffice.style,Oscar Gustafsson,1,0,True,mortenalver,True,False,True,True,1 complex
 jabkit/src/main/java/org/jabref/toolkit/commands/PdfUpdate.java,jabkit,237,26.0,9.0,1,12,org.jabref.toolkit.commands,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,False,False,False,False,0
 jablib/src/main/java/org/jabref/model/entry/AuthorList.java,jablib,182,45.0,5.0,75,13,org.jabref.model.entry,Oliver Kopp; mortenalver; Simon Harrer,3,1,False,mortenalver,False,True,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/ImporterPreferences.java,jablib,209,34.0,1.0,41,13,org.jabref.logic.importer,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,True,True,False,0
@@ -118,25 +118,25 @@ jablib/src/main/java/org/jabref/logic/importer/fetcher/OpenAlex.java,jablib,401,
 jabgui/src/main/java/org/jabref/gui/util/SelectableTextFlow.java,jabgui,304,62.0,6.0,2,8,org.jabref.gui.util,Yubo Cao; Oliver Kopp,2,1,False,Yubo Cao,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/preferences/customentrytypes/CustomEntryTypesTabViewModel.java,jabgui,283,40.0,7.0,1,12,org.jabref.gui.preferences.customentrytypes,Christoph,1,1,False,Christoph,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/mergeentries/threewaymerge/FieldRowViewModel.java,jabgui,220,37.0,4.0,1,12,org.jabref.gui.mergeentries.threewaymerge,Houssem Nasri; Oliver Kopp,2,2,False,Houssem Nasri,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/bst/BstFunctions.java,jablib,611,216.0,16.0,2,11,org.jabref.logic.bst,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/bst/BstFunctions.java,jablib,611,216.0,16.0,2,11,org.jabref.logic.bst,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fileformat/MarcXmlParser.java,jablib,455,139.0,25.0,3,11,org.jabref.logic.importer.fileformat,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/externalfiles/UnlinkedFilesCrawler.java,jabgui,139,25.0,13.0,1,11,org.jabref.gui.externalfiles,Oliver Kopp; Christoph,2,2,False,Christoph,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/BSTReferenceMarkManager.java,jablib,337,49.0,7.0,1,7,org.jabref.logic.openoffice.oocsltext,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/importer/fileformat/CitaviXmlImporter.java,jablib,735,172.0,15.0,1,11,org.jabref.logic.importer.fileformat,Oliver Kopp; Shangyu Li,2,1,False,Shangyu Li,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/CitaviXmlImporter.java,jablib,735,172.0,15.0,1,11,org.jabref.logic.importer.fileformat,Oliver Kopp; Shangyu Li,2,1,False,Shangyu Li,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/preferences/keybindings/KeyBindingsTabViewModel.java,jabgui,204,32.0,8.0,1,11,org.jabref.gui.preferences.keybindings,Tobias Boceck,1,0,True,Tobias Boceck,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/sidepane/SidePaneViewModel.java,jabgui,190,25.0,5.0,2,11,org.jabref.gui.sidepane,Carl Christian Snethlage; Houssem Nasri; Oliver Kopp,3,3,False,Houssem Nasri,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/consistency/ConsistencyCheckDialogViewModel.java,jabgui,351,44.0,4.0,2,12,org.jabref.gui.consistency,Priyanshu gupta,1,1,False,Priyanshu gupta,False,False,True,False,0
 jablib/src/main/java/org/jabref/model/entry/KeywordList.java,jablib,268,64.0,9.0,26,10,org.jabref.model.entry,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,True,False,False,0
-jablib/src/main/java/org/jabref/logic/msbib/MSBibEntry.java,jablib,284,47.0,16.0,3,10,org.jabref.logic.msbib,Simon Harrer,1,0,True,udvranto,False,False,True,True,0
+jablib/src/main/java/org/jabref/logic/msbib/MSBibEntry.java,jablib,284,47.0,16.0,3,10,org.jabref.logic.msbib,Simon Harrer,1,0,True,udvranto,True,False,True,True,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fileformat/MedlinePlainImporter.java,jablib,376,125.0,42.0,1,10,org.jabref.logic.importer.fileformat,Oliver Kopp; Oscar Gustafsson; Stefan Kolb,3,1,False,vegeziel,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/preferences/network/NetworkTabViewModel.java,jabgui,275,33.0,4.0,1,10,org.jabref.gui.preferences.network,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/DoiFetcher.java,jablib,203,33.0,11.0,9,11,org.jabref.logic.importer.fetcher,Oliver Kopp; Tobias Diez; Sascha Zeller,3,1,False,Sascha Zeller,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/citation/semanticscholar/SemanticScholarCitationFetcher.java,jablib,164,32.0,10.0,3,12,org.jabref.logic.importer.fetcher.citation.semanticscholar,Houssem Nasri; Oliver Kopp,2,2,False,Houssem Nasri,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/shared/DBMSProcessor.java,jablib,500,79.0,7.0,2,9,org.jabref.logic.shared,Admir Obralija; Oliver Kopp; Christoph,3,2,False,Admir Obralija,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/preferences/journals/JournalAbbreviationsTabViewModel.java,jabgui,291,45.0,5.0,1,9,org.jabref.gui.preferences.journals,Oliver Kopp; Tobias Diez,2,1,False,Tobias Boceck,False,False,False,False,0
-jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java,jabgui,234,37.0,15.0,39,9,org.jabref.gui.util,Tobias Boceck; Tobias Diez,2,0,True,Tobias Boceck,False,True,False,True,0
+jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java,jabgui,234,37.0,15.0,39,9,org.jabref.gui.util,Tobias Boceck; Tobias Diez,2,0,True,Tobias Boceck,True,True,False,True,2 core
 jablib/src/main/java/org/jabref/logic/openoffice/action/EditMerge.java,jablib,217,36.0,10.0,1,8,org.jabref.logic.openoffice.action,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/openoffice/backend/NamedRangeReferenceMark.java,jablib,331,55.0,18.0,3,8,org.jabref.logic.openoffice.backend,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/openoffice/backend/NamedRangeReferenceMark.java,jablib,331,55.0,18.0,3,8,org.jabref.logic.openoffice.backend,antalk2; Oliver Kopp,2,1,False,antalk2,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/citationstyle/CSLStyleUtils.java,jablib,176,36.0,23.0,5,11,org.jabref.logic.citationstyle,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,True,False,True,False,1 complex
 jabgui/src/main/java/org/jabref/gui/entryeditor/EntryEditorPreferences.java,jabgui,203,45.0,4.0,8,11,org.jabref.gui.entryeditor,Carl Christian Snethlage; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/linkedfile/DeleteFileAction.java,jabgui,173,24.0,9.0,3,11,org.jabref.gui.linkedfile,hiddevanesch; Oliver Kopp,2,1,False,hiddevanesch,False,False,False,False,0
@@ -148,7 +148,7 @@ jabgui/src/main/java/org/jabref/gui/ai/chat/AiChatViewModel.java,jabgui,362,39.0
 jablib/src/main/java/org/jabref/logic/ai/chatting/migrations/ChatHistoryMigrationV1.java,jablib,287,53.0,12.0,1,6,org.jabref.logic.ai.chatting.migrations,Oliver Kopp; Ruslan,2,2,False,Ruslan,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/ModsImporter.java,jablib,634,216.0,23.0,2,10,org.jabref.logic.importer.fileformat,Oliver Kopp; tschechlovdev,2,1,False,tschechlovdev,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/model/openoffice/ootext/OOTextIntoOO.java,jablib,556,112.0,42.0,7,10,org.jabref.model.openoffice.ootext,antalk2; Oliver Kopp,2,1,False,antalk2,True,False,False,False,1 complex
-jablib/src/main/java/org/jabref/logic/importer/fileformat/RepecNepImporter.java,jablib,219,59.0,15.0,1,10,org.jabref.logic.importer.fileformat,Oliver Kopp; Oscar Gustafsson; Simon Harrer; Tobias Diez,4,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/RepecNepImporter.java,jablib,219,59.0,15.0,1,10,org.jabref.logic.importer.fileformat,Oliver Kopp; Oscar Gustafsson; Simon Harrer; Tobias Diez,4,1,False,mortenalver,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fileformat/IsiImporter.java,jablib,323,92.0,57.0,1,10,org.jabref.logic.importer.fileformat,Oliver Kopp; mortenalver; Simon Harrer,3,1,False,mortenalver,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/openoffice/style/JStyleGetCitationMarker.java,jablib,472,100.0,27.0,1,10,org.jabref.logic.openoffice.style,antalk2; Oliver Kopp,2,1,False,antalk2,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/util/ControlHelper.java,jabgui,141,28.0,9.0,33,10,org.jabref.gui.util,Tobias Diez,1,0,True,Tobias Diez,False,True,True,True,0
@@ -157,22 +157,22 @@ jablib/src/main/java/org/jabref/logic/openoffice/ZoteroCitationMarkParser.java,j
 jabgui/src/main/java/org/jabref/gui/keyboard/CodeAreaKeyBindings.java,jabgui,271,35.0,21.0,1,7,org.jabref.gui.keyboard,muachilin,1,0,True,muachilin,True,False,True,True,1 complex
 jabgui/src/main/java/org/jabref/gui/util/ValueTableCellFactory.java,jabgui,167,29.0,13.0,27,9,org.jabref.gui.util,Tobias Diez,1,0,True,Tobias Diez,False,True,True,True,0
 jablib/src/main/java/org/jabref/model/entry/field/FieldFactory.java,jablib,210,32.0,6.0,81,15,org.jabref.model.entry.field,Oliver Kopp; Christoph; Tobias Diez,3,2,False,Tobias Diez,False,True,False,False,0
-jablib/src/main/java/org/jabref/logic/importer/fetcher/SpringerNatureWebFetcher.java,jablib,187,27.0,16.0,3,11,org.jabref.logic.importer.fetcher,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/SpringerNatureWebFetcher.java,jablib,187,27.0,16.0,3,11,org.jabref.logic.importer.fetcher,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/util/BaseDialog.java,jabgui,127,30.0,8.0,53,10,org.jabref.gui.util,Tobias Diez,1,0,True,Tobias Diez,False,True,True,True,0
 jablib/src/main/java/org/jabref/logic/importer/AuthorListParser.java,jablib,392,112.0,46.0,7,9,org.jabref.logic.importer,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/openoffice/backend/Backend52.java,jablib,317,54.0,14.0,1,9,org.jabref.logic.openoffice.backend,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/search/query/SearchToSqlVisitor.java,jablib,495,61.0,19.0,1,9,org.jabref.logic.search.query,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/search/query/SearchToSqlVisitor.java,jablib,495,61.0,19.0,1,9,org.jabref.logic.search.query,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/model/TreeNode.java,jablib,263,76.0,7.0,3,9,org.jabref.model,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/xmp/XmpUtilWriter.java,jablib,227,45.0,14.0,4,9,org.jabref.logic.xmp,Johannes Manner; Oliver Kopp,2,1,False,Johannes Manner,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/AstrophysicsDataSystem.java,jablib,254,44.0,8.0,2,10,org.jabref.logic.importer.fetcher,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/groups/GroupDialogView.java,jabgui,312,13.0,4.0,1,10,org.jabref.gui.groups,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/citation/crossref/CrossRefCitationFetcher.java,jablib,191,25.0,8.0,1,9,org.jabref.logic.importer.fetcher.citation.crossref,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
-jablib/src/main/java/org/jabref/model/entry/Date.java,jablib,351,58.0,18.0,25,9,org.jabref.model.entry,Tobias Diez,1,0,True,Tobias Diez,False,True,True,True,0
+jablib/src/main/java/org/jabref/model/entry/Date.java,jablib,351,58.0,18.0,25,9,org.jabref.model.entry,Tobias Diez,1,0,True,Tobias Diez,True,True,True,True,4 author left
 jablib/src/main/java/org/jabref/logic/importer/util/FileFieldParser.java,jablib,142,46.0,28.0,9,9,org.jabref.logic.importer.util,Oliver Kopp; Stefan Kolb,2,1,False,Stefan Kolb,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/search/sqlbased/retrieval/LinkedFilesSearcher.java,jablib,134,21.0,6.0,1,9,org.jabref.logic.search.sqlbased.retrieval,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/RisImporter.java,jablib,288,114.0,108.0,1,9,org.jabref.logic.importer.fileformat,mortenalver,1,0,True,mortenalver,True,False,True,True,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fileformat/ReferImporter.java,jablib,256,72.0,28.0,1,8,org.jabref.logic.importer.fileformat,Ritij Paudel,1,0,True,Ritij Paudel,True,False,True,True,1 complex
-jablib/src/main/java/org/jabref/logic/exporter/TemplateExporter.java,jablib,240,43.0,20.0,7,8,org.jabref.logic.exporter,Oliver Kopp; Oscar Gustafsson,2,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/exporter/TemplateExporter.java,jablib,240,43.0,20.0,7,8,org.jabref.logic.exporter,Oliver Kopp; Oscar Gustafsson,2,1,False,mortenalver,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/ai/chat/AiChatView.java,jabgui,246,21.0,4.0,2,8,org.jabref.gui.ai.chat,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/CrossRef.java,jablib,241,34.0,4.0,9,9,org.jabref.logic.importer.fetcher,Stefan Kolb,1,0,True,Stefan Kolb,False,False,True,True,0
 jablib/src/main/java/org/jabref/model/entry/identifier/ArXivIdentifier.java,jablib,126,28.0,4.0,10,9,org.jabref.model.entry.identifier,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
@@ -197,14 +197,14 @@ jablib/src/main/java/org/jabref/logic/importer/fetcher/ComplexSearchQuery.java,j
 jabgui/src/main/java/org/jabref/gui/walkthrough/WindowOverlay.java,jabgui,300,52.0,10.0,1,8,org.jabref.gui.walkthrough,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/importer/BookCoverFetcher.java,jabgui,183,33.0,6.0,2,7,org.jabref.gui.importer,Aydan,1,1,False,Aydan,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/externalfiles/DownloadFullTextAction.java,jabgui,196,22.0,8.0,2,7,org.jabref.gui.externalfiles,Oliver Kopp; Oscar Gustafsson; Simon Harrer; Stefan Kolb; Tobias Diez,5,1,False,mortenalver,False,False,False,False,0
-jabgui/src/main/java/org/jabref/cli/ArgumentProcessor.java,jabgui,110,24.0,15.0,2,13,org.jabref.cli,Carl Christian Snethlage; Oliver Kopp; Oscar Gustafsson; Tobias Diez,4,2,False,Oscar Gustafsson,False,False,False,False,0
+jabgui/src/main/java/org/jabref/cli/ArgumentProcessor.java,jabgui,110,24.0,15.0,2,13,org.jabref.cli,Carl Christian Snethlage; Oliver Kopp; Oscar Gustafsson; Tobias Diez,4,2,False,Oscar Gustafsson,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/preview/PreviewPanel.java,jabgui,208,19.0,2.0,7,10,org.jabref.gui.preview,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,3,2,False,Tobias Diez,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/transformers/AbstractQueryTransformer.java,jablib,148,39.0,13.0,12,9,org.jabref.logic.importer.fetcher.transformers,Dominik Voigt; Oliver Kopp,2,2,False,Dominik Voigt,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/git/GitSyncService.java,jablib,144,39.0,20.0,4,9,org.jabref.logic.git,Wanling,1,1,False,Wanling,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/git/GitSyncService.java,jablib,144,39.0,20.0,4,9,org.jabref.logic.git,Wanling,1,1,False,Wanling,True,False,True,False,1 complex
 jabgui/src/main/java/org/jabref/gui/ai/summary/AiSummaryViewModel.java,jabgui,308,41.0,8.0,1,5,org.jabref.gui.ai.summary,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/preferences/external/ExternalTabViewModel.java,jabgui,224,30.0,4.0,1,9,org.jabref.gui.preferences.external,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBaseConnect.java,jabgui,174,31.0,7.0,2,8,org.jabref.gui.openoffice,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/bibtex/comparator/FieldComparator.java,jablib,147,32.0,19.0,4,7,org.jabref.logic.bibtex.comparator,Simon Harrer,1,0,True,mortenalver,False,False,True,True,0
+jablib/src/main/java/org/jabref/logic/bibtex/comparator/FieldComparator.java,jablib,147,32.0,19.0,4,7,org.jabref.logic.bibtex.comparator,Simon Harrer,1,0,True,mortenalver,True,False,True,True,1 complex
 jabgui/src/main/java/org/jabref/gui/mergeentries/multiwaymerge/MultiMergeEntriesViewModel.java,jabgui,171,33.0,7.0,1,7,org.jabref.gui.mergeentries.multiwaymerge,Benedikt Tutzer,1,0,True,Benedikt Tutzer,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/externalfiles/AutoSetFileLinksUtil.java,jabgui,213,32.0,6.0,4,8,org.jabref.gui.externalfiles,Christoph; Oliver Kopp; Tobias Diez,3,1,False,Christoph,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/preferences/PreferencesDialogViewModel.java,jabgui,188,20.0,4.0,1,8,org.jabref.gui.preferences,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
@@ -212,10 +212,10 @@ jabgui/src/main/java/org/jabref/gui/edit/automaticfieldeditor/copyormovecontent/
 jabgui/src/main/java/org/jabref/gui/git/GitShareToGitHubDialogViewModel.java,jabgui,179,25.0,11.0,1,8,org.jabref.gui.git,Wanling,1,1,False,Wanling,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/commonfxcontrols/SaveOrderConfigPanel.java,jabgui,160,15.0,1.0,2,8,org.jabref.gui.commonfxcontrols,Carl Christian Snethlage; Christoph,2,2,False,Christoph,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/WorkspacePreferences.java,jabgui,180,36.0,1.0,8,8,org.jabref.gui,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
-jabgui/src/main/java/org/jabref/gui/edit/CopyMoreAction.java,jabgui,228,43.0,15.0,1,7,org.jabref.gui.edit,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
+jabgui/src/main/java/org/jabref/gui/edit/CopyMoreAction.java,jabgui,228,43.0,15.0,1,7,org.jabref.gui.edit,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/layout/LayoutEntry.java,jablib,604,189.0,78.0,1,7,org.jabref.logic.layout,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer,4,1,False,wegner,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/util/Version.java,jablib,222,60.0,14.0,10,7,org.jabref.logic.util,Oliver Kopp,1,1,False,Christian Bartsch,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/importer/fetcher/ZbMATH.java,jablib,417,85.0,15.0,1,7,org.jabref.logic.importer.fetcher,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/ZbMATH.java,jablib,417,85.0,15.0,1,7,org.jabref.logic.importer.fetcher,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/bibtexhighlighter/BibTeXHighlighter.java,jabgui,188,35.0,7.0,2,6,org.jabref.gui.bibtexhighlighter,Timur,1,1,False,Timur,False,False,True,False,0
 jabsrv/src/main/java/org/jabref/http/server/resources/CitationsResource.java,jabsrv,213,35.0,8.0,1,6,org.jabref.http.server.resources,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/keyboard/KeyBindingRepository.java,jabgui,138,38.0,6.0,36,6,org.jabref.gui.keyboard,Oliver Kopp; Simon Harrer,2,1,False,Simon Harrer,False,True,False,False,0
@@ -228,7 +228,7 @@ jablib/src/main/java/org/jabref/logic/importer/fetcher/MathSciNet.java,jablib,21
 jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/Trigger.java,jabgui,276,28.0,3.0,4,7,org.jabref.gui.walkthrough.declarative,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/DoiResolution.java,jablib,146,29.0,10.0,2,10,org.jabref.logic.importer.fetcher,Oliver Kopp; Stefan Kolb,2,1,False,Stefan Kolb,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/mergeentries/threewaymerge/ThreeWayMergeView.java,jabgui,188,37.0,6.0,2,10,org.jabref.gui.mergeentries.threewaymerge,Houssem Nasri,1,1,False,Houssem Nasri,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/util/io/RegExpBasedFileFinder.java,jablib,180,35.0,18.0,1,9,org.jabref.logic.util.io,Oliver Kopp; Oscar Gustafsson; Simon Harrer; Tobias Diez,4,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/util/io/RegExpBasedFileFinder.java,jablib,180,35.0,18.0,1,9,org.jabref.logic.util.io,Oliver Kopp; Oscar Gustafsson; Simon Harrer; Tobias Diez,4,1,False,mortenalver,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/entryeditor/EntryEditorFocusUtils.java,jabgui,226,42.0,10.0,1,4,org.jabref.gui.entryeditor,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/undo/JabRefUndoManager.java,jablib,272,54.0,8.0,1,4,org.jabref.logic.undo,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/Scopus.java,jablib,293,62.0,27.0,3,4,org.jabref.logic.importer.fetcher,Kollakota Siva Sai,1,1,False,Kollakota Siva Sai,True,False,True,False,1 complex
@@ -259,8 +259,8 @@ jablib/src/main/java/org/jabref/logic/bibtex/FieldWriter.java,jablib,186,45.0,9.
 jablib/src/main/java/org/jabref/logic/texparser/DefaultLatexParser.java,jablib,119,22.0,7.0,3,7,org.jabref.logic.texparser,David Méndez,1,0,True,David Méndez,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/maintable/ExtractReferencesAction.java,jabgui,167,15.0,4.0,1,7,org.jabref.gui.maintable,Nitin Suresh; Oliver Kopp,2,1,False,Nitin Suresh,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/BiblioscapeImporter.java,jablib,246,80.0,76.0,1,6,org.jabref.logic.importer.fileformat,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer; Stefan Kolb,5,1,False,mortenalver,True,False,False,False,1 complex
-jablib/src/main/java/org/jabref/logic/importer/fileformat/EndnoteXmlImporter.java,jablib,412,99.0,16.0,1,6,org.jabref.logic.importer.fileformat,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/importer/fileformat/OvidImporter.java,jablib,221,52.0,17.0,1,6,org.jabref.logic.importer.fileformat,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer; Stefan Kolb,5,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/EndnoteXmlImporter.java,jablib,412,99.0,16.0,1,6,org.jabref.logic.importer.fileformat,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,True,False,False,False,1 complex
+jablib/src/main/java/org/jabref/logic/importer/fileformat/OvidImporter.java,jablib,221,52.0,17.0,1,6,org.jabref.logic.importer.fileformat,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer; Stefan Kolb,5,1,False,mortenalver,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/layout/format/RTFChars.java,jablib,283,193.0,148.0,2,6,org.jabref.logic.layout.format,Oliver Kopp; mortenalver; Simon Harrer,3,1,False,mortenalver,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/icore/ConferenceUtils.java,jablib,123,32.0,11.0,1,6,org.jabref.logic.icore,Ratnesh Rastogi; Oliver Kopp,2,1,False,Ratnesh Rastogi,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/maintable/MainTableHeaderContextMenu.java,jabgui,178,28.0,6.0,1,6,org.jabref.gui.maintable,Ethan Teber-Rossi,1,0,True,Ethan Teber-Rossi,False,False,True,True,0
@@ -273,9 +273,9 @@ jabgui/src/main/java/org/jabref/gui/documentviewer/DocumentViewerViewModel.java,
 jablib/src/main/java/org/jabref/logic/bst/BstVMVisitor.java,jablib,243,52.0,9.0,2,4,org.jabref.logic.bst,Carl Christian Snethlage; Oliver Kopp,2,2,False,Carl Christian Snethlage,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/JournalInformationFetcher.java,jablib,241,55.0,9.0,2,4,org.jabref.logic.importer.fetcher,Nitin Suresh,1,0,True,Nitin Suresh,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/ai/chatting/InMemoryChatHistoryCache.java,jablib,424,68.0,9.0,3,3,org.jabref.logic.ai.chatting,Oliver Kopp; Ruslan,2,2,False,Ruslan,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/importer/fetcher/ScholarFetcher.java,jablib,270,61.0,18.0,2,3,org.jabref.logic.importer.fetcher,saurav poddar,1,1,False,saurav poddar,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/ScholarFetcher.java,jablib,270,61.0,18.0,2,3,org.jabref.logic.importer.fetcher,saurav poddar,1,1,False,saurav poddar,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/model/openoffice/style/CitationGroups.java,jablib,173,46.0,6.0,10,5,org.jabref.model.openoffice.style,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/openoffice/style/JStyleGetNumericCitationMarker.java,jablib,147,43.0,19.0,1,5,org.jabref.logic.openoffice.style,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/openoffice/style/JStyleGetNumericCitationMarker.java,jablib,147,43.0,19.0,1,5,org.jabref.logic.openoffice.style,antalk2; Oliver Kopp,2,1,False,antalk2,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/preferences/table/TableTabViewModel.java,jabgui,292,56.0,10.0,1,5,org.jabref.gui.preferences.table,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/exporter/CffExporter.java,jablib,211,28.0,11.0,2,6,org.jabref.logic.exporter,Jean Perbet,1,0,True,Jean Perbet,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/mergeentries/multiwaymerge/DiffHighlightingEllipsingTextFlow.java,jabgui,148,39.0,7.0,1,6,org.jabref.gui.mergeentries.multiwaymerge,Benedikt Tutzer,1,0,True,Benedikt Tutzer,False,False,True,True,0
@@ -291,12 +291,12 @@ jablib/src/main/java/org/jabref/logic/openoffice/ZoteroCitationData.java,jablib,
 jabgui/src/main/java/org/jabref/gui/ai/chat/AiChatMessageView.java,jabgui,172,28.0,3.0,1,6,org.jabref.gui.ai.chat,Oliver Kopp; Ruslan,2,2,False,Ruslan,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/fieldeditors/FieldEditorFX.java,jabgui,138,18.0,10.0,20,6,org.jabref.gui.fieldeditors,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/cleanup/FieldFormatterCleanup.java,jablib,112,23.0,5.0,24,6,org.jabref.logic.cleanup,Tobias Diez,1,0,True,Tobias Diez,False,True,True,True,0
-jabgui/src/main/java/org/jabref/gui/preferences/keybindings/KeyBindingViewModel.java,jabgui,112,35.0,15.0,2,6,org.jabref.gui.preferences.keybindings,Tobias Boceck,1,0,True,Tobias Boceck,False,False,True,True,0
+jabgui/src/main/java/org/jabref/gui/preferences/keybindings/KeyBindingViewModel.java,jabgui,112,35.0,15.0,2,6,org.jabref.gui.preferences.keybindings,Tobias Boceck,1,0,True,Tobias Boceck,True,False,True,True,1 complex
 jabgui/src/main/java/org/jabref/gui/texparser/ParseLatexDialogViewModel.java,jabgui,182,21.0,7.0,1,6,org.jabref.gui.texparser,David Méndez,1,0,True,David Méndez,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/icore/ConferenceRepository.java,jablib,144,33.0,11.0,2,5,org.jabref.logic.icore,Ratnesh Rastogi; Oliver Kopp,2,1,False,Ratnesh Rastogi,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/util/ViewModelTableRowFactory.java,jabgui,185,30.0,11.0,8,5,org.jabref.gui.util,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/exporter/AcademicPagesExporter.java,jablib,212,26.0,8.0,1,4,org.jabref.logic.exporter,Loay Tarek Mostafa,1,1,False,Loay Tarek Mostafa,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/bst/util/BstCaseChanger.java,jablib,210,71.0,17.0,3,4,org.jabref.logic.bst.util,coezbek; Oliver Kopp; Oscar Gustafsson,3,1,False,coezbek,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/bst/util/BstCaseChanger.java,jablib,210,71.0,17.0,3,4,org.jabref.logic.bst.util,coezbek; Oliver Kopp; Oscar Gustafsson,3,1,False,coezbek,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/exporter/ModsExporter.java,jablib,420,94.0,26.0,1,4,org.jabref.logic.exporter,Oliver Kopp; mortenalver; Oscar Gustafsson; Tobias Diez,4,1,False,mortenalver,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/fieldeditors/TagsEditor.java,jabgui,265,26.0,4.0,4,4,org.jabref.gui.fieldeditors,statxc,1,1,False,statxc,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/CffImporter.java,jablib,238,32.0,13.0,1,6,org.jabref.logic.importer.fileformat,AidanM11; Oliver Kopp,2,1,False,AidanM11,False,False,False,False,0
@@ -313,20 +313,20 @@ jablib/src/main/java/org/jabref/logic/importer/fetcher/EuropePmcFetcher.java,jab
 jabgui/src/main/java/org/jabref/gui/fieldeditors/contextmenu/MultiSelectionMenuBuilder.java,jabgui,198,26.0,8.0,1,4,org.jabref.gui.fieldeditors.contextmenu,w0nderfu11,1,0,True,w0nderfu11,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/preferences/citationkeypattern/CitationKeyPatternTabViewModel.java,jabgui,135,21.0,4.0,1,6,org.jabref.gui.preferences.citationkeypattern,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/ScienceDirect.java,jablib,155,19.0,8.0,1,6,org.jabref.logic.importer.fetcher,Oliver Kopp; Stefan Kolb,2,1,False,Stefan Kolb,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/search/query/SearchQueryExtractorVisitor.java,jablib,108,28.0,18.0,1,6,org.jabref.logic.search.query,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/importer/fileformat/ACMPortalParser.java,jablib,185,41.0,19.0,1,4,org.jabref.logic.importer.fileformat,Ruan; Oliver Kopp; Christoph,3,2,False,Ruan,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/search/query/SearchQueryExtractorVisitor.java,jablib,108,28.0,18.0,1,6,org.jabref.logic.search.query,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,True,False,False,False,1 complex
+jablib/src/main/java/org/jabref/logic/importer/fileformat/ACMPortalParser.java,jablib,185,41.0,19.0,1,4,org.jabref.logic.importer.fileformat,Ruan; Oliver Kopp; Christoph,3,2,False,Ruan,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/maintable/BibEntryTableViewModel.java,jabgui,213,44.0,6.0,20,4,org.jabref.gui.maintable,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/keyboard/TextInputKeyBindings.java,jabgui,277,30.0,8.0,2,4,org.jabref.gui.keyboard,muachilin,1,0,True,muachilin,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/layout/format/Authors.java,jablib,247,62.0,36.0,1,3,org.jabref.logic.layout.format,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer,4,1,False,mortenalver,True,False,False,False,1 complex
-jablib/src/main/java/org/jabref/logic/git/merge/planning/util/ConflictRules.java,jablib,91,34.0,16.0,1,5,org.jabref.logic.git.merge.planning.util,Wanling,1,1,False,Wanling,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/git/merge/planning/util/ConflictRules.java,jablib,91,34.0,16.0,1,5,org.jabref.logic.git.merge.planning.util,Wanling,1,1,False,Wanling,True,False,True,False,1 complex
 jabgui/src/main/java/org/jabref/gui/groups/GroupTreeNodeViewModel.java,jabgui,135,28.0,4.0,0,5,org.jabref.gui.groups,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
-jablib/src/main/java/org/jabref/logic/importer/fileformat/InspecImporter.java,jablib,129,27.0,20.0,1,5,org.jabref.logic.importer.fileformat,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer,4,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/InspecImporter.java,jablib,129,27.0,20.0,1,5,org.jabref.logic.importer.fileformat,Oliver Kopp; mortenalver; Oscar Gustafsson; Simon Harrer,4,1,False,mortenalver,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/importer/plaincitation/RuleBasedPlainCitationParser.java,jablib,176,28.0,8.0,1,5,org.jabref.logic.importer.plaincitation,Oliver Kopp; Nikita Borovikov,2,1,False,Nikita Borovikov,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/walkthrough/utils/WalkthroughReverter.java,jabgui,128,22.0,7.0,1,5,org.jabref.gui.walkthrough.utils,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/journals/ltwa/LtwaRepository.java,jablib,302,65.0,8.0,2,4,org.jabref.logic.journals.ltwa,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/shared/notifications/NotificationListener.java,jablib,129,27.0,13.0,1,3,org.jabref.logic.shared.notifications,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/ai/summarization/migration/SummariesMigrationV1.java,jablib,206,34.0,9.0,1,3,org.jabref.logic.ai.summarization.migration,Ruslan,1,1,False,Ruslan,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/search/inmemory/BibEntryMatchVisitor.java,jablib,214,61.0,15.0,1,2,org.jabref.logic.search.inmemory,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/search/inmemory/BibEntryMatchVisitor.java,jablib,214,61.0,15.0,1,2,org.jabref.logic.search.inmemory,Oliver Kopp,1,1,False,Oliver Kopp,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fileformat/HayagrivaImporter.java,jablib,258,54.0,11.0,1,2,org.jabref.logic.importer.fileformat,Nathan Mendes,1,1,False,Nathan Mendes,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/shared/OfflineChanges.java,jablib,243,46.0,5.0,1,2,org.jabref.logic.shared,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/openoffice/ZoteroReferenceMark.java,jablib,299,63.0,9.0,7,2,org.jabref.logic.openoffice,Hancong Zhang,1,1,False,Hancong Zhang,False,False,True,False,0
@@ -340,7 +340,7 @@ jablib/src/main/java/org/jabref/logic/citedrive/CiteDriveOAuthService.java,jabli
 jabgui/src/main/java/org/jabref/gui/util/TooltipTextUtil.java,jabgui,132,27.0,7.0,2,4,org.jabref.gui.util,Julian Pfeifer; Oliver Kopp,2,1,False,Julian Pfeifer,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/bibtex/comparator/MetaDataDiff.java,jablib,122,22.0,8.0,3,5,org.jabref.logic.bibtex.comparator,Oliver Kopp; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/search/SearchPreferences.java,jablib,160,39.0,5.0,8,5,org.jabref.logic.search,Christian Bartsch,1,0,True,Christian Bartsch,False,False,True,True,0
-jablib/src/main/java/org/jabref/logic/search/query/SearchQueryVisitor.java,jablib,103,26.0,17.0,1,5,org.jabref.logic.search.query,turhantolgaunal,1,0,True,turhantolgaunal,False,False,True,True,0
+jablib/src/main/java/org/jabref/logic/search/query/SearchQueryVisitor.java,jablib,103,26.0,17.0,1,5,org.jabref.logic.search.query,turhantolgaunal,1,0,True,turhantolgaunal,True,False,True,True,1 complex
 jabgui/src/main/java/org/jabref/gui/walkthrough/utils/WalkthroughScroller.java,jabgui,117,24.0,6.0,1,5,org.jabref.gui.walkthrough.utils,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/layout/format/NameFormatter.java,jablib,94,22.0,10.0,2,5,org.jabref.logic.layout.format,coezbek; Oliver Kopp; Oscar Gustafsson; Simon Harrer,4,1,False,coezbek,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/pdf/PdfAnnotationImporter.java,jablib,114,25.0,9.0,1,5,org.jabref.logic.pdf,braunch,1,0,True,braunch,False,False,True,True,0
@@ -349,7 +349,7 @@ jablib/src/main/java/org/jabref/model/entry/identifier/ISBN.java,jablib,158,36.0
 jablib/src/main/java/org/jabref/logic/exporter/BibframeExporter.java,jablib,363,56.0,9.0,1,1,org.jabref.logic.exporter,Christoph,1,1,False,Christoph,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/BibframeImporter.java,jablib,417,71.0,10.0,1,1,org.jabref.logic.importer.fileformat,Christoph,1,1,False,Christoph,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationEntryReviewDialog.java,jabgui,491,52.0,5.0,2,1,org.jabref.gui.entryeditor.citationrelationtab,yquanjun,1,1,False,yquanjun,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/ai/embedding/EmbeddingModelMetadataService.java,jablib,219,61.0,17.0,8,1,org.jabref.logic.ai.embedding,Ruslan,1,1,False,Ruslan,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/ai/embedding/EmbeddingModelMetadataService.java,jablib,219,61.0,17.0,8,1,org.jabref.logic.ai.embedding,Ruslan,1,1,False,Ruslan,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/util/SerialBackgroundTaskGroup.java,jablib,230,43.0,6.0,1,1,org.jabref.logic.util,Anish Kumar Singh,1,1,False,Anish Kumar Singh,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/pdf/PdfAuthorCrossCheck.java,jablib,143,34.0,13.0,1,2,org.jabref.logic.importer.fileformat.pdf,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/MarcXmlImporter.java,jablib,193,52.0,24.0,1,1,org.jabref.logic.importer.fileformat,Christoph,1,1,False,Christoph,True,False,True,False,1 complex
@@ -365,9 +365,9 @@ jablib/src/main/java/org/jabref/model/metadata/ContentSelectors.java,jablib,113,
 jablib/src/main/java/org/jabref/logic/importer/fetcher/isbntobibtex/OpenLibraryIsbnFetcher.java,jablib,159,22.0,4.0,1,5,org.jabref.logic.importer.fetcher.isbntobibtex,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fileformat/pdf/PdfEmbeddedBibFileImporter.java,jablib,111,23.0,6.0,3,5,org.jabref.logic.importer.fileformat.pdf,Benedikt Tutzer; Oliver Kopp,2,1,False,Benedikt Tutzer,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/util/component/TemporalAccessorPicker.java,jabgui,117,24.0,4.0,1,5,org.jabref.gui.util.component,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
-jablib/src/main/java/org/jabref/logic/importer/util/StaxParser.java,jablib,92,33.0,15.0,1,3,org.jabref.logic.importer.util,Nitin Suresh,1,0,True,Nitin Suresh,False,False,True,True,0
+jablib/src/main/java/org/jabref/logic/importer/util/StaxParser.java,jablib,92,33.0,15.0,1,3,org.jabref.logic.importer.util,Nitin Suresh,1,0,True,Nitin Suresh,True,False,True,True,1 complex
 jablib/src/main/java/org/jabref/model/entry/BibtexString.java,jablib,129,28.0,5.0,22,4,org.jabref.model.entry,Oliver Kopp; mortenalver,2,1,False,mortenalver,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/importer/fileformat/CopacImporter.java,jablib,119,30.0,20.0,1,4,org.jabref.logic.importer.fileformat,coezbek; Oliver Kopp; Oscar Gustafsson; Simon Harrer,4,1,False,coezbek,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/CopacImporter.java,jablib,119,30.0,20.0,1,4,org.jabref.logic.importer.fileformat,coezbek; Oliver Kopp; Oscar Gustafsson; Simon Harrer,4,1,False,coezbek,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/model/pdf/FileAnnotation.java,jablib,129,28.0,5.0,6,4,org.jabref.model.pdf,braunch,1,0,True,braunch,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/util/strings/StringManipulator.java,jablib,94,29.0,11.0,2,4,org.jabref.logic.util.strings,muachilin; Oliver Kopp,2,1,False,muachilin,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/exporter/WriteMetadataToLinkedPdfsAction.java,jabgui,185,15.0,8.0,1,4,org.jabref.gui.exporter,Lucas Freund; Oliver Kopp,2,1,False,Lucas Freund,False,False,False,False,0
@@ -375,11 +375,11 @@ jablib/src/main/java/org/jabref/logic/bst/util/BstPurifier.java,jablib,59,24.0,2
 jabgui/src/main/java/org/jabref/gui/walkthrough/Walkthrough.java,jabgui,173,41.0,4.0,15,3,org.jabref.gui.walkthrough,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/walkthrough/utils/WalkthroughResolver.java,jabgui,165,27.0,5.0,1,4,org.jabref.gui.walkthrough.utils,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/util/component/HistoryTextArea.java,jabgui,127,28.0,6.0,1,2,org.jabref.gui.util.component,Ruslan,1,1,False,Ruslan,False,False,True,False,0
-jabgui/src/main/java/org/jabref/gui/documentviewer/JumpToEntryPdfAction.java,jabgui,146,28.0,15.0,1,2,org.jabref.gui.documentviewer,ThiloteE,1,1,False,ThiloteE,False,False,True,False,0
+jabgui/src/main/java/org/jabref/gui/documentviewer/JumpToEntryPdfAction.java,jabgui,146,28.0,15.0,1,2,org.jabref.gui.documentviewer,ThiloteE,1,1,False,ThiloteE,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/search/LinkedFilesIndexManager.java,jablib,182,35.0,6.0,2,2,org.jabref.logic.search,Christoph,1,1,False,Christoph,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/bibtex/comparator/BibDatabaseDiff.java,jablib,124,27.0,15.0,2,3,org.jabref.logic.bibtex.comparator,Houssem Nasri; Oliver Kopp; Tobias Diez,3,2,False,Tobias Diez,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/bibtex/comparator/BibDatabaseDiff.java,jablib,124,27.0,15.0,2,3,org.jabref.logic.bibtex.comparator,Houssem Nasri; Oliver Kopp; Tobias Diez,3,2,False,Tobias Diez,True,False,False,False,1 complex
 jabls/src/main/java/org/jabref/languageserver/util/definition/DefinitionProvider.java,jabls,118,35.0,11.0,5,3,org.jabref.languageserver.util.definition,Philip,1,1,False,Philip,False,False,True,False,0
-jabgui/src/main/java/org/jabref/gui/util/ViewModelTreeTableRowFactory.java,jabgui,179,34.0,15.0,1,2,org.jabref.gui.util,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
+jabgui/src/main/java/org/jabref/gui/util/ViewModelTreeTableRowFactory.java,jabgui,179,34.0,15.0,1,2,org.jabref.gui.util,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/importer/fetcher/citation/AllCitationFetcher.java,jablib,102,22.0,8.0,1,3,org.jabref.logic.importer.fetcher.citation,Nishant Dasgupta,1,1,False,Nishant Dasgupta,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/git/SlrGitHandler.java,jablib,115,20.0,13.0,3,3,org.jabref.logic.git,Dominik Voigt; Oliver Kopp,2,2,False,Dominik Voigt,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/IacrEprintFetcher.java,jablib,150,33.0,7.0,1,4,org.jabref.logic.importer.fetcher,Tim Würtele,1,0,True,Tim Würtele,False,False,True,True,0
@@ -391,11 +391,11 @@ jabgui/src/main/java/org/jabref/gui/fieldeditors/contextmenu/ProtectedTermsMenu.
 jablib/src/main/java/org/jabref/logic/importer/fetcher/BibSonomyFetcher.java,jablib,196,35.0,11.0,1,1,org.jabref.logic.importer.fetcher,tasmin,1,1,False,tasmin,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/git/GitAutoSync.java,jabgui,177,27.0,4.0,2,1,org.jabref.gui.git,Loay Tarek Mostafa,1,1,False,Loay Tarek Mostafa,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/formatter/bibtexfields/LatexToUnicodeAwareLatexFormatter.java,jablib,134,32.0,7.0,1,1,org.jabref.logic.formatter.bibtexfields,Constant-Sudo,1,1,False,Constant-Sudo,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/layout/Layout.java,jablib,103,25.0,15.0,9,2,org.jabref.logic.layout,Oscar Gustafsson; Simon Harrer,2,0,True,wegner,False,False,False,True,0
-jablib/src/main/java/org/jabref/logic/msbib/MSBibConverter.java,jablib,109,22.0,18.0,1,2,org.jabref.logic.msbib,Christoph; Oliver Kopp; Stefan Kolb,3,1,False,Stefan Kolb,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/layout/Layout.java,jablib,103,25.0,15.0,9,2,org.jabref.logic.layout,Oscar Gustafsson; Simon Harrer,2,0,True,wegner,True,False,False,True,1 complex
+jablib/src/main/java/org/jabref/logic/msbib/MSBibConverter.java,jablib,109,22.0,18.0,1,2,org.jabref.logic.msbib,Christoph; Oliver Kopp; Stefan Kolb,3,1,False,Stefan Kolb,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/preferences/protectedterms/ProtectedTermsTabViewModel.java,jabgui,147,19.0,5.0,1,2,org.jabref.gui.preferences.protectedterms,Carl Christian Snethlage; Tobias Diez,2,1,False,Tobias Diez,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/util/RecursiveChildrenListener.java,jabgui,99,16.0,4.0,1,2,org.jabref.gui.util,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
-jablib/src/main/java/org/jabref/logic/importer/fetcher/citation/semanticscholar/PaperDetails.java,jablib,145,41.0,16.0,3,1,org.jabref.logic.importer.fetcher.citation.semanticscholar,Houssem Nasri,1,1,False,Houssem Nasri,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/citation/semanticscholar/PaperDetails.java,jablib,145,41.0,16.0,3,1,org.jabref.logic.importer.fetcher.citation.semanticscholar,Houssem Nasri,1,1,False,Houssem Nasri,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/layout/format/RemoveLatexCommandsFormatter.java,jablib,62,23.0,23.0,5,2,org.jabref.logic.layout.format,mortenalver,1,0,True,mortenalver,True,False,True,True,1 complex
 jabgui/src/main/java/org/jabref/gui/ai/statuspane/UniversalStatusPaneView.java,jabgui,179,44.0,1.0,2,1,org.jabref.gui.ai.statuspane,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/entryeditor/FieldListSections.java,jabgui,130,27.0,8.0,2,1,org.jabref.gui.entryeditor,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
@@ -1077,7 +1077,7 @@ jablib/src/main/java/org/jabref/logic/formatter/bibtexfields/ShortenDOIFormatter
 jablib/src/main/java/org/jabref/model/http/SimpleHttpResponse.java,jablib,78,16.0,4.0,7,4,org.jabref.model.http,Rehan Chalana,1,0,True,Rehan Chalana,False,False,True,True,0
 jabsrv/src/main/java/org/jabref/http/dto/cayw/SimpleJson.java,jabsrv,29,2.0,2.0,1,4,org.jabref.http.dto.cayw,Philip,1,1,False,Philip,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/fieldeditors/SpecialFieldEditor.java,jabgui,144,12.0,3.0,1,4,org.jabref.gui.fieldeditors,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
-jabgui/src/main/java/org/jabref/gui/specialfields/SpecialFieldValueViewModel.java,jabgui,99,39.0,17.0,8,4,org.jabref.gui.specialfields,Jörg Lenhard; Tobias Diez,2,0,True,Jörg Lenhard,False,False,False,True,0
+jabgui/src/main/java/org/jabref/gui/specialfields/SpecialFieldValueViewModel.java,jabgui,99,39.0,17.0,8,4,org.jabref.gui.specialfields,Jörg Lenhard; Tobias Diez,2,0,True,Jörg Lenhard,True,False,False,True,1 complex
 jabgui/src/main/java/org/jabref/gui/mergeentries/threewaymerge/diffhighlighter/SplitDiffHighlighter.java,jabgui,60,9.0,6.0,4,4,org.jabref.gui.mergeentries.threewaymerge.diffhighlighter,Houssem Nasri,1,1,False,Houssem Nasri,False,False,True,False,0
 jabsrv/src/main/java/org/jabref/http/SrvStateManager.java,jabsrv,19,7.0,1.0,16,4,org.jabref.http,Philip,1,1,False,Philip,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/theme/StyleSheet.java,jabgui,71,18.0,7.0,10,4,org.jabref.gui.theme,Rob Platt; Oliver Kopp,2,1,False,Rob Platt,False,False,False,False,0
@@ -1104,7 +1104,7 @@ jablib/src/main/java/org/jabref/logic/formatter/bibtexfields/UnitsToLatexFormatt
 jablib/src/main/java/org/jabref/model/entry/types/UnknownEntryType.java,jablib,42,9.0,4.0,5,4,org.jabref.model.entry.types,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/externalfiles/UnlinkedFilesDialogPreferences.java,jabgui,57,12.0,1.0,3,4,org.jabref.gui.externalfiles,kataramarina; Oliver Kopp,2,1,False,kataramarina,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/externalfiles/UnlinkedPDFFileFilter.java,jabgui,28,4.0,2.0,1,4,org.jabref.gui.externalfiles,Oliver Kopp; Christoph,2,2,False,Christoph,False,False,False,False,0
-jablib/src/main/java/org/jabref/model/openoffice/uno/UnoCrossRef.java,jablib,61,17.0,15.0,2,4,org.jabref.model.openoffice.uno,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
+jablib/src/main/java/org/jabref/model/openoffice/uno/UnoCrossRef.java,jablib,61,17.0,15.0,2,4,org.jabref.model.openoffice.uno,antalk2; Oliver Kopp,2,1,False,antalk2,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/model/openoffice/uno/UnoReferenceMark.java,jablib,73,13.0,4.0,8,4,org.jabref.model.openoffice.uno,antalk2,1,0,True,antalk2,False,False,True,True,0
 jablib/src/main/java/org/jabref/model/openoffice/uno/UnoTextDocument.java,jablib,65,13.0,5.0,4,4,org.jabref.model.openoffice.uno,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
 jablib/src/main/java/org/jabref/model/openoffice/uno/UnoUndo.java,jablib,27,7.0,4.0,1,4,org.jabref.model.openoffice.uno,antalk2,1,0,True,antalk2,False,False,True,True,0
@@ -1267,7 +1267,7 @@ jablib/src/main/java/org/jabref/model/openoffice/rangesort/FunctionalTextViewCur
 jabgui/src/main/java/org/jabref/gui/importer/actions/GUIPostOpenAction.java,jabgui,8,2.0,1.0,3,3,org.jabref.gui.importer.actions,Oliver Kopp; mortenalver,2,1,False,mortenalver,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/ai/ingestion/listeners/GenerateEmbeddingsAiDatabaseListener.java,jablib,94,13.0,4.0,1,3,org.jabref.logic.ai.ingestion.listeners,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/ai/chatting/tasks/GenerateRagResponseTask.java,jablib,82,4.0,3.0,1,3,org.jabref.logic.ai.chatting.tasks,Ruslan,1,1,False,Ruslan,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/layout/format/GetOpenOfficeType.java,jablib,50,15.0,15.0,3,3,org.jabref.logic.layout.format,Oliver Kopp; mortenalver,2,1,False,mortenalver,False,False,False,False,0
+jablib/src/main/java/org/jabref/logic/layout/format/GetOpenOfficeType.java,jablib,50,15.0,15.0,3,3,org.jabref.logic.layout.format,Oliver Kopp; mortenalver,2,1,False,mortenalver,True,False,False,False,1 complex
 jabgui/src/main/java/org/jabref/gui/git/GitConflictResolverDialog.java,jabgui,37,2.0,1.0,3,3,org.jabref.gui.git,Wanling,1,1,False,Wanling,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/git/util/GitInitService.java,jablib,73,15.0,13.0,1,3,org.jabref.logic.git.util,Wanling,1,1,False,Wanling,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/git/GitShareToGitHubAction.java,jabgui,24,3.0,1.0,1,3,org.jabref.gui.git,Wanling,1,1,False,Wanling,False,False,True,False,0
@@ -1278,7 +1278,7 @@ jabgui/src/main/java/org/jabref/gui/push/GuiPushToTeXworks.java,jabgui,22,3.0,1.
 jabgui/src/main/java/org/jabref/gui/undo/GuiUndoManager.java,jabgui,21,12.0,1.0,7,3,org.jabref.gui.undo,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/GvkFetcher.java,jablib,72,7.0,1.0,2,3,org.jabref.logic.importer.fetcher,Sascha Zeller,1,0,True,Sascha Zeller,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/layout/format/HTMLParagraphs.java,jablib,31,5.0,5.0,1,3,org.jabref.logic.layout.format,coezbek; Oliver Kopp; Oscar Gustafsson,3,1,False,coezbek,False,False,False,False,0
-jablib/src/main/java/org/jabref/logic/layout/format/HayagrivaType.java,jablib,37,15.0,15.0,1,3,org.jabref.logic.layout.format,Jawad Mouza,1,0,True,Jawad Mouza,False,False,True,True,0
+jablib/src/main/java/org/jabref/logic/layout/format/HayagrivaType.java,jablib,37,15.0,15.0,1,3,org.jabref.logic.layout.format,Jawad Mouza,1,0,True,Jawad Mouza,True,False,True,True,1 complex
 jabgui/src/main/java/org/jabref/gui/mergeentries/threewaymerge/cell/HeaderCell.java,jabgui,20,3.0,1.0,1,3,org.jabref.gui.mergeentries.threewaymerge.cell,Houssem Nasri,1,1,False,Houssem Nasri,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/help/HelpAction.java,jabgui,23,3.0,1.0,13,3,org.jabref.gui.help,mortenalver,1,0,True,mortenalver,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/util/component/HelpButton.java,jabgui,62,10.0,5.0,8,3,org.jabref.gui.util.component,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
@@ -1383,7 +1383,7 @@ jablib/src/main/java/org/jabref/logic/push/PushToTexShop.java,jablib,83,11.0,6.0
 jablib/src/main/java/org/jabref/logic/push/PushToTexmaker.java,jablib,21,4.0,1.0,2,3,org.jabref.logic.push,Oliver Kopp; Oscar Gustafsson,2,1,False,Oscar Gustafsson,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/push/PushToVScode.java,jablib,21,4.0,1.0,2,3,org.jabref.logic.push,Ricky-Du,1,0,True,Ricky-Du,False,False,True,True,0
 jablib/src/main/java/org/jabref/model/openoffice/rangesort/RangeOverlapBetween.java,jablib,65,15.0,14.0,1,3,org.jabref.model.openoffice.rangesort,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
-jablib/src/main/java/org/jabref/model/openoffice/rangesort/RangeOverlapWithin.java,jablib,73,17.0,15.0,1,3,org.jabref.model.openoffice.rangesort,antalk2; Oliver Kopp,2,1,False,antalk2,False,False,False,False,0
+jablib/src/main/java/org/jabref/model/openoffice/rangesort/RangeOverlapWithin.java,jablib,73,17.0,15.0,1,3,org.jabref.model.openoffice.rangesort,antalk2; Oliver Kopp,2,1,False,antalk2,True,False,False,False,1 complex
 jablib/src/main/java/org/jabref/logic/search/sqlbased/indexing/ReadOnlyLinkedFilesIndexer.java,jablib,68,15.0,4.0,1,3,org.jabref.logic.search.sqlbased.indexing,Loay Ghreeb; Oliver Kopp,2,1,False,Loay Ghreeb,False,False,False,False,0
 jabgui/src/main/java/org/jabref/gui/util/RecursiveTreeItem.java,jabgui,65,12.0,3.0,4,3,org.jabref.gui.util,Tobias Diez,1,0,True,Tobias Diez,False,False,True,True,0
 jabgui/src/main/java/org/jabref/gui/relatedwork/RelatedWorkDialogView.java,jabgui,76,4.0,2.0,1,3,org.jabref.gui.relatedwork,Hancong Zhang,1,1,False,Hancong Zhang,False,False,True,False,0
@@ -1980,7 +1980,7 @@ jablib/src/main/java/org/jabref/logic/git/conflicts/CliGitConflictResolverStrate
 jablib/src/main/java/org/jabref/logic/undo/CoalescingPolicy.java,jablib,28,2.0,1.0,1,1,org.jabref.logic.undo,Carl Christian Snethlage,1,1,False,Carl Christian Snethlage,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/util/comparator/CollationKeyComparator.java,jabgui,29,6.0,4.0,1,1,org.jabref.gui.util.comparator,Christoph,1,1,False,Christoph,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/maintable/ColumnPreferencesApplier.java,jabgui,88,12.0,2.0,1,1,org.jabref.gui.maintable,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/os/CommandLineParser.java,jablib,71,23.0,18.0,3,1,org.jabref.logic.os,Victória Mottin,1,1,False,Victória Mottin,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/os/CommandLineParser.java,jablib,71,23.0,18.0,3,1,org.jabref.logic.os,Victória Mottin,1,1,False,Victória Mottin,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/command/CommandSelectionTab.java,jablib,8,2.0,1.0,5,1,org.jabref.logic.command,Philip,1,1,False,Philip,False,False,True,False,0
 jablib/src/main/java/org/jabref/model/openoffice/style/CompareCitedReference.java,jablib,28,7.0,6.0,2,1,org.jabref.model.openoffice.style,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/bibtex/comparator/ComparisonResult.java,jablib,6,0.0,0.0,8,1,org.jabref.logic.bibtex.comparator,Arsh,1,0,True,Arsh,False,False,True,True,0
@@ -1998,7 +1998,7 @@ jabgui/src/main/java/org/jabref/gui/collab/DatabaseChangeListener.java,jabgui,5,
 jabgui/src/main/java/org/jabref/gui/collab/DatabaseChangeResolver.java,jabgui,11,2.0,1.0,4,1,org.jabref.gui.collab,Houssem Nasri,1,1,False,Houssem Nasri,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/integrity/DatabaseChecker.java,jablib,7,1.0,1.0,1,1,org.jabref.logic.integrity,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/citationkeypattern/DatabaseCitationKeyPatterns.java,jablib,12,2.0,1.0,2,1,org.jabref.logic.citationkeypattern,Oliver Kopp,1,1,False,Oliver Kopp,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/bibtex/comparator/plausibility/DateFieldPlausibilityComparator.java,jablib,52,19.0,15.0,1,1,org.jabref.logic.bibtex.comparator.plausibility,JunWang222,1,1,False,JunWang222,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/bibtex/comparator/plausibility/DateFieldPlausibilityComparator.java,jablib,52,19.0,15.0,1,1,org.jabref.logic.bibtex.comparator.plausibility,JunWang222,1,1,False,JunWang222,True,False,True,False,1 complex
 jablib/src/main/java/org/jabref/logic/ai/chatting/DebugAiProvider.java,jablib,72,8.0,3.0,1,1,org.jabref.logic.ai.chatting,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jabgui/src/main/java/org/jabref/gui/util/DelayedExecution.java,jabgui,17,3.0,1.0,7,1,org.jabref.gui.util,Yubo Cao,1,0,True,Yubo Cao,False,False,True,True,0
 jablib/src/main/java/org/jabref/logic/importer/fetcher/DiVA.java,jablib,39,6.0,1.0,1,1,org.jabref.logic.importer.fetcher,Oscar Gustafsson,1,0,True,Oscar Gustafsson,False,False,True,True,0
@@ -2146,7 +2146,7 @@ jablib/src/main/java/org/jabref/model/metadata/event/MetaDataChangeSource.java,j
 jablib/src/main/java/org/jabref/logic/ai/tokenization/logic/MinimumTokenEstimator.java,jablib,27,4.0,1.0,1,1,org.jabref.logic.ai.tokenization.logic,Ruslan,1,1,False,Ruslan,False,False,True,False,0
 jablib/src/main/java/org/jabref/model/groups/MissingKeywordGroup.java,jablib,43,8.0,3.0,2,1,org.jabref.model.groups,theo canuto,1,1,False,theo canuto,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/MissingStyleDefinedCitationLabelException.java,jablib,8,1.0,1.0,4,1,org.jabref.logic.openoffice.oocsltext,Subhramit Basu Bhowmick,1,1,False,Subhramit Basu Bhowmick,False,False,True,False,0
-jablib/src/main/java/org/jabref/logic/bibtex/comparator/plausibility/MonthPlausibilityComparator.java,jablib,35,16.0,16.0,1,1,org.jabref.logic.bibtex.comparator.plausibility,Prasanth,1,1,False,Prasanth,False,False,True,False,0
+jablib/src/main/java/org/jabref/logic/bibtex/comparator/plausibility/MonthPlausibilityComparator.java,jablib,35,16.0,16.0,1,1,org.jabref.logic.bibtex.comparator.plausibility,Prasanth,1,1,False,Prasanth,True,False,True,False,1 complex
 jabgui/src/main/java/org/jabref/gui/fieldeditors/contextmenu/MoveFileSubmenuFactory.java,jabgui,135,20.0,5.0,2,1,org.jabref.gui.fieldeditors.contextmenu,Ganesh,1,1,False,Ganesh,False,False,True,False,0
 jablib/src/main/java/org/jabref/logic/msbib/MsBibAuthor.java,jablib,51,10.0,2.0,3,1,org.jabref.logic.msbib,Christoph; Oliver Kopp,2,1,False,Christoph,False,False,False,False,0
 jablib/src/main/java/org/jabref/logic/msc/MscCodeEntry.java,jablib,6,0.0,0.0,2,1,org.jabref.logic.msc,Christoph,1,1,False,Christoph,False,False,True,False,0

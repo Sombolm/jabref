@@ -101,8 +101,6 @@ We chose one primary tool for each analysis category the assignment requires and
 
 Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded. Authors who appear under several e-mail addresses are merged by GitHub login or full name, which affects 46 people. The coupling and ownership analyses also ignore the 57 bulk commits that touch more than 30 Java files at once: each was made for one mechanical reason, such as a formatter run or the 2025 module split, yet together they account for 7,908 of the 14,447 Java file changes.
 
-Root causes are reported only if they are still present in the analysed version; the history serves as their evidence.
-
 ### <span class="num">2.4</span> Thresholds and their sources
 
 Most results in this report are produced in two steps. First a tool measures something for every method, file or commit. Then a rule decides which of the measured values count as a problem.

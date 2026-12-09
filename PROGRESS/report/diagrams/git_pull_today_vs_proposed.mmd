@@ -1,0 +1,11 @@
+flowchart LR
+  subgraph today["Today: three UI flows call the internals"]
+    direction TB
+    P1["GitPullAction"] & A1["GitAutoSync<br/>pull, then push"] & S1["GitAutoSync<br/>scheduled pull"] --> X1["prepareMerge · applyAutoPlan · conflict dialog ·<br/>applyResolved · GitFileWriter.write · finalizeMerge"]
+  end
+  subgraph proposed["Proposed: one use case in jablib"]
+    direction TB
+    P2["GitPullAction"] & A2["GitAutoSync"] & K2["jabkit, CLI"] -->|"strategy + options"| U2["GitSyncService.pull(…)"]
+    U2 --> X2["merge internals<br/>merge.*, io.*"]
+  end
+  today ~~~ proposed

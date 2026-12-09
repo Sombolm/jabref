@@ -1,0 +1,17 @@
+flowchart LR
+  subgraph today["Today"]
+    direction TB
+    C1["304 consumer classes"] -->|"whole object"| I1["CliPreferences / GuiPreferences<br/>56 group getters"]
+    I1 --> H1["JabRefCliPreferences, 2,943 lines<br/>keys, defaults and bindings of every group"]
+    G1["JabRefGuiPreferences, 1,465 lines"] -->|"extends"| H1
+    H1 --> M1["DOIPreferences, FilePreferences, …"]
+  end
+  subgraph proposed["Proposed"]
+    direction TB
+    C2["Consumer class"] -->|"only the group it reads"| M2["DOIPreferences"]
+    D2["DOIPreferencesGroup<br/>keys, defaults, bindings"] --> M2
+    D2 -->|"registers"| R2["PreferencesRegistry<br/>store, bind primitives, reset / import / export"]
+    G2["GUI groups"] -->|"register"| R2
+    Root["Composition roots<br/>JabRefGUI, launchers"] --> R2
+  end
+  today ~~~ proposed

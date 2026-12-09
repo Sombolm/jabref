@@ -3,5 +3,19 @@
     "java.format.settings.url": "/config/VSCode Code Style.xml",
     "java.checkstyle.configuration": "${workspaceFolder}/config/checkstyle/checkstyle_reviewdog.xml",
     "java.checkstyle.version": "10.21.0",
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "markdown-pdf.styles": [
+        "PROGRESS/report/report.css"
+    ],
+    "markdown-pdf.stylesRelativePathFile": false,
+    "markdown-pdf.includeDefaultStyles": false,
+    "markdown-pdf.format": "A4",
+    "markdown-pdf.margin.top": "1.6cm",
+    "markdown-pdf.margin.bottom": "1.8cm",
+    "markdown-pdf.margin.left": "2cm",
+    "markdown-pdf.margin.right": "2cm",
+    "markdown-pdf.printBackground": true,
+    "markdown-pdf.displayHeaderFooter": true,
+    "markdown-pdf.headerTemplate": "<div></div>",
+    "markdown-pdf.footerTemplate": "<div style=\"font-family: 'Segoe UI Variable Text', 'Segoe UI', sans-serif; font-size: 7.5px; color: #98a2b3; letter-spacing: 0.02em; width: 100%; margin: 0 2cm 0.25cm; display: flex; justify-content: space-between; border-top: 1px solid #e4e7ec; padding-top: 6px;\"><span>JabRef maintainability audit · baseline 454ee66398</span><span><span class=\"pageNumber\"></span> / <span class=\"totalPages\"></span></span></div>"
 }

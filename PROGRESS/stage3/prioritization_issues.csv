@@ -1,0 +1,4 @@
+priority,issue,name,area_commits_24m,delivery_slowdown,coverage_where_change_happens,items,best_value,items_value_ge_4,quick_wins,strategic,highest_cost_of_a_strategic_item
+1,#1,Preferences subsystem,258,91% of hub commits are other features' work: adding a setting means editing the hub in two modules,0.19,3,6,1,,R1.1,3
+2,#3,Orphaned features,97,changes have no knowledgeable reviewer; later changes by others stay small (median 3.5-7 lines),0.142,4,4,3,"R3.1, R3.4",R3.2,2
+3,#2,Git integration,50,a change to the pull protocol is made in 3 UI flows and across the module boundary,0.257,4,4,1,R2.4,R2.1,2

@@ -365,7 +365,7 @@ def catalog(p: dict, g: dict, o: dict) -> pd.DataFrame:
          "Process: named maintainer + CODEOWNERS entry for review routing", "2",
          f"no CODEOWNERS file; {o['inactive_owner_files_in_features']} of the {o['inactive_owner_files_total']} inactive-owner files (Stage 2.3) are in these features; "
          "walkthrough has a maintainer batch since 2026-09, jabls has none",
-         "Orphaned features with a named active maintainer", "0 of 3", "3 of 3; inactive-owner files fall as the new owners work on the code (re-check with the Stage 2.3 script)",
+         "Orphaned features with a named active maintainer", "0 of 4", "4 of 4 (walkthrough, welcome tab, jabls, CAYW picker GUI); inactive-owner files fall as the new owners work on the code (re-check with the Stage 2.3 script)",
          "None (process change)"),
         ("R3.2", "#3", "Encode the absent author's knowledge: characterisation tests and a developer how-to",
          "Characterisation tests (pin current behaviour) + docs/code-howtos page", "3",

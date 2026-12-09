@@ -1,4 +1,9 @@
-"""Stage 3.3: prioritise the 11 refactorings of 3.2 by cost, risk (unit-test coverage) and impact.
+"""Stage 3.3: prioritise the three issues and the 11 refactorings of 3.2 by cost, risk (unit-test coverage) and impact.
+
+Impact follows the two questions of the assignment:
+    technical impact = how frequently the team touches the code (commits in 24 months, measured);
+    business impact  = how much the code slows down feature delivery (judged against the written rules).
+Value = technical + business impact (2-6). A Quick win is cheap (S), low-risk and worth doing (value >= 3).
 
 Coverage comes from JaCoCo, run with PROGRESS/stage3/jacoco-init.gradle (JabRef's own JaCoCo set-up is disabled):
     ./gradlew --init-script PROGRESS/stage3/jacoco-init.gradle --continue \
@@ -12,6 +17,7 @@ Outputs (PROGRESS/stage3/):
     coverage_classes.csv          line / branch coverage per production class of jablib, jabgui, jabls (from JaCoCo)
     coverage_touched.csv          coverage of the code each refactoring changes
     prioritization.csv            cost, risk, impact, quadrant, wave, dependencies and risk mitigation per refactoring
+    prioritization_issues.csv     the three issues ranked: change frequency, delivery slowdown, coverage, cost, value
     prioritization.json           the same plus module and feature coverage
 
 Run from the repository root:  .venv/Scripts/python PROGRESS/stage3/prioritization.py
@@ -108,40 +114,107 @@ RULES = {
         3: "high: < 30% line coverage of the changed code",
     },
     "technical_impact": {
-        1: "local: one class or a duplicate",
-        2: "removes a cause behind a Stage 2 signal (hidden coupling, Bus Factor 1, ISP violation on >= 50 files)",
-        3: "removes the cause behind the #1 hotspot's churn (most of its commits)",
+        1: "touched less than monthly: < 24 commits in 24 months to the code the item changes or protects",
+        2: "touched monthly to weekly: 24-103 commits",
+        3: "touched weekly or more: >= 104 commits",
     },
     "business_impact": {
-        1: "internal only",
-        2: "user-visible: messages, behaviour consistency, or a feature users see keeps evolving safely",
-        3: "user data correctness, or every new user's first-run experience",
+        1: "does not slow feature work",
+        2: "some feature changes need extra work: the same change in two places or modules, "
+           "no knowledgeable reviewer, or behaviour that has to be worked out first",
+        3: "most feature work in the area has to edit this code (>= 50% of its commits are other features' work)",
     },
 }
+MONTHLY, WEEKLY = 24, 104  # commits in 24 months
 
-# cost, technical impact, business impact, and why (inputs from 3.1 / 3.2; coverage-based risk is computed below)
+# cost, business impact, and why (inputs from 3.1 / 3.2); technical impact and risk are measured below
 JUDGEMENT = {
-    "R1.1": (3, 3, 1, "migration of 60 feature regions (2,971 lines) in many PRs",
-             "removes the reason for 91% of hub commits (69 of 76)", "internal; settings behaviour unchanged by design"),
-    "R1.2": (3, 2, 1, "229 consumer files, class by class",
-             "ISP violation on 304 files; dependencies become visible and testable", "internal"),
-    "R1.3": (2, 1, 1, "2 classes, but composition roots change; depends on R1.1",
-             "12% of CLI-hub commits change both hubs", "internal"),
-    "R2.1": (2, 2, 3, "new service method across jablib/jabgui, 3 call sites, threading",
-             "removes the hidden-coupling cluster (6 of 10 pairs)",
-             "manual and automatic pull leave different library states on cancel"),
-    "R2.2": (1, 1, 2, "3 UI files + one exception type", "5 handlers -> 1", "consistent Git error messages"),
-    "R2.3": (1, 1, 1, "4 UI files", "5 copies -> 1", "internal"),
-    "R2.4": (1, 2, 1, "one ArchUnit rule (after R2.1)", "keeps the coupling from returning (GitAutoSync shows it can)", "internal"),
-    "R3.1": (1, 2, 3, "naming owners + CODEOWNERS file",
-             "removes Bus Factor 1 with inactive owner for 7 of 9 files (3 features)",
-             "walkthrough and welcome tab are every new user's first run"),
-    "R3.2": (2, 2, 2, "tests for ~10 classes + one how-to page",
-             "encodes the absent authors' knowledge (jabls 2 of 20 classes tested)",
-             "language server keeps working for editor users"),
-    "R3.3": (1, 1, 1, "2 files", "326 duplicated lines -> 0", "internal"),
-    "R3.4": (1, 2, 1, "PR template change + switching the existing coverage job back on",
-             "prevents new orphaned features; makes coverage of new code visible", "internal"),
+    "R1.1": (3, 3, "migration of 60 feature regions (2,971 lines) in many PRs",
+             "91% of hub commits (69 of 76) are other features' work that had to edit the hub"),
+    "R1.2": (3, 1, "229 consumer files, class by class",
+             "a whole-object parameter does not block feature work; it hides dependencies"),
+    "R1.3": (2, 1, "2 classes, but composition roots change; depends on R1.1",
+             "a change to both hubs is one change in two classes of the same feature"),
+    "R2.1": (2, 2, "new service method across jablib/jabgui, 3 call sites, threading",
+             "every change to the pull protocol is made on both sides of the module boundary, in 3 flows"),
+    "R2.2": (1, 2, "3 UI files + one exception type", "a new Git failure has to be handled in 5 places"),
+    "R2.3": (1, 2, "4 UI files", "a new precondition has to be added in 5 copies"),
+    "R2.4": (1, 1, "one ArchUnit rule (after R2.1)", "a guard: it keeps the coupling from returning, saves no work today"),
+    "R3.1": (1, 2, "naming owners + CODEOWNERS file", "changes to 4 features have no knowledgeable reviewer"),
+    "R3.2": (2, 2, "tests for ~10 classes + one how-to page",
+             "without tests or a how-to, every change to jabls / walkthrough first rebuilds the absent author's knowledge"),
+    "R3.3": (1, 2, "2 files", "a change to a step option is made in two near-copies"),
+    "R3.4": (1, 2, "PR template change + switching the existing coverage job back on",
+             "new features arrive reviewable and with visible coverage, so they do not become the next orphans"),
+}
+
+
+def frequency_sets(isp: pd.DataFrame, hidden_git: set[str]) -> dict[str, tuple[str, callable]]:
+    """For each item, the code whose change frequency it addresses: the code it changes, or for process / test
+    items the code it protects. Returns (description, predicate on a file path)."""
+    hubs = {PREF_CLI, PREF_GUI}
+    consumers = set(isp[isp.groups_read <= 2].file)
+    orphaned = lambda f: ("/gui/walkthrough/" in f or "/gui/welcome/" in f or f.startswith("jabls/src/main/")
+                          or "/http/server/cayw/gui/" in f)
+    return {
+        "R1.1": ("the two preference hubs", lambda f: f in hubs),
+        "R1.2": ("commits that change a whole-object consumer and a preferences class", None),
+        "R1.3": ("commits that change both hubs", None),
+        "R2.1": ("the pull flows and the Git classes of the hidden-coupling pairs",
+                 lambda f: f in hidden_git | {G + "GitAutoSync.java", L + "GitSyncService.java"}),
+        "R2.2": ("the three Git actions", lambda f: f in {G + "GitPullAction.java", G + "GitPushAction.java", G + "GitAutoSync.java"}),
+        "R2.3": ("the four Git UI classes with the precondition",
+                 lambda f: f in {G + "GitPullAction.java", G + "GitPushAction.java", G + "GitCommitDialogViewModel.java",
+                                 G + "GitShareToGitHubDialogViewModel.java"}),
+        "R2.4": ("gui.git and logic.git (the code the rule protects)", lambda f: f.startswith(G) or f.startswith(L)),
+        "R3.1": ("the four orphaned features", orphaned),
+        "R3.2": ("jabls and the walkthrough", lambda f: "/gui/walkthrough/" in f or f.startswith("jabls/src/main/")),
+        "R3.3": ("PanelStep and TooltipStep", lambda f: f.startswith(STEP) and ("PanelStep" in f or "TooltipStep" in f)),
+        "R3.4": ("the four orphaned features (the kind of contribution it addresses)", orphaned),
+        "_consumers": ("", lambda f: f in consumers),
+    }
+
+
+def commit_frequency(isp: pd.DataFrame) -> dict[str, tuple[str, int]]:
+    """Distinct human commits in the 24-month window that touch each item's code (bulk commits included, as in Table 4)."""
+    cf = pd.read_csv(REPO / "PROGRESS" / "stage1" / "git_commit_files_24m.csv")
+    by_commit = cf.groupby("commit_hash").file_path.apply(set)
+    cpl = pd.read_csv(REPO / "PROGRESS" / "stage2" / "stage2_logical_coupling_gt70.csv")
+    hidden = cpl[cpl.is_production.astype(bool) & ~cpl.has_direct_dep.astype(bool)]
+    hidden_git = {f for f in pd.concat([hidden.file_a, hidden.file_b]) if "/git/" in f}
+    sets = frequency_sets(isp, hidden_git)
+    consumers = sets.pop("_consumers")[1]
+    out = {}
+    for rid, (desc, pred) in sets.items():
+        if rid == "R1.2":
+            n = sum(1 for s in by_commit if any(consumers(f) for f in s)
+                    and any(f.endswith("Preferences.java") and not consumers(f) for f in s))
+        elif rid == "R1.3":
+            n = sum(1 for s in by_commit if PREF_CLI in s and PREF_GUI in s)
+        else:
+            n = sum(1 for s in by_commit if any(pred(f) for f in s))
+        out[rid] = (desc, n)
+    return out
+
+
+def tech_from(commits: int) -> int:
+    return 1 if commits < MONTHLY else 2 if commits < WEEKLY else 3
+
+
+# the three issues of section 4: the area the team touches, where the change happens, and why it slows delivery
+ISSUES = {
+    "#1": ("Preferences subsystem",
+           lambda f: "/logic/preferences/" in f or "/gui/preferences/" in f or f.endswith("PreferencesMigrations.java"),
+           lambda f: f in (PREF_CLI, PREF_GUI),
+           "91% of hub commits are other features' work: adding a setting means editing the hub in two modules"),
+    "#2": ("Git integration", lambda f: f.startswith(G) or f.startswith(L), lambda f: f.startswith(G),
+           "a change to the pull protocol is made in 3 UI flows and across the module boundary"),
+    "#3": ("Orphaned features",
+           lambda f: ("/gui/walkthrough/" in f or "/gui/welcome/" in f or f.startswith("jabls/src/main/")
+                      or "/http/server/cayw/gui/" in f),
+           lambda f: ("/gui/walkthrough/" in f or "/gui/welcome/" in f or f.startswith("jabls/src/main/")
+                      or "/http/server/cayw/gui/" in f),
+           "changes have no knowledgeable reviewer; later changes by others stay small (median 3.5-7 lines per commit)"),
 }
 SHORT = {
     "R1.1": "Preference groups move to their features", "R1.2": "Inject only the needed group",
@@ -169,10 +242,10 @@ MITIGATION = {
 }
 # waves: what can start now, what builds the safety net, what is strategic, what follows
 WAVES = {
-    1: ("Now: cheap and independent", ["R3.1", "R3.4", "R2.4", "R2.2"]),
+    1: ("Quick wins: cheap, low-risk, independent", ["R3.1", "R3.4", "R2.4"]),
     2: ("Safety nets for the strategic work", ["R3.2"]),
-    3: ("Strategic refactoring", ["R2.1", "R1.1", "R1.2"]),
-    4: ("Follow-ups and fill-ins", ["R2.3", "R1.3", "R3.3"]),
+    3: ("Strategic refactoring, with the fill-ins that touch the same code", ["R1.1", "R2.1", "R2.2", "R2.3"]),
+    4: ("Follow-ups", ["R1.2", "R1.3", "R3.3"]),
 }
 WAVE_OF = {rid: w for w, (_, ids) in WAVES.items() for rid in ids}
 
@@ -188,10 +261,11 @@ def risk_from(cov: float | None, rid: str) -> tuple[int, str]:
     return level, why
 
 
-def quadrant(cost: int, impact: int) -> str:
-    if impact >= 2 and cost == 1:
+def quadrant(cost: int, risk: int, value: int) -> str:
+    """Quick win = low risk and immediate value (the assignment's definition); Strategic = high value, not quick."""
+    if cost == 1 and risk == 1 and value >= 3:
         return "Quick win"
-    if impact >= 2:
+    if value >= 4:
         return "Strategic"
     if cost == 1:
         return "Fill-in (do when touching the code)"
@@ -202,27 +276,32 @@ def main() -> None:
     cov = coverage_classes()
     cat = pd.read_csv(OUT / "refactoring_catalog.csv").set_index("id")
     touched = touched_files()
+    isp = pd.read_csv(OUT / "rca_issue1_isp_consumers.csv")
+    freq = commit_frequency(isp)
     rows, touched_rows = [], []
     for rid, files in touched.items():
         c = cover(cov, files) if files else {"line_coverage": None}
         if files:
             touched_rows.append({"id": rid, **c})
-        cost, tech, biz, why_cost, why_tech, why_biz = JUDGEMENT[rid]
+        cost, biz, why_cost, why_biz = JUDGEMENT[rid]
+        freq_desc, commits = freq[rid]
+        tech = tech_from(commits)
         risk, why_risk = risk_from(c.get("line_coverage"), rid)
-        impact = max(tech, biz)
+        value = tech + biz
         rows.append({
             "id": rid, "issue": cat.loc[rid, "issue"], "refactoring": cat.loc[rid, "refactoring"], "short_name": SHORT[rid],
             "cost": cost, "cost_reason": why_cost,
             "risk": risk, "risk_reason": why_risk, "touched_line_coverage": c.get("line_coverage"),
-            "technical_impact": tech, "technical_reason": why_tech,
+            "commits_24m": commits, "technical_impact": tech, "technical_reason": f"{commits} commits in 24 months to {freq_desc}",
             "business_impact": biz, "business_reason": why_biz,
-            "impact": impact, "quadrant": quadrant(cost, impact),
+            "value": value, "quadrant": quadrant(cost, risk, value),
             "depends_on": DEPENDS.get(rid, ""),
             "mitigation": MITIGATION.get(rid, "") if risk >= 2 else "",
             "wave": WAVE_OF[rid], "wave_name": WAVES[WAVE_OF[rid]][0],
         })
     df = pd.DataFrame(rows)
-    # sensitivity: which single one-step change of a judged score (cost, technical, business) moves the item to another quadrant
+    # sensitivity: which single one-step change of a score (judged cost / business, or technical at a threshold)
+    # moves the item to another quadrant
     flips = []
     for r in df.itertuples():
         moves = []
@@ -234,17 +313,39 @@ def main() -> None:
                 cost = v if name == "cost" else r.cost
                 tech = v if name == "technical_impact" else r.technical_impact
                 biz = v if name == "business_impact" else r.business_impact
-                q = quadrant(cost, max(tech, biz))
+                q = quadrant(cost, r.risk, tech + biz)
                 if q != r.quadrant:
                     moves.append(f"{name.replace('_impact', '')} {'+' if step > 0 else '-'}1 -> {q.split(' (')[0]}")
         flips.append("; ".join(moves))
     df["quadrant_changes_if_one_score_moves"] = flips
-    # ordering inside the plan: impact first, then cheaper, then safer
-    order = df.sort_values(["impact", "cost", "risk", "id"], ascending=[False, True, True, True]).id.tolist()
+    # ordering inside the plan: value first, then cheaper, then safer
+    order = df.sort_values(["value", "cost", "risk", "id"], ascending=[False, True, True, True]).id.tolist()
     df["priority_rank"] = df.id.map({rid: i + 1 for i, rid in enumerate(order)})
     df = df.sort_values("priority_rank")
     df.to_csv(OUT / "prioritization.csv", index=False)
     pd.DataFrame(touched_rows).to_csv(OUT / "coverage_touched.csv", index=False)
+
+    # the three issues: ranked by the value of their best item, then by how often the team touches the area
+    cf = pd.read_csv(REPO / "PROGRESS" / "stage1" / "git_commit_files_24m.csv")
+    issues = []
+    for iid, (name, area, change, slowdown) in ISSUES.items():
+        items = df[df.issue == iid]
+        change_files = cov[cov.file.map(change)].file.tolist()
+        issues.append({
+            "issue": iid, "name": name,
+            "area_commits_24m": int(cf[cf.file_path.map(area)].commit_hash.nunique()),
+            "delivery_slowdown": slowdown,
+            "coverage_where_change_happens": cover(cov, change_files)["line_coverage"],
+            "items": len(items), "best_value": int(items.value.max()),
+            "items_value_ge_4": int((items.value >= 4).sum()),
+            "quick_wins": ", ".join(items[items.quadrant == "Quick win"].id),
+            "strategic": ", ".join(items[items.quadrant == "Strategic"].id),
+            "highest_cost_of_a_strategic_item": int(items[items.quadrant == "Strategic"].cost.max()),
+        })
+    iss = pd.DataFrame(issues).sort_values(["best_value", "area_commits_24m"], ascending=False)
+    iss.insert(0, "priority", range(1, len(iss) + 1))
+    iss.to_csv(OUT / "prioritization_issues.csv", index=False)
+    print(iss.to_string(index=False))
 
     modules = {m: round(float(cov[cov.module == m].LINE_COVERED.sum() / cov[cov.module == m].lines.sum()), 3) for m in MODULES}
     feats = {
@@ -271,12 +372,13 @@ def main() -> None:
         "area_line_coverage": {k: cover(cov, v) for k, v in feats.items()},
         "rules": RULES,
         "waves": {w: {"name": n, "items": ids} for w, (n, ids) in WAVES.items()},
+        "issues": iss.to_dict(orient="records"),
         "prioritization": df.to_dict(orient="records"),
     }
     (OUT / "prioritization.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(json.dumps({k: out[k] for k in ("module_line_coverage", "test_runs", "area_line_coverage")}, indent=1))
     print(pd.DataFrame(touched_rows).to_string(index=False))
-    print(df[["priority_rank", "id", "cost", "risk", "touched_line_coverage", "technical_impact", "business_impact", "quadrant", "wave"]].to_string(index=False))
+    print(df[["priority_rank", "id", "cost", "risk", "touched_line_coverage", "commits_24m", "technical_impact", "business_impact", "value", "quadrant", "wave"]].to_string(index=False))
 
 
 if __name__ == "__main__":

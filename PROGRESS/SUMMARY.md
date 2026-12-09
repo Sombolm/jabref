@@ -3,7 +3,7 @@
 > This is the **single central readable summary** of all key metrics, findings, and conclusions across Stages 1–3 of the audit of `JabRef/jabref` (baseline commit `454ee663981cf6c51b5fc3f190fb0ed0fcdf799b` on `main`, `2026-11-18`).
 > Raw datasets, scripts, and charts are stored in `PROGRESS/stage1/`, `PROGRESS/stage2/`, `PROGRESS/stage3/`, and `PROGRESS/charts/`.
 >
-> **Final audit report:** [`PROGRESS/REPORT.md`](./REPORT.md) (overall rating **3 / 5**, three diagnostic cards, prioritised roadmap). Export it to PDF with the VS Code "Markdown PDF" extension; the stylesheet (`report/report.css`) and page set-up are already configured in `.vscode/settings.json`.
+> **Final audit report:** [`PROGRESS/REPORT.md`](./REPORT.md) (14 pages; overall rating **3 / 5**, three diagnostic cards, issue ranking and prioritised roadmap). Export it to PDF with the VS Code "Markdown PDF" extension; the stylesheet (`report/report.css`) and page set-up are already configured in `.vscode/settings.json`.
 
 ---
 
@@ -81,7 +81,7 @@
 - **Top Smell-Dense Files:** `BstFunctions.java` (`115` smells, incl. `66` `LawOfDemeter`), `MedlineImporter.java` (`86`, incl. `GodClass` + `14` `CognitiveComplexity`), `ModsImporter.java` (`73`, incl. `GodClass`), `MSBibConverter.java` (`36`), `InMemoryChatHistoryCache.java` (`32`, incl. `GodClass`), `CffImporter.java` (`32`), `BibtexParser.java` (`26`, incl. `GodClass`).
 - **Code Duplication (`PMD CPD`, minimum 100 tokens):** **`28` clone groups** across main Java sources:
   - Largest clone: `AllFieldsTab.java` <-> `CitationEntryReviewDialog.java` (`47` lines, `251` tokens)
-  - Second largest: `PanelStep.java` <-> `TooltipStep.java` (`52` lines, `212` tokens + second `44`-line/`154`-token clone!)
+  - Second largest: `PanelStep.java` <-> `TooltipStep.java` (`52` lines, `212` tokens); the two files share 4 clones in all (52 + 44 + 41 + 26 = 163 lines in each file, 326 duplicated lines)
   - `ChatHistoryMigrationV1.java` <-> `SummariesMigrationV1.java` (`39` lines, `178` tokens)
   - `GetCitedWorks.java` <-> `GetCitingWorks.java` (`49` lines, `161` tokens)
 
@@ -430,7 +430,7 @@ This matrix is the input to Stage 3, where the 3–5 issues are chosen. The **Pr
   | `11_preferences_injection.png` | How classes receive preferences per layer; groups read per consumer | 3.2 (R1.2) |
   | `12_git_pull_protocol.png` | Order of the pull steps in the three UI flows that assemble it | 3.2 (R2.1) |
   | `13_coverage_risk.png` | Unit-test coverage of the issue areas and of the code each refactoring changes | 3.3 |
-  | `14_prioritization_matrix.png` | Cost × impact quadrants, coloured by risk | 3.3 |
+  | `14_prioritization_matrix.png` | Cost × value (technical + business impact), coloured by risk; stars mark quick wins | 3.3 |
 
 - **Interactive explorer:** [`dashboard.html`](./dashboard.html) (open directly in any browser). Its tabs:
   - **Hotspot Matrix:** Hotspot score taken from Stage 2.
@@ -710,7 +710,7 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 | **R2.2** | Turn Git failures into user messages in one place | Extract Class (one failure mapping) | #2: 2 | Places that map a Git failure to a message: **5 → 1** |
 | **R2.3** | Share the action preconditions by composition | Extract helper object (no new base class) | #2: 3 | Copies of the "No library open" check: **5 → 1** |
 | **R2.4** | Guard the layer boundary with an architecture rule | ArchUnit rule | #2: lasting cause | `gui.git` imports of `logic.git.merge` / `logic.git.io`: **6 → 0** |
-| **R3.1** | Hand over ownership of each orphaned feature | Process: named maintainer + `CODEOWNERS` | #3: 2 | Orphaned features with a named active maintainer: **0 of 3 → 3 of 3** |
+| **R3.1** | Hand over ownership of each orphaned feature | Process: named maintainer + `CODEOWNERS` | #3: 2 | Orphaned features with a named active maintainer: **0 of 4 → 4 of 4** |
 | **R3.2** | Write down the absent author's knowledge | Characterisation tests + developer how-to | #3: 3 | `jabls`: Cognitive Complexity in classes without a test: **119 of 144 → top 5 classes covered** |
 | **R3.3** | Remove the `PanelStep` / `TooltipStep` clone | Extract shared step content (composition) + generic builder | #3: 4 | CPD duplicated lines in the walkthrough: **326 → 0** |
 | **R3.4** | Make large feature contributions ready for hand-over | Process: PR checklist for new features + coverage in CI | #3: 1, 5 | Features with a how-to and a second owner: **1 of 4 / 0 of 4 → all new features** |
@@ -852,12 +852,12 @@ The causes of #3 are mostly about process, so two of the four proposals change p
 
 **R3.1 Hand over ownership of each orphaned feature (process).**
 - *Change.*
-  - Name an active maintainer for the walkthrough, the welcome tab and `jabls`.
+  - Name an active maintainer for the walkthrough, the welcome tab, `jabls` and the CAYW picker GUI.
   - Record them in a `CODEOWNERS` file, so that pull requests reach them for review. The repository has none today.
 - *Starting points.*
   - Walkthrough: the September 2026 improvement batch by several maintainers.
   - `jabls`: nobody has started. If no maintainer volunteers, the maintainers have to decide whether to keep it as an experimental feature.
-- *Success check.* 0 of 3 → 3 of 3 features with a named maintainer. 7 of the 9 inactive-owner files of Stage 2.3 are in these features. That Git-based measure falls only as the new owners work on the code, so it lags behind the hand-over.
+- *Success check.* 0 of 4 → 4 of 4 features with a named maintainer. 7 of the 9 inactive-owner files of Stage 2.3 are in these features. That Git-based measure falls only as the new owners work on the code, so it lags behind the hand-over.
 
 **R3.2 Write down the absent author's knowledge: characterisation tests and a developer how-to.**
 - *Change.*
@@ -914,10 +914,11 @@ The causes of #3 are mostly about process, so two of the four proposals change p
 ### 3.3 Prioritization
 
 **How to read this section.**
-- Each of the 11 refactorings from 3.2 gets three scores: **cost**, **risk** and **impact** (technical and business). Script: [`stage3/prioritization.py`](./stage3/prioritization.py). Every score and its reason is in `prioritization.csv`.
-- **Risk is measured**: it is the unit-test line coverage of the classes the refactoring changes.
-- **Cost and impact are judgements** on a 1–3 scale against written rules. The reason for each score is given next to it, so each one can be checked or disputed.
+- The assignment asks to rank the **issues** by cost & risk (unit-test coverage) and by business & technical impact (*how frequently the team touches the code* and *how much it slows down feature delivery*). We score each of the 11 refactorings from 3.2 on these criteria and rank the three issues by their best refactoring. Script: [`stage3/prioritization.py`](./stage3/prioritization.py); every score and its reason is in `prioritization.csv`, the issue ranking in `prioritization_issues.csv`.
+- **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (commits in 24 months to the code the refactoring changes or protects).
+- **Judged** on a 1–3 scale against written rules: cost and business impact. The reason for each score is given next to it, so each one can be checked or disputed.
 - The scores decide the quadrant (Quick win, Strategic, Fill-in, Later). The order of the work (waves) also follows dependencies and one rule: **the safety net comes before the change.**
+- *Revision 2026-12-09:* an earlier version scored impact as "removes a Stage 2 cause / user-visible" and let a Quick win carry high risk. Both differed from the assignment's definitions and were replaced; R2.2 moved from Quick win to Fill-in, R1.2 from Strategic to Later, and issue #3 now ranks above issue #2.
 
 #### Measuring unit-test coverage
 
@@ -956,75 +957,79 @@ What the numbers include and what they do not:
 | :--- | :--- | :--- | :--- |
 | **Cost** | S: ≤ 5 production files, one pull request, no API change between modules | M: 6–30 files, or an API change between modules, or a new test suite for about 10 classes | L: > 30 files, or a migration in many pull requests |
 | **Risk** (measured) | low: process or test-only change, or ≥ 60% line coverage of the changed code | medium: 30–60%, or a user-visible behaviour must be decided | high: < 30% |
-| **Technical impact** | local: one class or one duplicate | removes a cause behind a Stage 2 signal (hidden coupling, Bus Factor 1, ISP violation on ≥ 50 files) | removes the cause behind most of the #1 hotspot's commits |
-| **Business impact** | internal only | user-visible: messages, consistent behaviour, or a feature users see can keep evolving safely | user data correctness, or every new user's first run |
+| **Technical impact**: how often the team touches the code (measured) | less than monthly: < 24 commits in 24 months to the code the item changes or protects | monthly to weekly: 24–103 commits | weekly or more: ≥ 104 commits |
+| **Business impact**: how much it slows feature delivery | does not slow feature work | some feature changes need extra work: the same change in two places or modules, no knowledgeable reviewer, or behaviour to be worked out first | most feature work in the area has to edit this code (≥ 50% of its commits are other features' work) |
 
-- **Impact** is the higher of technical and business impact.
+- **Value** = technical + business impact (2–6).
 - **Quadrants.**
-  - **Quick win:** cost S and impact ≥ 2.
-  - **Strategic:** cost M or L and impact ≥ 2.
-  - **Fill-in:** cost S and impact 1; do it when the code is touched anyway.
-  - **Later:** cost M or L and impact 1.
-- **Risk does not change the quadrant.** It decides what has to be in place before the change (the mitigation) and so the wave.
-- **Rank** sorts by impact (high first), then cost (low first), then risk (low first).
+  - **Quick win:** cost S, risk low and value ≥ 3 (the assignment's "low risk, immediate value").
+  - **Strategic:** value ≥ 4 and not a quick win.
+  - **Fill-in:** cost S, value 3 or not low-risk; done in the pull request that touches the same code.
+  - **Later:** cost M or L and value ≤ 3.
+- **Rank** sorts by value (high first), then cost (low first), then risk (low first).
+- **Code counted for technical impact** (all human commits in the 24-month window, bulk included as in the hotspot table): R1.1 the two hubs (161); R1.2 commits that change a whole-object consumer and a preferences class (88); R1.3 commits that change both hubs (27); R2.1 the pull flows and the Git classes of the hidden pairs (24); R2.2 the three Git actions (11); R2.3 the four UI classes with the precondition (20); R2.4 `gui.git` + `logic.git` (50); R3.1 / R3.4 the four orphaned features (97); R3.2 `jabls` + walkthrough (57); R3.3 the two step classes (2).
 
-#### Result
+#### Result: issues ranked
+
+| Priority | Issue | Commits 24m to the area | Slows delivery because | Coverage where the change happens | Cost of the strategic fix | Best value |
+| :---: | :--- | ---: | :--- | :---: | :---: | :---: |
+| 1 | #1 Preferences subsystem | 258 | 91% of hub commits are other features' work: a new setting means editing the hub, in two modules | 19% | L | 6 |
+| 2 | #3 Orphaned features | 97 | changes have no knowledgeable reviewer; changes by others stay small (median 3.5–7 lines per commit) | 14% | M | 4 |
+| 3 | #2 Git integration | 50 | a pull-protocol change is made in 3 UI flows and across the module boundary | 26% | M | 4 |
+
+- Issue #1 leads on both criteria: its code is touched weekly and most of that work belongs to other features.
+- Issues #3 and #2 tie on value. #3 ranks higher because the team touches it twice as often and its first steps (R3.1, R3.4) are cheap and low-risk.
+- Issue #2 carries the only user-visible defect (a cancelled manual pull leaves the automatic changes in the library). A team that weighs this higher can swap ranks 2 and 3; the waves stay the same.
+
+#### Result: refactorings ranked
 
 ![Prioritisation matrix](./charts/14_prioritization_matrix.png)
 
-| Rank | ID | Refactoring | Cost | Risk (coverage of changed code) | Impact T / B | Why this impact | Quadrant | Wave |
-| ---: | :--- | :--- | :---: | :--- | :---: | :--- | :--- | :---: |
-| 1 | R3.1 | Named owners + `CODEOWNERS` | S | low (process) | 2 / **3** | ends Bus Factor 1 with an inactive owner for 7 of the 9 files; walkthrough and welcome tab are every new user's first run | **Quick win** | 1 |
-| 2 | R2.1 | Pull use case in the logic layer | M | **high**: 24% (`GitPullAction` 0%, `GitAutoSync` 14%, `GitSyncService` 75%); the step order must be decided | 2 / **3** | removes the hidden-coupling cluster (6 of 10 pairs); manual and automatic pull leave different library states today | **Strategic** | 3 |
-| 3 | R1.1 | Preference groups move to their features | L | **high**: 19% | **3** / 1 | removes the reason for 91% of hub commits (69 of 76) | **Strategic** | 3 |
-| 4 | R2.4 | ArchUnit rule for `gui.git` | S | low (adds a test rule) | 2 / 1 | keeps the layering from eroding again | **Quick win** | 1 |
-| 5 | R3.4 | PR checklist + coverage in CI | S | low (process) | 2 / 1 | prevents new orphaned features; makes coverage of new code visible | **Quick win** | 1 |
-| 6 | R2.2 | One Git failure mapping | S | **high**: 5% | 1 / 2 | 5 handlers → 1; consistent Git error messages | **Quick win** | 1 |
-| 7 | R3.2 | Characterisation tests + how-to | M | low (adds tests and docs) | 2 / 2 | writes down the absent authors' knowledge; editor users keep a working language server | **Strategic** | 2 |
-| 8 | R1.2 | Inject only the needed group | L | medium: 33% | 2 / 1 | ISP violation on 304 files; dependencies become visible and testable | **Strategic** | 3 |
-| 9 | R2.3 | Shared action preconditions | S | medium: 37% | 1 / 1 | 5 copies → 1 | Fill-in | 4 |
-| 10 | R3.3 | Remove the `PanelStep` / `TooltipStep` clone | S | **high**: 0% | 1 / 1 | 326 duplicated lines → 0 | Fill-in | 4 |
-| 11 | R1.3 | GUI preferences by delegation | M | **high**: 19% | 1 / 1 | 12% of CLI-hub commits change both hubs | Later | 4 |
+| Rank | ID | Refactoring | Cost | Risk (coverage of changed code) | Commits 24m | T / B | Value | Quadrant | Wave |
+| ---: | :--- | :--- | :---: | :--- | ---: | :---: | :---: | :--- | :---: |
+| 1 | R1.1 | Preference groups move to their features | L | **high**: 19% | 161 | 3 / 3 | **6** | **Strategic** | 3 |
+| 2 | R3.1 | Named owners + `CODEOWNERS` | S | low (process) | 97 | 2 / 2 | **4** | **Quick win** | 1 |
+| 3 | R3.4 | PR checklist + coverage in CI | S | low (process) | 97 | 2 / 2 | **4** | **Quick win** | 1 |
+| 4 | R3.2 | Characterisation tests + how-to | M | low (adds tests and docs) | 57 | 2 / 2 | **4** | **Strategic** | 2 |
+| 5 | R2.1 | Pull use case in the logic layer | M | **high**: 24% (`GitPullAction` 0%, `GitAutoSync` 14%, `GitSyncService` 75%); the step order must be decided | 24 | 2 / 2 | **4** | **Strategic** | 3 |
+| 6 | R2.4 | ArchUnit rule for `gui.git` | S | low (adds a test rule) | 50 | 2 / 1 | 3 | **Quick win** | 1 |
+| 7 | R2.3 | Shared action preconditions | S | medium: 37% | 20 | 1 / 2 | 3 | Fill-in | 3 |
+| 8 | R2.2 | One Git failure mapping | S | **high**: 5% | 11 | 1 / 2 | 3 | Fill-in | 3 |
+| 9 | R3.3 | Remove the `PanelStep` / `TooltipStep` clone | S | **high**: 0% | 2 | 1 / 2 | 3 | Fill-in | 4 |
+| 10 | R1.3 | GUI preferences by delegation | M | **high**: 19% | 27 | 2 / 1 | 3 | Later | 4 |
+| 11 | R1.2 | Inject only the needed group | L | medium: 33% | 88 | 2 / 1 | 3 | Later | 4 |
 
-*T / B = technical / business impact. Cost reasons, dependencies and mitigations for every row: `prioritization.csv`.*
+*T / B = technical / business impact. Cost and business reasons, dependencies and mitigations for every row: `prioritization.csv`.*
 
 ![Coverage and risk](./charts/13_coverage_risk.png)
 
 **What the result says.**
-- **Quick wins (4): R3.1, R3.4, R2.4, R2.2.**
-  - Three of them change no production code.
-  - R3.1 ranks first: it is among the cheapest items, and the risk it addresses grows while nothing is done. The owners have been inactive for over 6 months, and each further month moves the knowledge further away.
-  - R2.2 is cheap, but the code it changes has almost no tests (5%). So the new mapping class comes with its own unit test.
-- **Strategic (4): R2.1, R1.1, R3.2, R1.2.**
-  - The two with the highest impact, R2.1 and R1.1, are also high risk: the code they move is only 19–24% covered. Neither may start before its safety net (wave 2).
-  - R3.2 is that safety net for issue #3.
-- **Fill-ins (R2.3, R3.3) and Later (R1.3)** are local or depend on another item. They go with the work they depend on, not on their own.
+- **Quick wins (3): R3.1, R3.4, R2.4.** Cheap, low-risk, no production code. R3.1 leads: the owners have been inactive for over 6 months, and each further month moves the knowledge further away.
+- **Strategic (3): R1.1, R3.2, R2.1.**
+  - R1.1 has the highest value (the hubs are touched weekly, 91% of that by other features) and high risk (19%); it starts only behind round-trip tests.
+  - R2.1 needs service-level pull tests and a decision on the step order (24% covered).
+  - R3.2 is itself the safety net of issue #3.
+- **Fill-ins (R2.3, R2.2, R3.3)** go into the pull requests that change the same code: R2.2 and R2.3 with R2.1 (R2.2's code is 5% covered, so it needs R2.1's tests), R3.3 after R3.2.
+- **Later (R1.3, R1.2)** follow R1.1; the consumers of a migrated group switch to the group in the same pull request.
 
-**How firm the quadrants are** (`quadrant_changes_if_one_score_moves` in `prioritization.csv`; one judged score moved by one step):
-- *Firm.* R3.1, R2.1 and R1.1 stay in "do it" (impact ≥ 2) whatever single score moves, because their impact is 3.
-- *Depend on one judgement.*
-  - R2.4 and R3.4 drop to Fill-in if their technical impact were 1.
-  - R2.2 drops to Fill-in if its business impact were 1.
-  - R1.2 drops to Later if its technical impact were 1.
-- *Cost boundary.* Moving cost by one step only swaps Quick win and Strategic. The item stays in the plan.
+**How firm the quadrants are** (`quadrant_changes_if_one_score_moves` in `prioritization.csv`; one score moved by one step):
+- *Firm.* R1.1 stays Strategic whatever single score moves.
+- *Cost boundary.* R3.1 and R3.4 would become Strategic at cost M; R2.4 would become Later.
+- *Depend on one step.* R2.1 and R3.2 drop to Later if either impact drops a step; R2.1 sits exactly at the monthly threshold (24 commits). R2.2, R2.3, R3.3, R1.3 and R1.2 would become Strategic if either impact rose a step.
 
 #### Roadmap in waves
 
 The rank says what is worth most. The waves say what can safely go first: a high-ranked item whose code is untested starts only after its tests exist.
 
-![Roadmap in four waves](./report/diagrams/roadmap_waves.svg)
-
-*Diagram source: [`report/diagrams/roadmap_waves.mmd`](./report/diagrams/roadmap_waves.mmd), rendered by `report/render_mermaid.py`.*
-
 | Wave | Items | Starts when | Done when (success checks from 3.2) |
 | :---: | :--- | :--- | :--- |
-| **1** | R3.1, R3.4, R2.4 (frozen), R2.2 | now | 3 of 3 orphaned features have a named active maintainer; coverage is reported on pull requests; new `gui.git` → `logic.git.merge` / `io` imports fail the build; Git failures are mapped in 1 place |
-| **2** | R3.2; the test prerequisites of R2.1 and R1.1 | owners named (R3.1) for R3.2 | service-level pull cases (up to date, fast-forward, merge, conflicts resolved, cancelled) pass; every group about to move has a round-trip test; the top-5 `jabls` classes are tested |
-| **3** | R2.1; R1.1 with R1.2 group by group | its wave-2 tests exist; the pull step order is decided | pull assembled in 1 place instead of 3; migrated groups no longer change the hub; their consumers take the group, not the whole object |
-| **4** | R2.4 strict, R2.3, R1.3, R3.3 | the item it depends on is done | 0 frozen violations; 1 precondition helper; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
+| **1** | R3.1, R3.4, R2.4 (frozen) | now | 4 of 4 orphaned features have a named active maintainer; coverage is reported on pull requests; new `gui.git` → `logic.git.merge` / `io` imports fail the build |
+| **2** | R3.2; the test prerequisites of R2.1 and R1.1 | owners named (R3.1) for R3.2 | service-level pull cases (up to date, fast-forward, merge, conflicts resolved, cancelled) pass; every group about to move has a round-trip test; the five classes of R3.2 are tested |
+| **3** | R1.1 group by group, its consumers taking the group; R2.1 with R2.2 and R2.3 | its wave-2 tests exist; the pull step order is decided | migrated groups no longer change the hub; pull assembled in 1 place instead of 3; Git failures mapped in 1 place; 1 precondition helper |
+| **4** | R2.4 strict, R1.2 for the remaining consumers, R1.3, R3.3 | the item it depends on is done | 0 frozen violations; no whole-object consumer reading ≤ 2 groups; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
 
 **Limits of this prioritisation.**
-- **Ordinal scores, not estimates.** Cost is measured in files and pull requests, not in person-days: the audit has no data on team capacity. Impact scores are judgements against the rules above, and the sensitivity check shows which ones the result depends on.
+- **Ordinal scores, not estimates.** Cost is measured in files and pull requests, not in person-days: the audit has no data on team capacity. Business impact is a judgement against the rules above; technical impact depends on which code is counted (listed above). The sensitivity check shows which scores the result depends on.
 - **Coverage describes today's code.** New code written by a refactoring has to bring its own tests. The success checks in 3.2 can be re-measured; coverage can be re-measured with the same init script.
 - **Business impact is inferred from the code and the issues it affects.** No usage data or user survey exists.
 
@@ -1033,5 +1038,6 @@ The rank says what is worth most. The waves say what can safely go first: a high
 - Data:
   - `coverage_classes.csv`: line and branch coverage of every production class;
   - `coverage_touched.csv`: coverage of the code each refactoring changes, per file;
-  - `prioritization.csv` and `prioritization.json`: scores, reasons, quadrants, waves, dependencies, mitigations and sensitivity, plus module and area coverage.
+  - `prioritization.csv` and `prioritization.json`: scores, reasons, quadrants, waves, dependencies, mitigations and sensitivity, plus module and area coverage;
+  - `prioritization_issues.csv`: the three issues ranked (commits to the area, delivery slowdown, coverage, cost, value).
 - Figures: `charts/13_coverage_risk.png`, `charts/14_prioritization_matrix.png`, also in `jabref_audit_charts.pdf`.

@@ -358,7 +358,7 @@ table {
   page-break-inside: avoid;
 }
 
-#tab-11 + table td:first-child {
+#tab-12 + table td:first-child {
   white-space: nowrap;
 }
 
@@ -695,8 +695,8 @@ pre code {
 }
 
 /* short score columns of the ranking tables stay on one line */
-#tab-10 + table td:nth-child(n+5),
-#tab-11 + table td:nth-child(n+4) {
+#tab-11 + table td:nth-child(n+5),
+#tab-12 + table td:nth-child(n+4) {
   white-space: nowrap;
 }
 
@@ -708,4 +708,5 @@ table:has(+ .note) {
 
 /* references: unnumbered last section, hanging indent, no bullets */
 .references ul { list-style: none; padding-left: 0; margin: 0; }
-.references li { padding-left: 1.6em; text-indent: -1.6em; margin: 0 0 0.25em; font-size: 0.92em; line-height: 1.35; }
+.formula { text-align: center; font-family: 'Cambria Math', Cambria, serif; margin: 0.4em 0; }
+.references li { padding-left: 2em; text-indent: -2em; margin: 0 0 0.25em; font-size: 0.92em; line-height: 1.35; }

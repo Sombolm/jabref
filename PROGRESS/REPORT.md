@@ -15,7 +15,7 @@
 <a class="toc-1" href="#3-data-visualizations"><span class="n">3</span><span class="t">Data visualizations</span><span class="p">5</span></a>
 <a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">11</span></a>
 <a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">16</span></a>
-<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">18</span></a>
+<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">19</span></a>
 </div>
 <!-- toc:end -->
 
@@ -386,9 +386,13 @@ The detector for scattered changes (HIST, [section 2.5](#25-code-smells-in-the-c
 
 #### Refactoring proposals
 
-- <a id="r1-1"></a>**R1.1 Move each group of settings into its feature** (Extract Class per group plus a registry, migrated one group at a time; [Figure 8](#fig-8)). 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. The central class keeps the storage, the binding helpers and the list of groups. *Success check:* commits to the central classes that are other features' work fall from 91% to about 0 for the moved groups.
-- <a id="r1-2"></a>**R1.2 Pass a class only the group it reads** (Interface Segregation). The logic layer already works this way (215 of 224 files take only a group). First the 87 classes that only pass the object on, then the 142 that read one or two groups. *Success check:* whole-object consumers that read at most 2 groups fall from 229 to 0.
-- <a id="r1-3"></a>**R1.3 Combine the GUI and CLI settings by delegation instead of inheritance**, after [R1.1](#r1-1). *Success check:* commits that change both classes touch only the shared storage code.
+<p class="table-caption" id="tab-8" data-title="Refactoring proposals for issue #1"><strong>Table 8.</strong> Refactoring proposals for issue #1, the root cause each one removes and how its success is measured.</p>
+
+| Refactoring | Cause | Measure of success | Today | Goal |
+| :--- | :---: | :--- | :---: | :---: |
+| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 8](#fig-8)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to the central classes that are other features' work | 91% | about 0 for moved groups |
+| <a id="r1-2"></a>**R1.2 Pass a class only the group it reads** (Interface Segregation). The logic layer already works this way (215 of 224 files take only a group). First the 87 classes that only pass the object on, then the 142 that read one or two groups. | 2 | Files that receive the whole object but read at most 2 groups | 229 | 0 |
+| <a id="r1-3"></a>**R1.3 Combine the GUI and CLI settings by delegation instead of inheritance**, after [R1.1](#r1-1). | 2 | Commits that change both central classes | 12% | shared storage code only |
 
 #### Risk assessment
 
@@ -410,7 +414,7 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 
 #### Symptoms
 
-<p class="table-caption" id="tab-8" data-title="Symptoms of issue #2"><strong>Table 8.</strong> Measured symptoms of issue #2 and the root causes they point to.</p>
+<p class="table-caption" id="tab-9" data-title="Symptoms of issue #2"><strong>Table 9.</strong> Measured symptoms of issue #2 and the root causes they point to.</p>
 
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
@@ -430,10 +434,14 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 
 #### Refactoring proposals
 
-- <a id="r2-1"></a>**R2.1 Give the engines one interface for their work** (Replace Conditional with Polymorphism). An engine interface with the operations that today check the style type; JStyle, CSL and BST each implement it, and `OOBibBase` and `OpenOfficePanel` call the active engine instead of asking which one it is. *Success check:* 40 type checks fall to the one place that picks the engine; a new engine adds files without changing existing ones.
-- <a id="r2-2"></a>**R2.2 Merge the CSL and BST reference-mark managers** (Extract Superclass). The shared logic moves into one class; the engines keep only their differences. *Success check:* 254 duplicated lines in the two managers fall to 0.
-- <a id="r2-3"></a>**R2.3 Put document access behind an interface** (a port with a LibreOffice adapter and an in-memory fake for tests). Start with the operations the engines use: reference marks, text insertion, the bibliography section. *Success check:* coverage of the code that calls LibreOffice rises from 8.7% to at least 60%.
-- <a id="r2-4"></a>**R2.4 Name a maintainer for the layered core** (process). The repository has no `CODEOWNERS` file. The maintainer also decides whether the JStyle engine stays on the layered core or moves to the engine interface of [R2.1](#r2-1). *Success check:* the core has a named active maintainer.
+<p class="table-caption" id="tab-10" data-title="Refactoring proposals for issue #2"><strong>Table 10.</strong> Refactoring proposals for issue #2, the root cause each one removes and how its success is measured.</p>
+
+| Refactoring | Cause | Measure of success | Today | Goal |
+| :--- | :---: | :--- | :---: | :---: |
+| <a id="r2-1"></a>**R2.1 Give the engines one interface for their work** (Replace Conditional with Polymorphism). The interface holds the operations that today check the style type; JStyle, CSL and BST each implement it, and `OOBibBase` and `OpenOfficePanel` call the active engine instead of asking which one it is. | 1 | Checks of the style type | 40 in 9 files | 1, where the engine is chosen |
+| <a id="r2-2"></a>**R2.2 Merge the CSL and BST reference-mark managers** (Extract Superclass). The shared logic moves into one class; the engines keep only their differences. | 2 | Duplicated lines in the two managers | 254 | 0 |
+| <a id="r2-3"></a>**R2.3 Put document access behind an interface**: a port with a LibreOffice adapter and an in-memory fake for tests. It starts with the operations the engines use: reference marks, text insertion, the bibliography section. | 3 | Test coverage of the code that calls LibreOffice | 8.7% | at least 60% |
+| <a id="r2-4"></a>**R2.4 Name a maintainer for the layered core** (process). The repository has no `CODEOWNERS` file. The maintainer also decides whether the JStyle engine stays on the layered core or moves to the interface of [R2.1](#r2-1). | 4 | Active maintainer of the layered core | none | named |
 
 #### Risk assessment
 
@@ -455,7 +463,7 @@ Three classes of `jabgui` hold the application window together: `JabRefGUI` star
 
 #### Symptoms
 
-<p class="table-caption" id="tab-9" data-title="Symptoms of issue #3"><strong>Table 9.</strong> Measured symptoms of issue #3 and the root causes they point to (commits: non-bulk commits of the 24 months).</p>
+<p class="table-caption" id="tab-11" data-title="Symptoms of issue #3"><strong>Table 11.</strong> Measured symptoms of issue #3 and the root causes they point to (commits: non-bulk commits of the 24 months).</p>
 
 | Symptom | `JabRefGUI` | `JabRefFrame` | `LibraryTab` | Cause |
 | :--- | :---: | :---: | :---: | :---: |
@@ -479,9 +487,13 @@ The three classes rarely change together (19 of 118 commits change more than one
 
 #### Refactoring proposals
 
-- <a id="r3-1"></a>**R3.1 Let features register their own services** (one module per feature that creates, registers and stops its services; `JabRefGUI` only runs the list of modules). *Success check:* `JabRefGUI` commits that are feature work fall from 66% to about 0 for the moved services.
-- <a id="r3-2"></a>**R3.2 Pass consumers what they use, not the tab** (Interface Segregation, as [R1.2](#r1-2)). Most consumers need the library context, the undo manager or the selected entries; they receive those objects or a small interface. *Success check:* consumers that receive the whole tab but call at most 3 of its methods fall from 48 to 0.
-- <a id="r3-3"></a>**R3.3 Move feature logic out of `JabRefFrame`** (Extract Class): shared-database reconnection and command handling into classes of their own. *Success check:* the frame keeps only layout and tab management; its feature commits fall.
+<p class="table-caption" id="tab-12" data-title="Refactoring proposals for issue #3"><strong>Table 12.</strong> Refactoring proposals for issue #3, the root cause each one removes and how its success is measured.</p>
+
+| Refactoring | Cause | Measure of success | Today | Goal |
+| :--- | :---: | :--- | :---: | :---: |
+| <a id="r3-1"></a>**R3.1 Let features register their own services.** One module per feature creates, registers and stops its services; `JabRefGUI` only runs the list of modules. | 1 | `JabRefGUI` commits that are feature work | 66% | about 0 for moved services |
+| <a id="r3-2"></a>**R3.2 Pass consumers what they use, not the tab** (Interface Segregation, as [R1.2](#r1-2)). Most consumers need only the library context, the undo manager or the selected entries; they receive those objects or a small interface. | 2 | Files that receive the whole tab but call at most 3 of its methods | 48 | 0 |
+| <a id="r3-3"></a>**R3.3 Move feature logic out of `JabRefFrame`** (Extract Class): shared-database reconnection and command handling into classes of their own. | 3 | Lines of `JabRefFrame` that deal with the shared database | 41 | 0 |
 
 #### Risk assessment
 
@@ -493,9 +505,9 @@ High. `JabRefGUI` has no unit tests, `JabRefFrame` 6.5% coverage and `LibraryTab
 
 ### <span class="num">5.1</span> Method
 
-Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](#tab-10)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
+Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 13](#tab-13)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
 
-<p class="table-caption" id="tab-10" data-title="Scoring rules"><strong>Table 10.</strong> Rules for scoring cost, risk and impact.</p>
+<p class="table-caption" id="tab-13" data-title="Scoring rules"><strong>Table 13.</strong> Rules for scoring cost, risk and impact.</p>
 
 | Score | 1 | 2 | 3 |
 | :--- | :--- | :--- | :--- |
@@ -508,7 +520,7 @@ Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](
 
 ### <span class="num">5.2</span> Issues ranked
 
-<p class="table-caption" id="tab-11" data-title="Issues ranked"><strong>Table 11.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
+<p class="table-caption" id="tab-14" data-title="Issues ranked"><strong>Table 14.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
 
 | Priority | Issue | Commits 24m | Slows delivery because | Coverage | Fix cost | Value |
 | :---: | :--- | ---: | :--- | :---: | :---: | :---: |
@@ -527,7 +539,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 <figcaption><strong>Figure 9.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
 </figure>
 
-<p class="table-caption" id="tab-12" data-title="Prioritised refactorings"><strong>Table 12.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
+<p class="table-caption" id="tab-15" data-title="Prioritised refactorings"><strong>Table 15.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
 
 | Rank | ID | Refactoring | Cost | Risk (coverage) | Commits 24m | T / B | Value | Quadrant | Wave |
 | ---: | :--- | :--- | :---: | :--- | ---: | :---: | :---: | :--- | :---: |
@@ -552,7 +564,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 
 The rank says what is worth most; the waves say what can safely go first. Every success check is a number that can be measured again on a later version of the code, so the team can see whether the causes are going away.
 
-<p class="table-caption" id="tab-13" data-title="Waves, entry conditions and exit criteria"><strong>Table 13.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
+<p class="table-caption" id="tab-16" data-title="Waves, entry conditions and exit criteria"><strong>Table 16.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
 
 | Wave | Items | Starts when | Done when |
 | :---: | :--- | :--- | :--- |

@@ -226,7 +226,7 @@ In the analysed two years 2,978 commits were made by 360 people. Half of the pro
 <figcaption><strong>Figure 2.</strong> Complexity against change frequency of the 2,291 production files (log scales). Each point is a file. The dashed line marks the 80% complexity threshold, the dotted lines the 70% and 90% thresholds; numbers mark the top hotspots of Table 5.</figcaption>
 </figure>
 
-Complexity and change frequency are only loosely related ([Figure 2](#fig-2)). 438 files lie above the 80% complexity threshold, and 139 of them changed at most 5 times. The file with the highest total complexity, `MedlineImporter` (cyclomatic sum 339), changed 13 times. Complex code of this kind costs little while nobody has to change it.
+Complexity and change frequency are moderately related ([Figure 2](#fig-2)): the rank correlation between them is 0.54, so more complex files tend to change more often. Many files depart from this trend, however. 438 files lie above the 80% complexity threshold, and 139 of them changed at most 5 times. The file with the highest total complexity, `MedlineImporter` (cyclomatic sum 339), changed 13 times. Complex code of this kind costs little while nobody has to change it.
 
 The hotspots are the complex files that change most often, at the right of the chart. [Figure 3](#fig-3) shows how stable their order is when the open choices of [section 2.6](#26-hotspots) change.
 

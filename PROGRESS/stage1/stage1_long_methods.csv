@@ -1,0 +1,93 @@
+file_path,unit,begin_line,loc,mccabe,cognitive
+jablib/src/main/java/org/jabref/logic/importer/fileformat/PicaXmlParser.java,parseEntry(Element),77,267,82,142.0
+jablib/src/main/java/org/jabref/model/strings/UnicodeToReadableCharMap.java,UnicodeToReadableCharMap(),6,248,1,
+jablib/src/main/java/org/jabref/logic/importer/fileformat/RisImporter.java,importDatabase(BufferedReader),68,228,108,304.0
+jabgui/src/main/java/org/jabref/gui/preferences/ai/AiTabViewModel.java,"AiTabViewModel(AiPreferences, AiPreferences, AiModelService, TaskExecutor, EmbeddingModelMetadataService)",179,227,1,39.0
+jabgui/src/main/java/org/jabref/gui/util/FieldsUtil.java,getDescription(Field),63,212,103,10.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/BiblioscapeImporter.java,importDatabase(BufferedReader),50,209,76,157.0
+jabgui/src/main/java/org/jabref/gui/frame/MainMenu.java,createMenu(),167,198,2,4.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/pdf/PdfContentImporter.java,"getEntryFromPDFContent(String, String, Optional<String>)",403,194,48,98.0
+jablib/src/main/java/org/jabref/logic/util/strings/RtfCharMap.java,RtfCharMap(),9,189,1,
+jablib/src/main/java/org/jabref/logic/citationkeypattern/BracketedPattern.java,"getFieldValue(BibEntry, String, Character, BibDatabase)",298,164,58,124.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/EndnoteImporter.java,importDatabase(BufferedReader),81,164,54,81.0
+jablib/src/main/java/org/jabref/model/openoffice/ootext/OOTextIntoOO.java,"write(XTextDocument, XTextCursor, OOText)",130,161,42,52.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/IsiImporter.java,importDatabase(BufferedReader),136,158,57,77.0
+jablib/src/main/java/org/jabref/logic/layout/LayoutEntry.java,getLayoutFormatterByName(String),413,157,78,1.0
+jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughAction.java,createPdfLinkWalkthrough(),142,155,1,1.0
+jablib/src/main/java/org/jabref/logic/bst/util/BstNameFormatter.java,"formatName(Author, String)",51,145,46,138.0
+jablib/src/main/java/org/jabref/logic/importer/AuthorListParser.java,getAuthor(),241,143,46,88.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/pdf/RuleBasedBibliographyPdfImporter.java,"parsePlainCitation(String, String)",140,141,32,55.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/MedlinePlainImporter.java,importDatabase(BufferedReader),82,141,42,61.0
+jabgui/src/main/java/org/jabref/gui/keyboard/TextInputKeyBindings.java,"call(Scene, KeyEvent, KeyBindingRepository)",54,140,2,33.0
+jablib/src/main/java/org/jabref/logic/layout/format/RTFChars.java,transformSpecialCharacter(long),201,138,148,87.0
+jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughAction.java,createSearchWalkthrough(),444,137,1,
+jablib/src/main/java/org/jabref/logic/exporter/OpenDocumentRepresentation.java,getDOMrepresentation(),58,134,3,2.0
+jabgui/src/main/java/org/jabref/gui/keyboard/CodeAreaKeyBindings.java,"call(CodeArea, KeyEvent, KeyBindingRepository)",21,130,2,16.0
+jabgui/src/main/java/org/jabref/gui/walkthrough/WalkthroughAction.java,createGroupWalkthrough(),306,129,1,4.0
+jablib/src/main/java/org/jabref/model/entry/Date.java,parse(String),129,127,18,28.0
+jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java,"importFilesInBackground(List<Path>, TransferMode)",169,122,1,72.0
+jabgui/src/main/java/org/jabref/gui/groups/GroupTreeView.java,initialize(),205,117,1,34.0
+jabgui/src/main/java/org/jabref/gui/search/GlobalSearchBar.java,"GlobalSearchBar(LibraryTabContainer, StateManager, GuiPreferences, DialogService, SearchType)",104,115,3,27.0
+jabgui/src/main/java/org/jabref/gui/maintable/MainTable.java,"MainTable(MainTableDataModel, LibraryTab, LibraryTabContainer, BibDatabaseContext, GuiPreferences, DialogService, StateManager, KeyBindingRepository, JournalAbbreviationRepository, ClipBoardManager, BibEntryTypesManager, TaskExecutor, ImportHandler, NativeDesktop)",113,115,1,7.0
+jabgui/src/main/java/org/jabref/gui/groups/GroupDialogViewModel.java,setupValidation(),155,113,1,31.0
+jablib/src/main/java/org/jabref/logic/openoffice/style/JStyleGetCitationMarker.java,"createCitationMarker(JStyle, List<CitationMarkerEntry>, CitationType, NonUniqueCitationMarker)",585,113,18,42.0
+jablib/src/main/java/org/jabref/logic/util/strings/XmlCharsMap.java,XmlCharsMap(),6,109,1,
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,initPanel(),231,109,1,19.0
+jablib/src/main/java/org/jabref/logic/openoffice/style/JStyleGetCitationMarker.java,"getAuthorYearParenthesisMarker2(JStyle, AuthorYearMarkerPurpose, List<CitationMarkerEntry>, boolean[], Optional<Integer>)",338,107,27,63.0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/EuropePmcFetcher.java,jsonItemToBibEntry(JSONObject),72,106,33,54.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/MedlineImporter.java,"parseMedlineCitation(XMLStreamReader, Map<Field, String>, String)",425,106,33,45.0
+jabgui/src/main/java/org/jabref/gui/groups/GroupDialogViewModel.java,resultConverter(ButtonType),305,105,19,39.0
+jablib/src/main/java/org/jabref/logic/layout/format/RTFChars.java,format(String),31,104,38,115.0
+jabgui/src/main/java/org/jabref/gui/preferences/ai/AiTab.java,buildView(),68,102,1,4.0
+jablib/src/main/java/org/jabref/logic/layout/format/HTMLChars.java,format(String),33,102,33,123.0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/Scopus.java,parseScopusEntry(JSONObject),212,101,27,36.0
+jablib/src/main/java/org/jabref/logic/openoffice/style/OOPreFormatter.java,format(String),16,97,27,77.0
+jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java,getPaneAndStartSearch(BibEntry),403,96,1,
+jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java,call(ListView<T>),181,95,2,51.0
+jablib/src/main/java/org/jabref/logic/externalfiles/LinkedFileTransferHelper.java,"adjustLinkedFilesForTarget(FilePreferences, TransferInformation, BibDatabaseContext, BibEntry)",40,95,22,37.0
+jablib/src/main/java/org/jabref/logic/openoffice/backend/NamedRangeReferenceMark.java,getFillCursor(XTextDocument),226,94,18,19.0
+jablib/src/main/java/org/jabref/model/entry/BibEntry.java,"getSourceField(Field, EntryType, EntryType)",197,94,80,49.0
+jabgui/src/main/java/org/jabref/gui/externalfiles/ImportHandler.java,"importFiles(List<Path>, TransferMode, UndoSuspension)",192,94,16,51.0
+jablib/src/main/java/org/jabref/logic/exporter/TemplateExporter.java,"export(BibDatabaseContext, Path, List<BibEntry>, List<Path>, JournalAbbreviationRepository)",172,92,20,37.0
+jablib/src/main/java/org/jabref/logic/layout/format/Authors.java,"handleArgument(String, String)",112,92,36,71.0
+jabgui/src/main/java/org/jabref/gui/util/ViewModelTableRowFactory.java,call(TableView<S>),115,92,11,48.0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/DOABFetcher.java,"jsonToBibEntry(JSONArray, JSONArray)",87,90,29,23.0
+jablib/src/main/java/org/jabref/logic/shared/DBMSSynchronizer.java,replayOfflineChanges(boolean),831,90,2,59.0
+jabgui/src/main/java/org/jabref/gui/JabRefGUI.java,stop(),570,89,1,8.0
+jablib/src/main/java/org/jabref/logic/quality/consistency/BibliographyConsistencyCheck.java,"snapshot(List<BibEntry>, BibDatabaseMode, BibEntryTypesManager, BooleanSupplier)",208,89,7,18.0
+jabgui/src/main/java/org/jabref/gui/frame/JabRefFrame.java,"JabRefFrame(Stage, DialogService, FileUpdateMonitor, GuiPreferences, AiService, StateManager, BibEntryTypesManager, ClipBoardManager, TaskExecutor, GitHandlerRegistry, JournalAbbreviationRepository, OAuthSessionRegistry, NativeDesktop)",149,89,1,5.0
+jabgui/src/main/java/org/jabref/gui/search/GlobalSearchBar.java,initSearchModifierButtons(),247,88,1,26.0
+jabgui/src/main/java/org/jabref/gui/groups/GroupTreeViewModel.java,editGroup(GroupNodeViewModel),427,87,1,31.0
+jabgui/src/main/java/org/jabref/gui/importer/ImportEntriesDialog.java,initialize(),154,86,2,30.0
+jablib/src/main/java/org/jabref/logic/citationstyle/CSLStyleUtils.java,"parseStyleInfo(String, String)",125,86,23,35.0
+jabgui/src/main/java/org/jabref/gui/git/GitPullAction.java,execute(),61,85,3,18.0
+jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java,"updateItem(T, boolean)",187,84,15,35.0
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogView.java,setupBstStylesTab(),329,84,5,28.0
+jabgui/src/main/java/org/jabref/gui/preferences/customentrytypes/CustomEntryTypesTab.java,setupFieldsTable(),299,84,1,11.0
+jabgui/src/main/java/org/jabref/gui/entryeditor/SourceTab.java,"storeSource(BibEntry, String)",236,83,16,21.0
+jabgui/src/main/java/org/jabref/gui/groups/GroupDialogView.java,initialize(),188,83,1,4.0
+jablib/src/main/java/org/jabref/logic/search/sqlbased/indexing/BibFieldsIndexer.java,"insertField(BibEntry, Field)",307,82,13,17.0
+jablib/src/main/java/org/jabref/logic/exporter/ModsExporter.java,"export(BibDatabaseContext, Path, List<BibEntry>)",53,81,26,29.0
+jablib/src/main/java/org/jabref/logic/exporter/AtomicFileOutputStream.java,close(),279,81,21,30.0
+jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java,"styleFetchedListView(CheckListView<CitationRelationItem>, CitationComponents)",567,81,1,22.0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/DOAJFetcher.java,"parseBibJSONtoBibtex(JSONObject, Character)",57,80,25,50.0
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,"guiActionInsertEntry(List<BibEntry>, BibDatabaseContext, List<BibDatabase>, OOStyle, CitationType, String, Optional<SyncOptions>)",568,80,11,14.0
+jabgui/src/main/java/org/jabref/gui/fieldeditors/FieldEditors.java,"getForField(Field, JournalAbbreviationRepository, GuiPreferences, BibDatabaseContext, EntryType, SuggestionProviders, UndoManager, UndoAction, RedoAction)",46,80,31,73.0
+jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java,getAiPreferences(),2308,80,2,1.0
+jablib/src/main/java/org/jabref/logic/ai/preferences/AiPreferences.java,"AiPreferences(boolean, boolean, boolean, AiProvider, String, String, String, String, boolean, String, String, String, String, boolean, SummarizatorKind, TokenEstimatorKind, String, double, int, DocumentSplitterKind, int, int, ResponseEngineKind, int, double, String, String, String, String, String, String, String, boolean, int, String)",157,79,1,2.0
+jabgui/src/main/java/org/jabref/gui/preferences/preview/PreviewTab.java,wireControls(),251,79,1,2.0
+jablib/src/main/java/org/jabref/logic/importer/fetcher/SpringerNatureWebFetcher.java,parseSpringerJSONtoBibtex(JSONObject),60,79,16,39.0
+jabgui/src/main/java/org/jabref/gui/externalfiles/SearchConfigurationPage.java,"setupUI(BibDatabaseContext, GuiPreferences)",67,78,1,
+jabgui/src/main/java/org/jabref/gui/frame/JabRefFrame.java,initBindings(),455,78,1,23.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/ReferImporter.java,"stringToBibEntry(List<BibEntry>, List<String>)",101,78,28,11.0
+jabgui/src/main/java/org/jabref/gui/groups/GroupDialogViewModel.java,setValues(),424,77,13,21.0
+jabgui/src/main/java/org/jabref/gui/keyboard/CodeAreaKeyBindings.java,"handleMacCursorMovementShortcuts(CodeArea, KeyEvent, boolean)",191,77,21,66.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/MedlineImporter.java,"parseBookInformation(XMLStreamReader, Map<Field, String>, String)",238,77,26,43.0
+jablib/src/main/java/org/jabref/logic/importer/fileformat/InspecImporter.java,importDatabase(BufferedReader),65,77,20,36.0
+jablib/src/main/java/org/jabref/logic/importer/AuthorListParser.java,getToken(),461,76,32,45.0
+jabkit/src/main/java/org/jabref/toolkit/commands/PdfExtractReferences.java,call(),76,76,28,39.0
+jablib/src/main/java/org/jabref/logic/ai/chatting/migrations/ChatHistoryMigrationV1.java,"migrateOldMap(String, String, BibDatabaseContext, ChatHistoryRepository, MVStore)",155,76,12,17.0
+jabgui/src/main/java/org/jabref/gui/util/ValueTableCellFactory.java,"call(TableColumn<S, T>)",112,76,1,62.0
+jabgui/src/main/java/org/jabref/gui/shared/SharedDatabaseLoginDialogViewModel.java,"SharedDatabaseLoginDialogViewModel(LibraryTabContainer, DialogService, GuiPreferences, SharedDatabasePreferences, BooleanSupplier, AiService, StateManager, BibEntryTypesManager, FileUpdateMonitor, ClipBoardManager, TaskExecutor, JournalAbbreviationRepository, GitHandlerRegistry)",117,76,2,18.0
+jablib/src/main/java/org/jabref/logic/search/sqlbased/indexing/BibFieldsIndexer.java,setup(),70,76,3,2.0
+jablib/src/main/java/org/jabref/logic/openoffice/backend/Backend52.java,"createCitationGroup(XTextDocument, XComponentContext, List<String>, List<Optional<OOText>>, CitationType, XTextCursor, boolean, boolean)",153,75,14,16.0

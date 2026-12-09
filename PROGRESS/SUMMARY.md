@@ -7,6 +7,44 @@
 
 ---
 
+## Re-run with sourced methods (2026-12-09) — current results
+
+> Every threshold and selection rule now comes from a published study (inventory and decisions in [`METHOD_REVIEW.md`](./METHOD_REVIEW.md)). **Where this section and the older sections below disagree, this section is current**; Stage 3 and the report are being rewritten on these numbers.
+
+**Stage 1 (Tasks 1.1, 1.2)** — `stage1/summarize_sourced_metrics.py` → `stage1_sourced_summary.json`; 17,127 methods, 207,739 LOC of production code.
+
+| Threshold (Alves et al. 2010, 70 / 80 / 90%) | Above it | Share of the code |
+| :--- | :--- | :--- |
+| Cyclomatic complexity per method > 6 / 8 / 14 | 704 / 406 / 137 methods | 13.6 / 9.6 / 4.8% (benchmark: 30 / 20 / 10%) |
+| Method size > 30 / 44 / 74 LOC | 772 / 344 / 92 methods | 19.1 / 11.6 / 5.0% |
+| File fan-in > 10 / 22 / 56 | 228 / 107 / 40 files | — |
+
+- CBO (primary class): median 7, P90 19, max 104; DIT: median 1, P90 2, 34 files with DIT ≥ 4 (no published thresholds; reported as distributions).
+- Smells: **God Class 108** (PMD), **Long Method 92** methods in 77 files (> 74 LOC), **duplication 7.32%** of the code in identical blocks of ≥ 6 lines (6.04% without package/import lines), **Shotgun Surgery 0, Feature Envy 0** by HIST (support ≥ 0.8% of 1,254 commits, confidence ≥ 0.70; also 0 at the lowest support HIST tested). The old derived detectors (15 Shotgun Surgery files, 7 Feature Envy methods) are retired.
+
+**Task 2.1 hotspots** (Tornhill; 18 rankings = 3 complexity measures × 3 quantiles × 2 windows; median rank):
+
+| Position | File | Median rank | Best–worst | In top 5 of 18 | Commits 24m / 12m |
+| :---: | :--- | :---: | :---: | :---: | :---: |
+| 1 | `JabRefCliPreferences` | 1 | 1–1 | 18 | 119 / 79 |
+| 2 | `JabRefGuiPreferences` | 2 | 2–2 | 18 | 69 / 52 |
+| 3 | `JabRefGUI` | 3.5 | 3–4 | 18 | 68 / 41 |
+| 3 | `LibraryTab` | 3.5 | 3–4 | 18 | 65 / 47 |
+| 5 | `JabRefFrame` | 5.5 | 5–6 | 9 | 63 / 35 |
+| 5 | `CitationRelationsTab` | 5.5 | 5–7 | 9 | 53 / 38 |
+
+The top 4 are the same in all 18 rankings; `JabRefFrame` (24-month window) and `CitationRelationsTab` (12-month window) tie for fifth. Change from M1: `JabRefGUI` enters; the old top 5 all stay within the top 6.
+
+**Task 2.2 logical coupling** — unchanged: 24,979 → 303 → 50 → 26 → 21 → **10 hidden pairs**, 6 of them in the Git integration.
+
+**Task 2.3 knowledge loss** (DOA authorship and truck factor, Avelino et al. 2016; left = last commit ≥ 1 year before the newest, Avelino et al. 2019; bot commits excluded, bulk commits kept):
+- File funnel: 2,291 production files → 56 complex (a method with cyclomatic complexity > 20) → 5 core (fan-in > 22) → 1 with one author (`NativeDesktop`, Oliver Kopp, active) → **0 whose author has left**. No complex core component is at risk.
+- System truck factor **9**; 187 of 361 packages have truck factor 1, **42 of them with a developer who has left**. Most changed in 24 months: `gui.walkthrough` (Yubo Cao, left 2025-10, 22 commits), `gui.preferences.keybindings` (Tobias Boceck, 2017, 18), `gui.welcome.components` (Yubo Cao, 16), `logic.citation` (Alexandre Crémieux, 2025-06, 15), `gui.documentviewer` (Tobias Diez, 2023, 14), `logic.openoffice.action` (antalk2, 2022, 13), `gui.autocompleter` (Tobias Diez, 12). `jabls` drops out (its author Philip is active).
+
+**Bridge to Stage 3** (`stage2_stage3_candidates.csv`, 13 areas × 5 signals): Preferences subsystem 5/5; **OpenOffice integration 4/5** (new: 140 files, 108 commits in 24 months, 13 God Classes, 58 files whose only author has left, 4 truck-factor-1 packages of antalk2); LibraryTab, JabRefFrame, Citation relations tab, Git integration, Guided walkthrough 3/5. The duplication signal fires for 12 of 13 areas and does not discriminate.
+
+---
+
 ## Stage 1: Data Collection Summary
 
 **Analyzed Scope:** `JabRef/jabref` (`main` at `454ee66398`), focusing static metrics & smell scans on production Java sources (`*/src/main/java`) while capturing full-repo size (`scc`) and 24-month Git history (`PyDriller`).

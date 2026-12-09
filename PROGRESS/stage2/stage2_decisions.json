@@ -1,15 +1,21 @@
 {
   "baseline_commit": "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b",
   "params": {
-    "hotspot_weights": {
-      "cog": 0.5,
-      "sloc": 0.3,
-      "cbo": 0.2
-    },
-    "quadrant_percentile": 0.9,
-    "robust_top_n": 10,
-    "robust_min_methods": 5,
-    "package_min_files": 3,
+    "hotspot_measures": [
+      "cyclomatic_sum",
+      "cognitive_sum",
+      "loc"
+    ],
+    "hotspot_quantiles": [
+      0.7,
+      0.8,
+      0.9
+    ],
+    "hotspot_windows": [
+      "commits_12m",
+      "commits_24m"
+    ],
+    "hotspot_top_n": 5,
     "bulk_commit_max_java_files": 30,
     "coupling_min_shared": 5,
     "coupling_min_confidence": 0.7,
@@ -28,196 +34,247 @@
       0.8,
       0.9
     ],
-    "kl_min_sloc": 100,
-    "kl_complex_percentile": 0.75,
-    "kl_min_owner_share": 0.8,
-    "kl_inactive_days": 182,
-    "kl_core_fanin_percentile": 0.9,
-    "component_min_files": 3,
-    "component_min_sloc": 300,
-    "component_min_changes": 10
+    "kl_complex_mccabe_gt": 20,
+    "kl_core_fanin_gt": 22,
+    "long_method_loc_gt": 74
   },
   "task_2_1": {
     "population_files": 2291,
-    "quadrant_thresholds": {
-      "commits_24m_p90": 9.0,
-      "cognitive_sum_p90": 29.0
-    },
-    "quadrant_counts": {
-      "Stable & simple": 1889,
-      "Churn without complexity": 166,
-      "Latent debt": 120,
-      "Hotspot": 116
-    },
-    "methods": {
-      "M1": "Composite (0.5 Cog + 0.3 SLOC + 0.2 CBO) x commits 24m  [primary]",
-      "M2": "Equal weights (1/3 each) x commits 24m",
-      "M3": "Composite x commits 12m (recency)",
-      "M4": "Cognitive Complexity x commits 24m (raw product)",
-      "M5": "SLOC x commits 24m (Tornhill-style)",
-      "M6": "Percentile(Cognitive) x percentile(commits 24m)"
-    },
+    "rankings": 18,
+    "variants": [
+      {
+        "ranking": "rank_cyclomatic_sum_q70_12m",
+        "measure": "cyclomatic_sum",
+        "quantile": 0.7,
+        "threshold": 14.0,
+        "window": "commits_12m",
+        "complex_files": 643,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_cyclomatic_sum_q70_24m",
+        "measure": "cyclomatic_sum",
+        "quantile": 0.7,
+        "threshold": 14.0,
+        "window": "commits_24m",
+        "complex_files": 643,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_cyclomatic_sum_q80_12m",
+        "measure": "cyclomatic_sum",
+        "quantile": 0.8,
+        "threshold": 20.0,
+        "window": "commits_12m",
+        "complex_files": 438,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_cyclomatic_sum_q80_24m",
+        "measure": "cyclomatic_sum",
+        "quantile": 0.8,
+        "threshold": 20.0,
+        "window": "commits_24m",
+        "complex_files": 438,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_cyclomatic_sum_q90_12m",
+        "measure": "cyclomatic_sum",
+        "quantile": 0.9,
+        "threshold": 35.0,
+        "window": "commits_12m",
+        "complex_files": 218,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_cyclomatic_sum_q90_24m",
+        "measure": "cyclomatic_sum",
+        "quantile": 0.9,
+        "threshold": 35.0,
+        "window": "commits_24m",
+        "complex_files": 218,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_cognitive_sum_q70_12m",
+        "measure": "cognitive_sum",
+        "quantile": 0.7,
+        "threshold": 8.0,
+        "window": "commits_12m",
+        "complex_files": 644,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_cognitive_sum_q70_24m",
+        "measure": "cognitive_sum",
+        "quantile": 0.7,
+        "threshold": 8.0,
+        "window": "commits_24m",
+        "complex_files": 644,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_cognitive_sum_q80_12m",
+        "measure": "cognitive_sum",
+        "quantile": 0.8,
+        "threshold": 14.0,
+        "window": "commits_12m",
+        "complex_files": 445,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_cognitive_sum_q80_24m",
+        "measure": "cognitive_sum",
+        "quantile": 0.8,
+        "threshold": 14.0,
+        "window": "commits_24m",
+        "complex_files": 445,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_cognitive_sum_q90_12m",
+        "measure": "cognitive_sum",
+        "quantile": 0.9,
+        "threshold": 29.0,
+        "window": "commits_12m",
+        "complex_files": 225,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_cognitive_sum_q90_24m",
+        "measure": "cognitive_sum",
+        "quantile": 0.9,
+        "threshold": 29.0,
+        "window": "commits_24m",
+        "complex_files": 225,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_loc_q70_12m",
+        "measure": "loc",
+        "quantile": 0.7,
+        "threshold": 88.0,
+        "window": "commits_12m",
+        "complex_files": 683,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_loc_q70_24m",
+        "measure": "loc",
+        "quantile": 0.7,
+        "threshold": 88.0,
+        "window": "commits_24m",
+        "complex_files": 683,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_loc_q80_12m",
+        "measure": "loc",
+        "quantile": 0.8,
+        "threshold": 127.0,
+        "window": "commits_12m",
+        "complex_files": 456,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_loc_q80_24m",
+        "measure": "loc",
+        "quantile": 0.8,
+        "threshold": 127.0,
+        "window": "commits_24m",
+        "complex_files": 456,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      },
+      {
+        "ranking": "rank_loc_q90_12m",
+        "measure": "loc",
+        "quantile": 0.9,
+        "threshold": 203.0,
+        "window": "commits_12m",
+        "complex_files": 227,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab"
+      },
+      {
+        "ranking": "rank_loc_q90_24m",
+        "measure": "loc",
+        "quantile": 0.9,
+        "threshold": 203.0,
+        "window": "commits_24m",
+        "complex_files": 227,
+        "top5": "JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame"
+      }
+    ],
+    "top5_rule": "best median rank over the 18 rankings; files tied at the cut-off are all reported",
     "top5": [
       {
-        "rank": 1,
+        "position": 1,
         "file": "jablib/src/main/java/org/jabref/logic/preferences/JabRefCliPreferences.java",
-        "score": 93.29,
-        "methods_in_top5": 6,
-        "methods_in_top10": 6,
         "median_rank": 1.0,
-        "robust": true,
-        "quadrant": "Hotspot"
+        "best_rank": 1.0,
+        "worst_rank": 1.0,
+        "rankings_in_top5": 18,
+        "rankings_in_top10": 18,
+        "commits_24m": 119,
+        "commits_12m": 79
       },
       {
-        "rank": 2,
-        "file": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
-        "score": 76.24,
-        "methods_in_top5": 6,
-        "methods_in_top10": 6,
-        "median_rank": 2.0,
-        "robust": true,
-        "quadrant": "Hotspot"
-      },
-      {
-        "rank": 3,
+        "position": 2,
         "file": "jabgui/src/main/java/org/jabref/gui/preferences/JabRefGuiPreferences.java",
-        "score": 73.0,
-        "methods_in_top5": 5,
-        "methods_in_top10": 6,
+        "median_rank": 2.0,
+        "best_rank": 2.0,
+        "worst_rank": 2.0,
+        "rankings_in_top5": 18,
+        "rankings_in_top10": 18,
+        "commits_24m": 69,
+        "commits_12m": 52
+      },
+      {
+        "position": 3,
+        "file": "jabgui/src/main/java/org/jabref/gui/JabRefGUI.java",
         "median_rank": 3.5,
-        "robust": true,
-        "quadrant": "Hotspot"
+        "best_rank": 3.0,
+        "worst_rank": 4.0,
+        "rankings_in_top5": 18,
+        "rankings_in_top10": 18,
+        "commits_24m": 68,
+        "commits_12m": 41
       },
       {
-        "rank": 4,
+        "position": 3,
+        "file": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
+        "median_rank": 3.5,
+        "best_rank": 3.0,
+        "worst_rank": 4.0,
+        "rankings_in_top5": 18,
+        "rankings_in_top10": 18,
+        "commits_24m": 65,
+        "commits_12m": 47
+      },
+      {
+        "position": 5,
         "file": "jabgui/src/main/java/org/jabref/gui/frame/JabRefFrame.java",
-        "score": 72.14,
-        "methods_in_top5": 4,
-        "methods_in_top10": 6,
-        "median_rank": 4.5,
-        "robust": true,
-        "quadrant": "Hotspot"
+        "median_rank": 5.5,
+        "best_rank": 5.0,
+        "worst_rank": 6.0,
+        "rankings_in_top5": 9,
+        "rankings_in_top10": 18,
+        "commits_24m": 63,
+        "commits_12m": 35
       },
       {
-        "rank": 5,
+        "position": 5,
         "file": "jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java",
-        "score": 68.01,
-        "methods_in_top5": 4,
-        "methods_in_top10": 5,
-        "median_rank": 5.0,
-        "robust": true,
-        "quadrant": "Hotspot"
+        "median_rank": 5.5,
+        "best_rank": 5.0,
+        "worst_rank": 7.0,
+        "rankings_in_top5": 9,
+        "rankings_in_top10": 18,
+        "commits_24m": 53,
+        "commits_12m": 38
       }
     ],
-    "latent_debt_top": [
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/layout/format/RTFChars.java",
-        "pmd_cog_sum": 210.0,
-        "commits_24m": 6
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/layout/LayoutEntry.java",
-        "pmd_cog_sum": 174.0,
-        "commits_24m": 7
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/bst/util/BstNameFormatter.java",
-        "pmd_cog_sum": 174.0,
-        "commits_24m": 5
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/PicaXmlParser.java",
-        "pmd_cog_sum": 166.0,
-        "commits_24m": 5
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/BiblioscapeImporter.java",
-        "pmd_cog_sum": 157.0,
-        "commits_24m": 6
-      }
-    ],
-    "top_packages": [
-      {
-        "package": "org.jabref.logic.importer.fetcher",
-        "files": 63,
-        "sloc": 8840,
-        "cog_sum": 1207.0,
-        "distinct_commits_24m": 101,
-        "package_score": 98.3
-      },
-      {
-        "package": "org.jabref.logic.importer.fileformat",
-        "files": 26,
-        "sloc": 8817,
-        "cog_sum": 3032.0,
-        "distinct_commits_24m": 72,
-        "package_score": 94.5
-      },
-      {
-        "package": "org.jabref.gui.groups",
-        "files": 13,
-        "sloc": 3472,
-        "cog_sum": 563.0,
-        "distinct_commits_24m": 80,
-        "package_score": 93.7
-      },
-      {
-        "package": "org.jabref.gui.util",
-        "files": 45,
-        "sloc": 4099,
-        "cog_sum": 729.0,
-        "distinct_commits_24m": 77,
-        "package_score": 93.7
-      },
-      {
-        "package": "org.jabref.gui.fieldeditors",
-        "files": 44,
-        "sloc": 4126,
-        "cog_sum": 424.0,
-        "distinct_commits_24m": 86,
-        "package_score": 92.5
-      },
-      {
-        "package": "org.jabref.gui.entryeditor",
-        "files": 24,
-        "sloc": 3528,
-        "cog_sum": 366.0,
-        "distinct_commits_24m": 91,
-        "package_score": 92.5
-      },
-      {
-        "package": "org.jabref.gui.externalfiles",
-        "files": 25,
-        "sloc": 3251,
-        "cog_sum": 427.0,
-        "distinct_commits_24m": 84,
-        "package_score": 92.5
-      },
-      {
-        "package": "org.jabref.logic.exporter",
-        "files": 30,
-        "sloc": 4590,
-        "cog_sum": 552.0,
-        "distinct_commits_24m": 67,
-        "package_score": 91.4
-      },
-      {
-        "package": "org.jabref.gui.openoffice",
-        "files": 18,
-        "sloc": 3351,
-        "cog_sum": 465.0,
-        "distinct_commits_24m": 67,
-        "package_score": 91.0
-      },
-      {
-        "package": "org.jabref.logic.importer",
-        "files": 37,
-        "sloc": 2312,
-        "cog_sum": 306.0,
-        "distinct_commits_24m": 90,
-        "package_score": 90.4
-      }
-    ]
+    "tie_at_cutoff": true
   },
   "task_2_2": {
     "funnel": [
@@ -420,6 +477,10 @@
         "GitStatusChecker"
       ],
       [
+        "OcrMyPdfEngine",
+        "OcrTabViewModel"
+      ],
+      [
         "BibLatexFormatter",
         "CAYWResource"
       ],
@@ -430,10 +491,6 @@
       [
         "BSTReferenceMarkManager",
         "OOBibBase"
-      ],
-      [
-        "OcrMyPdfEngine",
-        "OcrTabViewModel"
       ]
     ],
     "indirect_link_counts": {
@@ -443,14 +500,11 @@
     "cross_module_hidden_pairs": 6
   },
   "task_2_3": {
-    "thresholds": {
-      "min_sloc": 100,
-      "cognitive_sum_p75": 10.0,
-      "cbo_p75": 11.0,
-      "owner_share": 0.8,
-      "inactive_days": 182,
-      "core_static_fan_in_p90": 10.0,
-      "component_cognitive_sum_p75": 200.0
+    "rules": {
+      "complex": "a method with cyclomatic complexity > 20",
+      "core": "static fan-in > 22",
+      "bus_factor": "number of DOA authors",
+      "left": "last commit on or before 2025-11-18"
     },
     "funnel": [
       {
@@ -458,248 +512,272 @@
         "files": 2291
       },
       {
-        "step": "Substantial: SLOC >= 100",
-        "files": 604
+        "step": "Complex: a method with cyclomatic complexity > 20",
+        "files": 56
       },
       {
-        "step": "Complex: Cognitive >= 10 or CBO >= 11 (P75)",
-        "files": 558
+        "step": "Core: more than 22 files depend on it",
+        "files": 5
       },
       {
-        "step": "Concentrated: 24m main author >= 80% of non-bulk commits",
-        "files": 146
+        "step": "Bus Factor 1: one author",
+        "files": 1
       },
       {
-        "step": "Confirmed: same owner >= 80% of whole history",
-        "files": 63
-      },
-      {
-        "step": "Owner inactive for > 6 months",
-        "files": 9
+        "step": "That author has left",
+        "files": 0
       }
     ],
-    "bulk_filter_comparison_with_vs_without": {
-      "concentrated_24m": [
-        49,
-        146
-      ],
-      "confirmed_all_time": [
-        39,
-        63
-      ],
-      "owner_inactive": [
-        6,
-        9
-      ],
-      "only_with_bulk": [],
-      "only_without_bulk": [
-        "BibtexTextDocumentService",
-        "CitationKeyPatternSuggestionCell",
-        "WalkthroughResolver"
-      ]
+    "complex_core_files": [
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java",
+        "max_method_mccabe": 21.0,
+        "static_fan_in": 29,
+        "authors": "Joerg Lenhard; Oliver Kopp; mortenalver; Oscar Gustafsson",
+        "n_authors": 4,
+        "all_authors_left": false
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/entry/BibEntry.java",
+        "max_method_mccabe": 80.0,
+        "static_fan_in": 634,
+        "authors": "Oliver Kopp; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": false
+      },
+      {
+        "file_path": "jabgui/src/main/java/org/jabref/gui/desktop/os/NativeDesktop.java",
+        "max_method_mccabe": 22.0,
+        "static_fan_in": 56,
+        "authors": "Oliver Kopp",
+        "n_authors": 1,
+        "all_authors_left": false
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/entry/Month.java",
+        "max_method_mccabe": 26.0,
+        "static_fan_in": 23,
+        "authors": "Oliver Kopp; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": false
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/entry/Author.java",
+        "max_method_mccabe": 24.0,
+        "static_fan_in": 33,
+        "authors": "Oliver Kopp; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": false
+      }
+    ],
+    "other_views": {
+      "complex_bus_factor_1_left": 11,
+      "core_bus_factor_1_left": 33,
+      "bus_factor_1_left": 659
     },
-    "files_with_ownership_from_all_commits": 855,
-    "strict_bus_factor_1_in_funnel": 138,
-    "core_files_at_confirmed_step": 1,
-    "inactive_owner_files": [
+    "system_truck_factor": 9,
+    "system_tf_developers": "Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Ruslan; Oscar Gustafsson; mortenalver; Simon Harrer; Houssem Nasri; antalk2",
+    "packages": 361,
+    "packages_truck_factor_1": 187,
+    "packages_truck_factor_1_developer_left": 42,
+    "packages_left_changed_in_24m": 42,
+    "packages_left_top": [
       {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/commonfxcontrols/CitationKeyPatternSuggestionCell.java",
-        "scc_sloc": 157,
-        "pmd_cog_sum": 25.0,
-        "ck_primary_cbo": 3.0,
-        "nb_owner_24m": "Priyanshu gupta",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 1
-      },
-      {
-        "file_path": "jabls/src/main/java/org/jabref/languageserver/BibtexTextDocumentService.java",
-        "scc_sloc": 107,
-        "pmd_cog_sum": 5.0,
-        "ck_primary_cbo": 23.0,
-        "nb_owner_24m": "Philip",
-        "nb_owner_share_24m": 0.8,
-        "all_time_top_share": 0.8,
-        "static_fan_in": 1
-      },
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/walkthrough/utils/WalkthroughResolver.java",
-        "scc_sloc": 165,
-        "pmd_cog_sum": 25.0,
-        "ck_primary_cbo": 17.0,
-        "nb_owner_24m": "Yubo Cao",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 1
-      },
-      {
-        "file_path": "jabls/src/main/java/org/jabref/languageserver/util/definition/DefinitionProvider.java",
-        "scc_sloc": 118,
-        "pmd_cog_sum": 32.0,
-        "ck_primary_cbo": 12.0,
-        "nb_owner_24m": "Philip",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 5
-      },
-      {
-        "file_path": "jabls/src/main/java/org/jabref/languageserver/util/LspDiagnosticHandler.java",
-        "scc_sloc": 103,
-        "pmd_cog_sum": 5.0,
-        "ck_primary_cbo": 15.0,
-        "nb_owner_24m": "Philip",
-        "nb_owner_share_24m": 0.8,
-        "all_time_top_share": 0.8,
-        "static_fan_in": 3
-      },
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/step/TooltipStep.java",
-        "scc_sloc": 180,
-        "pmd_cog_sum": 3.0,
-        "ck_primary_cbo": 14.0,
-        "nb_owner_24m": "Yubo Cao",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 6
-      },
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/sideeffect/SideEffectExecutor.java",
-        "scc_sloc": 120,
-        "pmd_cog_sum": 18.0,
-        "ck_primary_cbo": 11.0,
-        "nb_owner_24m": "Yubo Cao",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 2
-      },
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/fieldeditors/contextmenu/MoveFileSubmenuFactory.java",
-        "scc_sloc": 135,
-        "pmd_cog_sum": 13.0,
-        "ck_primary_cbo": 12.0,
-        "nb_owner_24m": "Ganesh",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 2
-      },
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/welcome/quicksettings/viewmodel/OnlineServicesDialogViewModel.java",
-        "scc_sloc": 100,
-        "pmd_cog_sum": 3.0,
-        "ck_primary_cbo": 11.0,
-        "nb_owner_24m": "Yubo Cao",
-        "nb_owner_share_24m": 1.0,
-        "all_time_top_share": 1.0,
-        "static_fan_in": 1
-      }
-    ],
-    "confirmed_core_files": [
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/entryeditor/EntryEditorTabModel.java",
-        "scc_sloc": 149,
-        "pmd_cog_sum": 13.0,
-        "static_fan_in": 19,
-        "all_time_top_author": "Oliver Kopp",
-        "all_time_top_share": 1.0
-      }
-    ],
-    "components_evaluated": 110,
-    "components_bus_factor_1": 28,
-    "components_bus_factor_1_inactive_owner": [
-      {
-        "package": "org.jabref.gui.walkthrough.declarative",
-        "files": 4,
-        "sloc": 477,
-        "cog_sum": 120,
-        "top_author": "Yubo Cao",
-        "top_author_share": 0.5
-      },
-      {
-        "package": "org.jabref.languageserver.util",
+        "package": "org.jabref.gui.walkthrough",
         "files": 7,
-        "sloc": 472,
-        "cog_sum": 56,
-        "top_author": "Philip",
-        "top_author_share": 0.87
+        "tf_developers": "Yubo Cao",
+        "last_commit": "2025-10-20",
+        "commits_24m": 22,
+        "complex_files": 0.0,
+        "core_files": 0.0
       },
       {
-        "package": "org.jabref.http.server.cayw.gui",
-        "files": 7,
-        "sloc": 374,
-        "cog_sum": 36,
-        "top_author": "Philip",
-        "top_author_share": 0.526
-      },
-      {
-        "package": "org.jabref.languageserver",
-        "files": 5,
-        "sloc": 414,
-        "cog_sum": 25,
-        "top_author": "Philip",
-        "top_author_share": 0.731
-      },
-      {
-        "package": "org.jabref.gui.welcome.quicksettings",
-        "files": 6,
-        "sloc": 334,
-        "cog_sum": 20,
-        "top_author": "Yubo Cao",
-        "top_author_share": 0.9
+        "package": "org.jabref.gui.preferences.keybindings",
+        "files": 3,
+        "tf_developers": "Tobias Boceck",
+        "last_commit": "2017-04-11",
+        "commits_24m": 18,
+        "complex_files": 0.0,
+        "core_files": 0.0
       },
       {
         "package": "org.jabref.gui.welcome.components",
         "files": 4,
-        "sloc": 369,
-        "cog_sum": 15,
-        "top_author": "Yubo Cao",
-        "top_author_share": 0.5
+        "tf_developers": "Yubo Cao",
+        "last_commit": "2025-10-20",
+        "commits_24m": 16,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.logic.citation",
+        "files": 1,
+        "tf_developers": "Alexandre Cr\u00e9mieux",
+        "last_commit": "2025-06-07",
+        "commits_24m": 15,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.gui.walkthrough.declarative",
+        "files": 4,
+        "tf_developers": "Yubo Cao",
+        "last_commit": "2025-10-20",
+        "commits_24m": 14,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.gui.documentviewer",
+        "files": 5,
+        "tf_developers": "Tobias Diez",
+        "last_commit": "2023-01-11",
+        "commits_24m": 14,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.logic.openoffice.action",
+        "files": 7,
+        "tf_developers": "antalk2",
+        "last_commit": "2022-03-11",
+        "commits_24m": 13,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.gui.autocompleter",
+        "files": 18,
+        "tf_developers": "Tobias Diez",
+        "last_commit": "2023-01-11",
+        "commits_24m": 12,
+        "complex_files": 0.0,
+        "core_files": 1.0
+      },
+      {
+        "package": "org.jabref.gui.welcome.quicksettings.viewmodel",
+        "files": 6,
+        "tf_developers": "Yubo Cao",
+        "last_commit": "2025-10-20",
+        "commits_24m": 12,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.gui.texparser",
+        "files": 7,
+        "tf_developers": "David M\u00e9ndez",
+        "last_commit": "2019-10-31",
+        "commits_24m": 12,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.model.search.query",
+        "files": 8,
+        "tf_developers": "Loay Ghreeb",
+        "last_commit": "2025-01-17",
+        "commits_24m": 10,
+        "complex_files": 0.0,
+        "core_files": 2.0
+      },
+      {
+        "package": "org.jabref.logic.citation.repository",
+        "files": 6,
+        "tf_developers": "Alexandre Cr\u00e9mieux",
+        "last_commit": "2025-06-07",
+        "commits_24m": 10,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.model.openoffice.uno",
+        "files": 20,
+        "tf_developers": "antalk2",
+        "last_commit": "2022-03-11",
+        "commits_24m": 9,
+        "complex_files": 0.0,
+        "core_files": 2.0
+      },
+      {
+        "package": "org.jabref.model.openoffice.style",
+        "files": 20,
+        "tf_developers": "antalk2",
+        "last_commit": "2022-03-11",
+        "commits_24m": 9,
+        "complex_files": 0.0,
+        "core_files": 0.0
+      },
+      {
+        "package": "org.jabref.gui.welcome.quicksettings",
+        "files": 6,
+        "tf_developers": "Yubo Cao",
+        "last_commit": "2025-10-20",
+        "commits_24m": 8,
+        "complex_files": 0.0,
+        "core_files": 0.0
       }
     ],
-    "complex_components_bus_factor_1": [
+    "modules": [
       {
-        "package": "org.jabref.gui.openoffice",
+        "name": "build-support",
+        "files": 3,
+        "truck_factor": 2,
+        "tf_developers": "Oliver Kopp; Subhramit Basu Bhowmick"
+      },
+      {
+        "name": "jabgui",
+        "files": 891,
+        "truck_factor": 5,
+        "tf_developers": "Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Houssem Nasri; Yubo Cao"
+      },
+      {
+        "name": "jabkit",
+        "files": 35,
+        "truck_factor": 2,
+        "tf_developers": "Oliver Kopp; Carl Christian Snethlage"
+      },
+      {
+        "name": "jablib",
+        "files": 1275,
+        "truck_factor": 8,
+        "tf_developers": "Oliver Kopp; Tobias Diez; Ruslan; Oscar Gustafsson; mortenalver; antalk2; Simon Harrer; Carl Christian Snethlage"
+      },
+      {
+        "name": "jablib-examples",
+        "files": 1,
+        "truck_factor": 1,
+        "tf_developers": "Oliver Kopp"
+      },
+      {
+        "name": "jabls",
         "files": 18,
-        "sloc": 3351,
-        "cog_sum": 465,
-        "top_author": "Subhramit Basu Bhowmick",
-        "top_author_share": 0.538,
-        "top_author_active_6m": true
+        "truck_factor": 1,
+        "tf_developers": "Philip"
       },
       {
-        "package": "org.jabref.logic.openoffice.style",
-        "files": 14,
-        "sloc": 1988,
-        "cog_sum": 430,
-        "top_author": "Subhramit Basu Bhowmick",
-        "top_author_share": 0.684,
-        "top_author_active_6m": true
+        "name": "jabls-cli",
+        "files": 2,
+        "truck_factor": 1,
+        "tf_developers": "Philip"
       },
       {
-        "package": "org.jabref.logic.shared",
-        "files": 16,
-        "sloc": 2269,
-        "cog_sum": 358,
-        "top_author": "Oliver Kopp",
-        "top_author_share": 0.769,
-        "top_author_active_6m": true
+        "name": "jabsrv",
+        "files": 57,
+        "truck_factor": 1,
+        "tf_developers": "Oliver Kopp"
       },
       {
-        "package": "org.jabref.gui.util.component",
-        "files": 7,
-        "sloc": 1336,
-        "cog_sum": 295,
-        "top_author": "Oliver Kopp",
-        "top_author_share": 0.643,
-        "top_author_active_6m": true
+        "name": "jabsrv-cli",
+        "files": 2,
+        "truck_factor": 1,
+        "tf_developers": "Oliver Kopp"
       },
       {
-        "package": "org.jabref.logic.openoffice",
-        "files": 13,
-        "sloc": 2050,
-        "cog_sum": 201,
-        "top_author": "Hancong Zhang",
-        "top_author_share": 0.61,
-        "top_author_active_6m": true
+        "name": "test-support",
+        "files": 8,
+        "truck_factor": 2,
+        "tf_developers": "Oliver Kopp; Tobias Diez"
       }
     ]
   },
@@ -707,42 +785,40 @@
     {
       "area": "Preferences subsystem",
       "files": 100,
-      "sloc": 16451,
-      "best_hotspot_rank": 1,
-      "files_in_hotspot_quadrant": 9,
+      "loc": 16358,
+      "best_median_rank": 1.0,
+      "top5_hotspots": 2,
       "distinct_commits_24m": 253,
-      "cog_sum": 1330,
-      "max_method_cog": 39,
       "god_classes": 8,
-      "shotgun_surgery_files": 5,
+      "long_methods": 5,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 1,
-      "knowledge_loss_files": 1,
-      "inactive_owner_files": 0,
-      "duplicated_lines": 0,
+      "files_one_author_left": 12,
+      "tf1_packages_developer_left": 1,
+      "duplicated_lines": 340,
       "signal_hotspot": true,
       "signal_change_coupling": true,
       "signal_design_smell": true,
       "signal_knowledge_loss": true,
-      "signal_duplication": false,
-      "signals_hit": 4
+      "signal_duplication": true,
+      "signals_hit": 5
     },
     {
-      "area": "Citation relations tab",
-      "files": 7,
-      "sloc": 1921,
-      "best_hotspot_rank": 5,
-      "files_in_hotspot_quadrant": 2,
-      "distinct_commits_24m": 57,
-      "cog_sum": 196,
-      "max_method_cog": 22,
-      "god_classes": 3,
-      "shotgun_surgery_files": 0,
-      "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 1,
-      "inactive_owner_files": 0,
-      "duplicated_lines": 47,
-      "signal_hotspot": true,
-      "signal_change_coupling": false,
+      "area": "OpenOffice integration",
+      "files": 140,
+      "loc": 15008,
+      "best_median_rank": 14.0,
+      "top5_hotspots": 0,
+      "distinct_commits_24m": 108,
+      "god_classes": 13,
+      "long_methods": 9,
+      "hist_shotgun_surgery_files": 0,
+      "hidden_coupling_pairs": 1,
+      "files_one_author_left": 58,
+      "tf1_packages_developer_left": 4,
+      "duplicated_lines": 770,
+      "signal_hotspot": false,
+      "signal_change_coupling": true,
       "signal_design_smell": true,
       "signal_knowledge_loss": true,
       "signal_duplication": true,
@@ -751,106 +827,101 @@
     {
       "area": "LibraryTab",
       "files": 1,
-      "sloc": 1217,
-      "best_hotspot_rank": 2,
-      "files_in_hotspot_quadrant": 1,
+      "loc": 1217,
+      "best_median_rank": 3.5,
+      "top5_hotspots": 1,
       "distinct_commits_24m": 65,
-      "cog_sum": 137,
-      "max_method_cog": 23,
       "god_classes": 1,
-      "shotgun_surgery_files": 1,
+      "long_methods": 0,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 0,
-      "inactive_owner_files": 0,
-      "duplicated_lines": 0,
+      "files_one_author_left": 1,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 57,
       "signal_hotspot": true,
-      "signal_change_coupling": true,
+      "signal_change_coupling": false,
       "signal_design_smell": true,
       "signal_knowledge_loss": false,
-      "signal_duplication": false,
+      "signal_duplication": true,
       "signals_hit": 3
     },
     {
-      "area": "External file import (ImportHandler)",
-      "files": 1,
-      "sloc": 738,
-      "best_hotspot_rank": 6,
-      "files_in_hotspot_quadrant": 1,
-      "distinct_commits_24m": 43,
-      "cog_sum": 205,
-      "max_method_cog": 72,
+      "area": "Main window (JabRefFrame)",
+      "files": 2,
+      "loc": 1307,
+      "best_median_rank": 5.5,
+      "top5_hotspots": 1,
+      "distinct_commits_24m": 76,
       "god_classes": 1,
-      "shotgun_surgery_files": 1,
+      "long_methods": 2,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 0,
-      "inactive_owner_files": 0,
-      "duplicated_lines": 0,
+      "files_one_author_left": 1,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 65,
       "signal_hotspot": true,
-      "signal_change_coupling": true,
+      "signal_change_coupling": false,
       "signal_design_smell": true,
       "signal_knowledge_loss": false,
-      "signal_duplication": false,
+      "signal_duplication": true,
       "signals_hit": 3
     },
     {
-      "area": "Legacy import parsers",
-      "files": 5,
-      "sloc": 3914,
-      "best_hotspot_rank": 8,
-      "files_in_hotspot_quadrant": 5,
-      "distinct_commits_24m": 54,
-      "cog_sum": 1760,
-      "max_method_cog": 304,
-      "god_classes": 5,
-      "shotgun_surgery_files": 1,
+      "area": "Citation relations tab",
+      "files": 7,
+      "loc": 1921,
+      "best_median_rank": 5.5,
+      "top5_hotspots": 1,
+      "distinct_commits_24m": 57,
+      "god_classes": 3,
+      "long_methods": 2,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 0,
-      "inactive_owner_files": 0,
-      "duplicated_lines": 0,
+      "files_one_author_left": 1,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 118,
       "signal_hotspot": true,
-      "signal_change_coupling": true,
+      "signal_change_coupling": false,
       "signal_design_smell": true,
       "signal_knowledge_loss": false,
-      "signal_duplication": false,
+      "signal_duplication": true,
       "signals_hit": 3
     },
     {
       "area": "Git integration",
       "files": 61,
-      "sloc": 4459,
-      "best_hotspot_rank": 43,
-      "files_in_hotspot_quadrant": 1,
+      "loc": 4459,
+      "best_median_rank": 50.5,
+      "top5_hotspots": 0,
       "distinct_commits_24m": 51,
-      "cog_sum": 444,
-      "max_method_cog": 22,
       "god_classes": 1,
-      "shotgun_surgery_files": 0,
+      "long_methods": 1,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 6,
-      "knowledge_loss_files": 2,
-      "inactive_owner_files": 0,
-      "duplicated_lines": 0,
+      "files_one_author_left": 0,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 90,
       "signal_hotspot": false,
       "signal_change_coupling": true,
       "signal_design_smell": true,
-      "signal_knowledge_loss": true,
-      "signal_duplication": false,
+      "signal_knowledge_loss": false,
+      "signal_duplication": true,
       "signals_hit": 3
     },
     {
       "area": "Guided walkthrough",
       "files": 42,
-      "sloc": 3968,
-      "best_hotspot_rank": 141,
-      "files_in_hotspot_quadrant": 0,
+      "loc": 3968,
+      "best_median_rank": 209.0,
+      "top5_hotspots": 0,
       "distinct_commits_24m": 33,
-      "cog_sum": 455,
-      "max_method_cog": 25,
       "god_classes": 0,
-      "shotgun_surgery_files": 0,
+      "long_methods": 3,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 5,
-      "inactive_owner_files": 3,
-      "duplicated_lines": 326,
+      "files_one_author_left": 38,
+      "tf1_packages_developer_left": 8,
+      "duplicated_lines": 493,
       "signal_hotspot": false,
       "signal_change_coupling": false,
       "signal_design_smell": true,
@@ -859,19 +930,18 @@
       "signals_hit": 3
     },
     {
-      "area": "Main window (JabRefFrame)",
-      "files": 2,
-      "sloc": 1307,
-      "best_hotspot_rank": 4,
-      "files_in_hotspot_quadrant": 2,
-      "distinct_commits_24m": 76,
-      "cog_sum": 182,
-      "max_method_cog": 23,
-      "god_classes": 1,
-      "shotgun_surgery_files": 0,
+      "area": "Application start (JabRefGUI)",
+      "files": 1,
+      "loc": 530,
+      "best_median_rank": 3.5,
+      "top5_hotspots": 1,
+      "distinct_commits_24m": 68,
+      "god_classes": 0,
+      "long_methods": 1,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 0,
-      "inactive_owner_files": 0,
+      "files_one_author_left": 0,
+      "tf1_packages_developer_left": 0,
       "duplicated_lines": 0,
       "signal_hotspot": true,
       "signal_change_coupling": false,
@@ -881,25 +951,108 @@
       "signals_hit": 2
     },
     {
-      "area": "Language server (jabls)",
-      "files": 18,
-      "sloc": 1201,
-      "best_hotspot_rank": 309,
-      "files_in_hotspot_quadrant": 0,
-      "distinct_commits_24m": 23,
-      "cog_sum": 144,
-      "max_method_cog": 24,
-      "god_classes": 0,
-      "shotgun_surgery_files": 0,
+      "area": "External file import (ImportHandler)",
+      "files": 1,
+      "loc": 738,
+      "best_median_rank": 8.0,
+      "top5_hotspots": 0,
+      "distinct_commits_24m": 43,
+      "god_classes": 1,
+      "long_methods": 2,
+      "hist_shotgun_surgery_files": 0,
       "hidden_coupling_pairs": 0,
-      "knowledge_loss_files": 3,
-      "inactive_owner_files": 3,
-      "duplicated_lines": 0,
+      "files_one_author_left": 0,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 6,
+      "signal_hotspot": false,
+      "signal_change_coupling": false,
+      "signal_design_smell": true,
+      "signal_knowledge_loss": false,
+      "signal_duplication": true,
+      "signals_hit": 2
+    },
+    {
+      "area": "Welcome tab",
+      "files": 18,
+      "loc": 1617,
+      "best_median_rank": 18.5,
+      "top5_hotspots": 0,
+      "distinct_commits_24m": 48,
+      "god_classes": 0,
+      "long_methods": 0,
+      "hist_shotgun_surgery_files": 0,
+      "hidden_coupling_pairs": 0,
+      "files_one_author_left": 15,
+      "tf1_packages_developer_left": 3,
+      "duplicated_lines": 154,
       "signal_hotspot": false,
       "signal_change_coupling": false,
       "signal_design_smell": false,
       "signal_knowledge_loss": true,
-      "signal_duplication": false,
+      "signal_duplication": true,
+      "signals_hit": 2
+    },
+    {
+      "area": "Legacy import parsers",
+      "files": 5,
+      "loc": 3914,
+      "best_median_rank": 20.0,
+      "top5_hotspots": 0,
+      "distinct_commits_24m": 54,
+      "god_classes": 5,
+      "long_methods": 4,
+      "hist_shotgun_surgery_files": 0,
+      "hidden_coupling_pairs": 0,
+      "files_one_author_left": 1,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 358,
+      "signal_hotspot": false,
+      "signal_change_coupling": false,
+      "signal_design_smell": true,
+      "signal_knowledge_loss": false,
+      "signal_duplication": true,
+      "signals_hit": 2
+    },
+    {
+      "area": "Auto-completion",
+      "files": 18,
+      "loc": 598,
+      "best_median_rank": Infinity,
+      "top5_hotspots": 0,
+      "distinct_commits_24m": 12,
+      "god_classes": 0,
+      "long_methods": 0,
+      "hist_shotgun_surgery_files": 0,
+      "hidden_coupling_pairs": 0,
+      "files_one_author_left": 15,
+      "tf1_packages_developer_left": 1,
+      "duplicated_lines": 20,
+      "signal_hotspot": false,
+      "signal_change_coupling": false,
+      "signal_design_smell": false,
+      "signal_knowledge_loss": true,
+      "signal_duplication": true,
+      "signals_hit": 2
+    },
+    {
+      "area": "Language server (jabls)",
+      "files": 18,
+      "loc": 1201,
+      "best_median_rank": 529.5,
+      "top5_hotspots": 0,
+      "distinct_commits_24m": 23,
+      "god_classes": 0,
+      "long_methods": 0,
+      "hist_shotgun_surgery_files": 0,
+      "hidden_coupling_pairs": 0,
+      "files_one_author_left": 0,
+      "tf1_packages_developer_left": 0,
+      "duplicated_lines": 12,
+      "signal_hotspot": false,
+      "signal_change_coupling": false,
+      "signal_design_smell": false,
+      "signal_knowledge_loss": false,
+      "signal_duplication": true,
       "signals_hit": 1
     }
   ]

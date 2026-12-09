@@ -146,6 +146,8 @@ Consequences for the next steps:
 - Knowledge loss: DOA widens issue #3 from the walkthrough/welcome tab to all packages whose only author has left and that are still changed (OpenOffice integration first). `jabls` and the CAYW picker drop out.
 - Rating: the SIG model gives 3/5 like the old rating, but for other reasons (complexity, unit size and tests), and only just.
 
+**Steps 2 and 4 (Stage 1 and Stage 2), done 2026-12-09.** `stage1/summarize_sourced_metrics.py` (Alves thresholds, Long Method > 74 LOC, smell counts) and a rewritten `stage2/analyze_stage2.py` (Tornhill hotspots with 18 rankings, coupling unchanged, DOA knowledge loss, Stage 3 bridge with 13 areas). Results in [`SUMMARY.md`](./SUMMARY.md), section "Re-run with sourced methods". Open for Stage 3: the choice of issue #3 (walkthrough/welcome tab vs. OpenOffice integration, which now has 4 of 5 signals), the evidence of issue #1 without Shotgun Surgery, and a pattern check for `JabRefGUI`. Charts (`charts/generate_stage2_charts.py`, `generate_visuals.py`) and the dashboard still read the old columns and are redone with the report.
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

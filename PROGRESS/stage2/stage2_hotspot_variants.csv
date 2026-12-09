@@ -1,0 +1,19 @@
+ranking,measure,quantile,threshold,window,complex_files,top5
+rank_cyclomatic_sum_q70_12m,cyclomatic_sum,0.7,14.0,commits_12m,643,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_cyclomatic_sum_q70_24m,cyclomatic_sum,0.7,14.0,commits_24m,643,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_cyclomatic_sum_q80_12m,cyclomatic_sum,0.8,20.0,commits_12m,438,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_cyclomatic_sum_q80_24m,cyclomatic_sum,0.8,20.0,commits_24m,438,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_cyclomatic_sum_q90_12m,cyclomatic_sum,0.9,35.0,commits_12m,218,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_cyclomatic_sum_q90_24m,cyclomatic_sum,0.9,35.0,commits_24m,218,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_cognitive_sum_q70_12m,cognitive_sum,0.7,8.0,commits_12m,644,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_cognitive_sum_q70_24m,cognitive_sum,0.7,8.0,commits_24m,644,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_cognitive_sum_q80_12m,cognitive_sum,0.8,14.0,commits_12m,445,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_cognitive_sum_q80_24m,cognitive_sum,0.8,14.0,commits_24m,445,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_cognitive_sum_q90_12m,cognitive_sum,0.9,29.0,commits_12m,225,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_cognitive_sum_q90_24m,cognitive_sum,0.9,29.0,commits_24m,225,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_loc_q70_12m,loc,0.7,88.0,commits_12m,683,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_loc_q70_24m,loc,0.7,88.0,commits_24m,683,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_loc_q80_12m,loc,0.8,127.0,commits_12m,456,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_loc_q80_24m,loc,0.8,127.0,commits_24m,456,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame
+rank_loc_q90_12m,loc,0.9,203.0,commits_12m,227,JabRefCliPreferences; JabRefGuiPreferences; LibraryTab; JabRefGUI; CitationRelationsTab
+rank_loc_q90_24m,loc,0.9,203.0,commits_24m,227,JabRefCliPreferences; JabRefGuiPreferences; JabRefGUI; LibraryTab; JabRefFrame

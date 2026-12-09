@@ -1,0 +1,173 @@
+{
+  "sources": {
+    "thresholds": "Alves et al. 2010",
+    "god_class": "PMD GodClass (Lanza & Marinescu 2006)",
+    "duplication": "Heitlager et al. 2007",
+    "history_smells": "Palomba et al. 2013 (HIST)"
+  },
+  "methods_with_body": 16573,
+  "production_loc": 207739,
+  "task_1_1": {
+    "cyclomatic_per_method_above": [
+      {
+        "threshold": 6,
+        "methods": 704,
+        "share_of_methods_pct": 4.2,
+        "share_of_code_pct": 13.6
+      },
+      {
+        "threshold": 8,
+        "methods": 406,
+        "share_of_methods_pct": 2.4,
+        "share_of_code_pct": 9.6
+      },
+      {
+        "threshold": 14,
+        "methods": 137,
+        "share_of_methods_pct": 0.8,
+        "share_of_code_pct": 4.8
+      }
+    ],
+    "method_size_above": [
+      {
+        "threshold": 30,
+        "methods": 772,
+        "share_of_methods_pct": 4.7,
+        "share_of_code_pct": 19.1
+      },
+      {
+        "threshold": 44,
+        "methods": 344,
+        "share_of_methods_pct": 2.1,
+        "share_of_code_pct": 11.6
+      },
+      {
+        "threshold": 74,
+        "methods": 92,
+        "share_of_methods_pct": 0.6,
+        "share_of_code_pct": 5.0
+      }
+    ],
+    "file_fan_in_above": [
+      {
+        "threshold": 10,
+        "files": 228,
+        "share_of_files_pct": 10.0
+      },
+      {
+        "threshold": 22,
+        "files": 107,
+        "share_of_files_pct": 4.7
+      },
+      {
+        "threshold": 56,
+        "files": 40,
+        "share_of_files_pct": 1.7
+      }
+    ],
+    "cbo_primary_class": {
+      "mean": 9.1,
+      "std": 9.5,
+      "min": 0.0,
+      "50%": 7.0,
+      "90%": 19.0,
+      "max": 104.0
+    },
+    "dit_primary_class": {
+      "mean": 1.4,
+      "std": 0.7,
+      "min": 1.0,
+      "50%": 1.0,
+      "90%": 2.0,
+      "max": 8.0
+    },
+    "dit_ge_4_files": 34
+  },
+  "task_1_2": {
+    "god_classes": 108,
+    "long_methods_gt_74_loc": 92,
+    "long_methods_files": 77,
+    "longest_methods": [
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/PicaXmlParser.java",
+        "unit": "parseEntry(Element)",
+        "loc": 267,
+        "mccabe": 82
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/strings/UnicodeToReadableCharMap.java",
+        "unit": "UnicodeToReadableCharMap()",
+        "loc": 248,
+        "mccabe": 1
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/RisImporter.java",
+        "unit": "importDatabase(BufferedReader)",
+        "loc": 228,
+        "mccabe": 108
+      },
+      {
+        "file_path": "jabgui/src/main/java/org/jabref/gui/preferences/ai/AiTabViewModel.java",
+        "unit": "AiTabViewModel(AiPreferences, AiPreferences, AiModelService, TaskExecutor, EmbeddingModelMetadataService)",
+        "loc": 227,
+        "mccabe": 1
+      },
+      {
+        "file_path": "jabgui/src/main/java/org/jabref/gui/util/FieldsUtil.java",
+        "unit": "getDescription(Field)",
+        "loc": 212,
+        "mccabe": 103
+      }
+    ],
+    "duplication": {
+      "source": "Heitlager, Kuipers & Visser 2007: exact blocks of >= 6 code lines, leading spaces ignored",
+      "code_lines": 207739,
+      "duplicated_lines": 15208,
+      "duplication_pct": 7.32,
+      "rating": "o",
+      "without_package_import_lines": {
+        "code_lines": 176966,
+        "duplicated_lines": 10688,
+        "duplication_pct": 6.04,
+        "rating": "o"
+      },
+      "duplicated_windows": 2355
+    },
+    "hist": {
+      "source": "Palomba et al. 2013 (HIST), thresholds of Table III",
+      "change_sets_T": 1254,
+      "bulk_commits_removed_over_30_java_files": 14,
+      "methods_changed": 9001,
+      "min_support": 0.008,
+      "min_support_count": 10.03,
+      "min_confidence": 0.7,
+      "delta": 3,
+      "beta": 0.8,
+      "rules": 9,
+      "cross_class_rules": 0,
+      "shotgun_surgery_classes": 0,
+      "shotgun_surgery_methods": 0,
+      "feature_envy_methods": 0
+    },
+    "pmd_rule_counts": {
+      "smell_LawOfDemeter": 896,
+      "smell_CyclomaticComplexity": 377,
+      "smell_CognitiveComplexity": 297,
+      "smell_TooManyMethods": 245,
+      "smell_AvoidDeeplyNestedIfStmts": 241,
+      "smell_ExcessiveImports": 204,
+      "smell_CouplingBetweenObjects": 141,
+      "smell_UnusedPrivateMethod": 109,
+      "smell_GodClass": 108,
+      "smell_NPathComplexity": 76,
+      "smell_UnusedFormalParameter": 71,
+      "smell_UnusedPrivateField": 63,
+      "smell_NcssCount": 46,
+      "smell_DataClass": 43,
+      "smell_ExcessiveParameterList": 43,
+      "smell_ExcessivePublicCount": 20,
+      "smell_TooManyFields": 18,
+      "smell_UnusedLocalVariable": 9
+    }
+  }
+}

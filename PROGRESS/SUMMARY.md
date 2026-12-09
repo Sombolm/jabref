@@ -2,6 +2,8 @@
 
 > This is the **single central readable summary** of all key metrics, findings, and conclusions across Stages 1–3 of the audit of `JabRef/jabref` (baseline commit `454ee663981cf6c51b5fc3f190fb0ed0fcdf799b` on `main`, `2026-11-18`).
 > Raw datasets, scripts, and charts are stored in `PROGRESS/stage1/`, `PROGRESS/stage2/`, `PROGRESS/stage3/`, and `PROGRESS/charts/`.
+>
+> **Final audit report:** [`PROGRESS/REPORT.md`](./REPORT.md) (overall rating **3 / 5**, three diagnostic cards, prioritised roadmap). Export it to PDF with the VS Code "Markdown PDF" extension; the stylesheet (`report/report.css`) and page set-up are already configured in `.vscode/settings.json`.
 
 ---
 
@@ -612,12 +614,14 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
 
 **Symptoms (measured).**
 
-| Feature | Prod. / test files | Owner, share of added lines | Owner active | Two largest commits, share of all added lines | After the owner left: commits by others, lines added, median lines/commit |
+| Feature | Prod. / test files¹ | Owner, share of added lines | Owner active | Two largest commits, share of all added lines | After the owner left: commits by others, lines added, median lines/commit |
 | :--- | :---: | :--- | :--- | :---: | :--- |
 | Guided walkthrough | 42 / 10 | Yubo Cao, **90%** | 2025-07-03 → 2025-08-30 | 79% | 26 commits, +715 lines, median 3.5 |
 | Welcome tab / quick settings | 18 / 3 | Yubo Cao, **78%** | → 2025-10-20 | 74% | 34 commits, +563 lines, median 7 |
-| Language server `jabls` | 20 / **2** | Philip, **95%** | 2025-08-01 → 2025-12-24 | 51% | 12 commits, **+69 lines**, median 5 |
+| Language server `jabls` | 18 / **2** | Philip, **95%** | 2025-08-01 → 2025-12-24 | 51% | 12 commits, **+69 lines**, median 5 |
 | CAYW picker GUI (`jabsrv`) | 7 / 3 | Philip, 78% | 2025-07-01 → 2025-07-11 | 82% | 6 commits, +127 lines, median 3.5 |
+
+¹ Application code only: `module-info.java` and `package-info.java` are not counted, the same rule as in Stage 1.
 
 **Static view per feature** (`rca_static_symptoms.csv`):
 
@@ -645,10 +649,15 @@ Test coverage is used only for ranking by cost and risk, so it is measured last.
    - Nobody has built up working knowledge of the feature's design, so the code is maintained but not owned.
    - **Exception:** in September 2026 several maintainers started a walkthrough improvement batch (Christoph, Carl Christian Snethlage, Oliver Kopp, Marius Hanl). This is the beginning of a hand-over for the walkthrough, but not for `jabls`.
 3. **Little encoded knowledge to fall back on (structural) [strong].**
-   - `jabls` has 2 test files for 20 production files and no developer documentation in `docs/`.
-   - The walkthrough is better off: 10 test files and a 75-line how-to (`docs/code-howtos/walkthrough.md`).
-   - Tests and docs are the only form in which an absent author's knowledge survives. (Actual test *coverage* is measured in 3.3.)
+   - `jabls` has 2 test files for 18 application code files and no developer documentation in `docs/`.
+   - The walkthrough has more: 10 test files and a 75-line how-to (`docs/code-howtos/walkthrough.md`). Its measured line coverage is still low.
+   - Measured line coverage (3.3): walkthrough 17%, welcome tab 11%, `jabls` 6%, against a `jabgui` average of 41%.
+   - Tests and docs are the only form in which an absent author's knowledge survives.
 4. **Duplication raises the entry cost (structural, walkthrough) [moderate: the clones are measured, the higher entry cost is inferred].** 326 duplicated lines (CPD), e.g. `PanelStep` / `TooltipStep` share two clones, so a newcomer has to understand and change several near-copies.
+5. **Test coverage is not tracked (process) [strong for the set-up; that it let the features in with few tests is inferred from timing].**
+   - JabRef has no coverage measurement. The JaCoCo configuration in `jablib/build.gradle.kts` is commented out, and the CI job `codecoverage` in `.github/workflows/tests-code.yml` has `if: false`.
+   - Both were switched off in the multi-project build migration (#12990, 2025-04-27) and are still off at the baseline, 19 months later.
+   - All three orphaned features were merged after that date (July–August 2025). Neither the author nor a reviewer could see that the new code was 6–17% covered.
 
 #### Pattern check: do the GUI hotspots share the cause of issue #1?
 
@@ -696,7 +705,7 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 | :--- | :--- | :--- | :---: | :--- |
 | **R1.1** | Move each settings group out of the hub into its feature | Extract Class per group + registry | #1: 1, 3 | Hub commits that are other features' work: **91% → ≈ 0** for migrated groups |
 | **R1.2** | Inject the group a class needs, not the whole preferences object | Interface Segregation: narrow constructor parameters | #1: 2 | Whole-object consumers reading ≤ 2 groups: **229 of 304 → 0** (18 composition roots keep it) |
-| **R1.3** | Compose GUI and CLI preferences instead of inheriting | Replace Inheritance with Delegation | #1: 2 | Commits changing both hubs: **12% → only store infrastructure** |
+| **R1.3** | Compose GUI and CLI preferences by delegation | Replace Inheritance with Delegation | #1: 2 | Commits changing both hubs: **12% → only store infrastructure** |
 | **R2.1** | Run the pull use case in the logic layer | Application-service method `GitSyncService.pull(…)` using the existing strategy port | #2: 1 | Places that assemble the pull protocol: **3 → 1** |
 | **R2.2** | Turn Git failures into user messages in one place | Extract Class (one failure mapping) | #2: 2 | Places that map a Git failure to a message: **5 → 1** |
 | **R2.3** | Share the action preconditions by composition | Extract helper object (no new base class) | #2: 3 | Copies of the "No library open" check: **5 → 1** |
@@ -704,30 +713,15 @@ The indicators that identified cause 1 of issue #1 were measured on the three GU
 | **R3.1** | Hand over ownership of each orphaned feature | Process: named maintainer + `CODEOWNERS` | #3: 2 | Orphaned features with a named active maintainer: **0 of 3 → 3 of 3** |
 | **R3.2** | Write down the absent author's knowledge | Characterisation tests + developer how-to | #3: 3 | `jabls`: Cognitive Complexity in classes without a test: **119 of 144 → top 5 classes covered** |
 | **R3.3** | Remove the `PanelStep` / `TooltipStep` clone | Extract shared step content (composition) + generic builder | #3: 4 | CPD duplicated lines in the walkthrough: **326 → 0** |
-| **R3.4** | Make large feature contributions ready for hand-over | Process: PR checklist for new features | #3: 1 | Features with a how-to and a second owner: **1 of 4 / 0 of 4 → all new features** |
+| **R3.4** | Make large feature contributions ready for hand-over | Process: PR checklist for new features + coverage in CI | #3: 1, 5 | Features with a how-to and a second owner: **1 of 4 / 0 of 4 → all new features** |
 
 #### Issue #1: Preferences subsystem
 
 **Today and proposed** (R1.1–R1.3):
 
-```mermaid
-flowchart LR
-  subgraph today["Today"]
-    direction TB
-    C1["304 consumer classes"] -->|"whole object"| I1["CliPreferences / GuiPreferences<br/>56 group getters"]
-    I1 --> H1["JabRefCliPreferences, 2,943 lines<br/>keys, defaults and bindings of every group"]
-    G1["JabRefGuiPreferences, 1,465 lines"] -->|"extends"| H1
-    H1 --> M1["DOIPreferences, FilePreferences, …"]
-  end
-  subgraph proposed["Proposed"]
-    direction TB
-    C2["Consumer class"] -->|"only the group it reads"| M2["DOIPreferences"]
-    D2["DOIPreferencesGroup<br/>keys, defaults, bindings"] --> M2
-    D2 -->|"registers"| R2["PreferencesRegistry<br/>store, bind primitives, reset / import / export"]
-    G2["GUI groups"] -->|"register"| R2
-    Root["Composition roots<br/>JabRefGUI, launchers"] --> R2
-  end
-```
+![Preferences: today and proposed (R1.1–R1.3)](./report/diagrams/preferences_today_vs_proposed.svg)
+
+*Diagram source: [`report/diagrams/preferences_today_vs_proposed.mmd`](./report/diagrams/preferences_today_vs_proposed.mmd), rendered by `report/render_mermaid.py`.*
 
 **R1.1 Move each settings group out of the hub into its feature.**
 - *Change.*
@@ -776,7 +770,7 @@ public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences
 - *Guard.* An ArchUnit rule that allows the whole object only in the composition roots, with today's violations listed as known exceptions and removed as the work proceeds.
 - *Success check.* Whole-object consumers that read ≤ 2 groups: 229 of 304 → 0.
 
-**R1.3 Compose GUI and CLI preferences instead of inheriting.**
+**R1.3 Compose GUI and CLI preferences by delegation.**
 - *Change.* After R1.1, `JabRefGuiPreferences` no longer needs to extend `JabRefCliPreferences`:
   - the GUI module registers its groups in the same registry;
   - `GuiPreferences` keeps its getters as a thin facade for the composition roots.
@@ -795,18 +789,9 @@ public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences
   - both automatic flows ask first.
 - Whether either order is intended is not documented. R2.1 forces one decision, in one place.
 
-```mermaid
-flowchart LR
-  subgraph today["Today: three UI flows call the internals"]
-    direction TB
-    P1["GitPullAction"] & A1["GitAutoSync<br/>pull, then push"] & S1["GitAutoSync<br/>scheduled pull"] --> X1["prepareMerge · applyAutoPlan · conflict dialog ·<br/>applyResolved · GitFileWriter.write · finalizeMerge"]
-  end
-  subgraph proposed["Proposed: one use case in jablib"]
-    direction TB
-    P2["GitPullAction"] & A2["GitAutoSync"] & K2["jabkit, CLI"] -->|"strategy + options"| U2["GitSyncService.pull(…)"]
-    U2 --> X2["merge internals<br/>merge.*, io.*"]
-  end
-```
+![Git pull: today and proposed (R2.1)](./report/diagrams/git_pull_today_vs_proposed.svg)
+
+*Diagram source: [`report/diagrams/git_pull_today_vs_proposed.mmd`](./report/diagrams/git_pull_today_vs_proposed.mmd), rendered by `report/render_mermaid.py`.*
 
 **R2.1 Run the pull use case in the logic layer.**
 - *Change.*
@@ -882,7 +867,7 @@ The causes of #3 are mostly about process, so two of the four proposals change p
 
   | Feature | Classes with a name-matched test | Cognitive Complexity in classes without one | Top untested classes (Cognitive) |
   | :--- | :---: | :---: | :--- |
-  | `jabls` | 2 of 20 | 119 of 144 | `DefinitionProvider` 32, `LspConsistencyCheck` 21, `LspLauncher` 17, `LspRangeUtil` 12, `LspIntegrityCheck` 6 |
+  | `jabls` | 2 of 18 | 119 of 144 | `DefinitionProvider` 32, `LspConsistencyCheck` 21, `LspLauncher` 17, `LspRangeUtil` 12, `LspIntegrityCheck` 6 |
   | Walkthrough | 10 of 42 | 291 of 455 | `Trigger` 62, `WindowOverlay` 55, `WalkthroughHighlighter` 29, `WalkthroughResolver` 25, `WalkthroughUtils` 19 |
   | Welcome tab | 3 of 18 | 73 of 86 | `WelcomeTab` 18, `PushApplicationDialogViewModel` 9, … |
 
@@ -901,13 +886,19 @@ The causes of #3 are mostly about process, so two of the four proposals change p
 - *Success check.* CPD duplicated lines in the walkthrough: 326 → 0.
 
 **R3.4 Make large feature contributions ready for hand-over (process).**
-- *Today.* The PR template asks for JUnit tests only "if applicable" and asks for neither developer documentation nor a co-owner. The features examined in 3.1 arrived in a few very large commits, e.g. 2,461 and 3,409 lines for the walkthrough.
+- *Today.*
+  - The PR template asks for JUnit tests only "if applicable" and asks for neither developer documentation nor a co-owner.
+  - The features examined in 3.1 arrived in a few very large commits, e.g. 2,461 and 3,409 lines for the walkthrough.
+  - Coverage is not measured, so nobody sees how much of a new feature is tested (cause 5).
 - *Change.* A checklist for pull requests that add a feature or module:
   - a developer how-to;
   - tests for the core classes;
   - a second reviewer who is named in `CODEOWNERS` and stays after the author leaves;
   - large features delivered in several reviewable pull requests.
-- *Success check.* New features merged with a how-to and a second owner. Today 1 of the 4 examined has a how-to (the walkthrough) and none has a second owner.
+- *Change (CI).* Switch the existing `codecoverage` job back on, with the default unit tests and without the database service. That is the set-up this audit used in 3.3 (`stage3/jacoco-init.gradle`). The job reports coverage; it does not need to block merges.
+- *Success check.*
+  - New features are merged with a how-to and a second owner. Today 1 of the 4 examined has a how-to (the walkthrough) and none has a second owner.
+  - Coverage of the changed code is visible on every pull request. Today it is not measured.
 
 **Not proposed for #3:** larger refactorings of the walkthrough or `jabls`. Until they have an owner (R3.1) and tests (R3.2), changing them is the riskiest option.
 
@@ -987,10 +978,10 @@ What the numbers include and what they do not:
 | 2 | R2.1 | Pull use case in the logic layer | M | **high**: 24% (`GitPullAction` 0%, `GitAutoSync` 14%, `GitSyncService` 75%); the step order must be decided | 2 / **3** | removes the hidden-coupling cluster (6 of 10 pairs); manual and automatic pull leave different library states today | **Strategic** | 3 |
 | 3 | R1.1 | Preference groups move to their features | L | **high**: 19% | **3** / 1 | removes the reason for 91% of hub commits (69 of 76) | **Strategic** | 3 |
 | 4 | R2.4 | ArchUnit rule for `gui.git` | S | low (adds a test rule) | 2 / 1 | keeps the layering from eroding again | **Quick win** | 1 |
-| 5 | R3.4 | PR checklist for new features | S | low (process) | 2 / 1 | prevents new orphaned features | **Quick win** | 1 |
+| 5 | R3.4 | PR checklist + coverage in CI | S | low (process) | 2 / 1 | prevents new orphaned features; makes coverage of new code visible | **Quick win** | 1 |
 | 6 | R2.2 | One Git failure mapping | S | **high**: 5% | 1 / 2 | 5 handlers → 1; consistent Git error messages | **Quick win** | 1 |
 | 7 | R3.2 | Characterisation tests + how-to | M | low (adds tests and docs) | 2 / 2 | writes down the absent authors' knowledge; editor users keep a working language server | **Strategic** | 2 |
-| 8 | R1.2 | Inject a group, not the whole object | L | medium: 33% | 2 / 1 | ISP violation on 304 files; dependencies become visible and testable | **Strategic** | 3 |
+| 8 | R1.2 | Inject only the needed group | L | medium: 33% | 2 / 1 | ISP violation on 304 files; dependencies become visible and testable | **Strategic** | 3 |
 | 9 | R2.3 | Shared action preconditions | S | medium: 37% | 1 / 1 | 5 copies → 1 | Fill-in | 4 |
 | 10 | R3.3 | Remove the `PanelStep` / `TooltipStep` clone | S | **high**: 0% | 1 / 1 | 326 duplicated lines → 0 | Fill-in | 4 |
 | 11 | R1.3 | GUI preferences by delegation | M | **high**: 19% | 1 / 1 | 12% of CLI-hub commits change both hubs | Later | 4 |
@@ -1021,42 +1012,13 @@ What the numbers include and what they do not:
 
 The rank says what is worth most. The waves say what can safely go first: a high-ranked item whose code is untested starts only after its tests exist.
 
-```mermaid
-flowchart LR
-  subgraph W1["Wave 1 · now: cheap, independent"]
-    R31["R3.1 owners + CODEOWNERS"]
-    R34["R3.4 PR checklist"]
-    R24a["R2.4 ArchUnit rule,<br/>6 violations frozen"]
-    R22["R2.2 one failure mapping<br/>+ its unit test"]
-  end
-  subgraph W2["Wave 2 · safety nets"]
-    R32["R3.2 characterisation tests<br/>jabls, walkthrough + how-to"]
-    T21["service-level pull tests<br/>(prerequisite of R2.1)"]
-    T11["save/load round-trip test<br/>per preference group<br/>(prerequisite of R1.1)"]
-  end
-  subgraph W3["Wave 3 · strategic"]
-    R21["R2.1 pull use case<br/>in GitSyncService"]
-    R11["R1.1 groups move to features<br/>(one group at a time)"]
-    R12["R1.2 inject the group<br/>(consumers of each moved group)"]
-  end
-  subgraph W4["Wave 4 · follow-ups"]
-    R24b["R2.4 rule strict"]
-    R23["R2.3 shared preconditions"]
-    R13["R1.3 delegation"]
-    R33["R3.3 remove clone"]
-  end
-  R31 --> R32
-  T21 --> R21 --> R24b
-  R22 --> R23
-  R21 --> R23
-  T11 --> R11 --> R12
-  R11 --> R13
-  R32 --> R33
-```
+![Roadmap in four waves](./report/diagrams/roadmap_waves.svg)
+
+*Diagram source: [`report/diagrams/roadmap_waves.mmd`](./report/diagrams/roadmap_waves.mmd), rendered by `report/render_mermaid.py`.*
 
 | Wave | Items | Starts when | Done when (success checks from 3.2) |
 | :---: | :--- | :--- | :--- |
-| **1** | R3.1, R3.4, R2.4 (frozen), R2.2 | now | 3 of 3 orphaned features have a named active maintainer; new `gui.git` → `logic.git.merge` / `io` imports fail the build; Git failures are mapped in 1 place |
+| **1** | R3.1, R3.4, R2.4 (frozen), R2.2 | now | 3 of 3 orphaned features have a named active maintainer; coverage is reported on pull requests; new `gui.git` → `logic.git.merge` / `io` imports fail the build; Git failures are mapped in 1 place |
 | **2** | R3.2; the test prerequisites of R2.1 and R1.1 | owners named (R3.1) for R3.2 | service-level pull cases (up to date, fast-forward, merge, conflicts resolved, cancelled) pass; every group about to move has a round-trip test; the top-5 `jabls` classes are tested |
 | **3** | R2.1; R1.1 with R1.2 group by group | its wave-2 tests exist; the pull step order is decided | pull assembled in 1 place instead of 3; migrated groups no longer change the hub; their consumers take the group, not the whole object |
 | **4** | R2.4 strict, R2.3, R1.3, R3.3 | the item it depends on is done | 0 frozen violations; 1 precondition helper; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |

@@ -193,9 +193,9 @@ Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1�
 
 The three issues of [section 4](#4-diagnostic-cards-tasks-31-32) were chosen from the nine areas of [Figure 6](#fig-6) with three rules: each rests on at least two independent signals; together they cover the three analyses of Tasks 2.1–2.3; within each risk type, the strongest case by evidence, then by change frequency. `jabls` shows only the knowledge-loss signal; it joins issue #3 because it has the same cause as the walkthrough (3 signals). Whether the other GUI hotspots share the cause of issue #1 is checked in [section 4.4](#44-other-findings).
 
-## <span class="num">4</span> Diagnostic cards
+## <span class="num">4</span> Diagnostic cards (Tasks 3.1, 3.2)
 
-Each card separates the **symptoms** (what the metrics show) from the **root causes** (the structural or process reasons that produce them) and links each cause to the refactorings that remove it. Refactoring IDs ([R1.1](#r1-1) …) are used again in [section 5](#5-prioritised-roadmap).
+Each card gives the measured symptoms with the cause they point to, the probable root causes, the refactorings that remove them (IDs [R1.1](#r1-1) … are used again in [section 5](#5-prioritised-roadmap-task-33)) and a risk assessment based on unit-test coverage.
 
 <div class="card">
 
@@ -205,62 +205,39 @@ Each card separates the **symptoms** (what the metrics show) from the **root cau
 <div class="kpi"><span class="kv">91%</span><span class="kl">of hub commits are other features' work</span></div>
 <div class="kpi"><span class="kv">304</span><span class="kl">files depend on the whole preferences object</span></div>
 <div class="kpi"><span class="kv">#1, #3</span><span class="kl">hotspot ranks of the two hubs</span></div>
-<div class="kpi"><span class="kv">19%</span><span class="kl">line coverage of the hubs</span></div>
 </div>
 
-**Location.** `jablib/…/logic/preferences/JabRefCliPreferences.java`, `jabgui/…/gui/preferences/JabRefGuiPreferences.java` and their interfaces `CliPreferences` / `GuiPreferences` ("the hubs"). **Coverage:** 19% (CLI 24%, GUI 8%).
+**Location.** `jablib/…/logic/preferences/JabRefCliPreferences.java`, `jabgui/…/gui/preferences/JabRefGuiPreferences.java` and their interfaces `CliPreferences` / `GuiPreferences` ("the hubs").
 
-<p class="table-caption" id="tab-5" data-title="Symptoms of issue #1"><strong>Table 5.</strong> Measured symptoms of issue #1, the preferences subsystem.</p>
+<p class="table-caption" id="tab-6" data-title="Symptoms of issue #1"><strong>Table 6.</strong> Measured symptoms of issue #1 and the root causes (below) they point to.</p>
 
-| Symptom | Evidence |
-| :--- | :--- |
-| Changes very often, by many people | CLI hub: 119 commits / 45 authors in 24 months (hotspot #1); GUI hub: 69 / 33 (hotspot #3). 1,143 commits over the class's life since 2003 |
-| Large and incoherent | 2,943 + 1,465 lines; CBO 104 + 46; LCOM* 0.99; PMD `GodClass`, `TooManyMethods`, `TooManyFields`, `ExcessiveImports` (134 / 79), `CouplingBetweenObjects` in both |
-| Complexity is spread wide | Cognitive 218 + 118 in total, no method above 16: the classes are hard to change because of *how many* simple members they have |
-| Every change spreads (Shotgun Surgery) | A median of 10 files per commit; 427 co-changed production files in 163 packages; 92% of commits also touch another package |
-| Keeps growing | 3,459 → 4,408 lines in 2 years after the 2024 split (CLI +31%, GUI +20%) |
+| Symptom | Evidence | Cause |
+| :--- | :--- | :---: |
+| Changes very often, by many people | CLI hub 119 commits / 45 authors (hotspot #1); GUI hub 69 / 33 (hotspot #3) | 1, 3 |
+| Large and incoherent | 2,943 + 1,465 lines (2,246 + 1,130 SLOC); CBO 104 + 46; LCOM* 0.99; `GodClass`, `TooManyMethods`, `TooManyFields`, `ExcessiveImports`, `CouplingBetweenObjects` in both | 1, 2 |
+| Wide, not deep | Cognitive 218 + 118 in total, one method above the threshold (16): hard to change because of *how many* simple members there are | 1 |
+| Every change spreads (Shotgun Surgery) | Median 10 files per commit; 427 co-changed production files in 163 packages; 92% of commits also touch another package | 1 |
+| Keeps growing | 3,459 → 4,408 lines in the 24-month window (CLI +31%, GUI +20%) | 1, 3 |
+| Broad dependency | 304 production files receive the whole preferences object | 2 |
 
 **Root causes.**
-1. **A central settings registry.** <span class="ev ev-strong">strong</span><br>The keys, defaults and property bindings of *every* feature's settings live in the hub: 118 key constants, 29 group getters. A feature cannot add a setting without editing it. **69 of 76 commits (91%) are other features' work** (34 authors: OCR, AI, OpenOffice, fetchers, …), and they also touch the feature's code (80%), its `*Preferences` model (72%) and a preferences tab (46%). Still active: 28 such commits after the project's own clean-up of 2026-06-30. Violates **Open/Closed** (every new setting is a modification) and **Single Responsibility** (one reason to change per feature group).
-2. **Split by layer through inheritance.** <span class="ev ev-strong">strong</span><br>`JabRefGuiPreferences extends JabRefCliPreferences` cut the registry in two without removing it (12% of CLI-hub commits change both). The interfaces act as a service locator: one object exposes **56 preference groups** and is passed to **304 production files**. **Interface Segregation check:** the median consumer reads **1** group; 229 files read at most 2; 87 read none and only pass the object on.
-3. **No extension point, so the convention is "add it to the hub".** <span class="ev ev-moderate">moderate</span><br>Nothing offers a feature-local alternative, and maintainer series made the hub *consistent* (28 of 29 getters use one pattern) while the CLI class grew by 704 lines in 24 months.
+1. **A central settings registry.** <span class="ev ev-strong">strong</span><br>The keys, defaults and property bindings of *every* feature's settings live in the hub (118 public key constants, 29 group getters), so a feature cannot add a setting without editing it. Of the 76 non-bulk commits to the CLI hub outside the finished reset/import series, **69 (91%) are other features' work** by 34 authors (OCR, AI, OpenOffice, fetchers, …); they also touch the feature's code (80%), its `*Preferences` model (72%) and a preferences tab (46%). 28 of them came after the project's own clean-up of 2026-06-30. Violates **Open/Closed** (every new setting is a modification) and **Single Responsibility** (one reason to change per feature).
+2. **Split by layer through inheritance.** <span class="ev ev-strong">strong</span><br>`JabRefGuiPreferences extends JabRefCliPreferences` cut the registry in two without removing it (12% of CLI-hub commits change both). The interfaces act as a service locator: one object exposes **56 preference groups** (34 + 22) and is passed to **304 production files**. **Interface Segregation check:** the median consumer reads **1** group; 229 files read at most 2; 87 read none and only pass the object on.
+3. **No extension point, so the convention is "add it to the hub".** <span class="ev ev-moderate">moderate</span><br>Nothing offers a feature-local alternative. Maintainer series made the hub *consistent* (28 of 29 group getters use one pattern) while the CLI class grew by 704 lines.
 
-*Symptom → cause:* churn and authors ← 1, 3; size, smells and LCOM ← 1, 2; Shotgun Surgery ← 1; 304 broad dependencies ← 2.
-
-<figure id="fig-8" data-title="Preferences: today and proposed">
+<figure id="fig-7" data-title="Preferences: today and proposed">
 
 ![Preferences today and proposed](./report/diagrams/preferences_today_vs_proposed.svg)
 
-<figcaption><strong>Figure 8.</strong> Preferences today (one registry that every consumer reaches through one object) and proposed (each feature owns and registers its group; consumers receive only the group they read).</figcaption>
+<figcaption><strong>Figure 7.</strong> Preferences today (one registry that every consumer reaches through one object) and proposed (each feature owns and registers its group; consumers receive only the group they read).</figcaption>
 </figure>
 
 **Refactorings.**
-- <a id="r1-1"></a>**R1.1 Move each settings group out of the hub into its feature** (Extract Class per group + registry, Strangler migration; [Figure 8](#fig-8)). 1,825 of 2,943 CLI-hub lines and 1,146 of 1,465 GUI-hub lines are in feature regions. Stored key names stay unchanged (47 migration references move with them). The hub keeps the store, the `bind*` primitives and the list of groups; this also replaces the two hand-kept `initializeAll()` lists. *Safety net:* a save/load round-trip test per group before it moves. *Success check:* hub commits that are other features' work 91% → ≈ 0 for migrated groups.
-- <a id="r1-2"></a>**R1.2 Inject only the group a class needs** (Interface Segregation; scope in [Figure 9](#fig-9)). The logic layer already does it (215 files take a group, 7 the whole object); the GUI does not (115 vs 201). First the 87 pass-through classes, then the 142 one- or two-group readers; 18 composition roots keep the object. *Success check:* 229 of 304 → 0.
+- <a id="r1-1"></a>**R1.1 Move each settings group out of the hub into its feature** (Extract Class per group + registry, Strangler migration; [Figure 7](#fig-7)). 1,825 of 2,943 CLI-hub lines and 1,146 of 1,465 GUI-hub lines are in feature regions. Each group becomes a small `XxxPreferencesGroup` class next to its `XxxPreferences` model, with its keys, defaults and `bind*` calls; stored key names stay unchanged (47 migration references move along). The hub keeps the store, the `bind*` primitives and the list of groups, which also replaces the two hand-kept `initializeAll()` lists. *Success check:* hub commits that are other features' work 91% → ≈ 0 for migrated groups.
+- <a id="r1-2"></a>**R1.2 Inject only the group a class needs** (Interface Segregation). The logic layer already does this (215 of 224 files take only a group). First the 87 pass-through classes, then the 142 one- or two-group readers; 18 composition roots keep the object. *Success check:* whole-object consumers reading ≤ 2 groups 229 → 0.
 - <a id="r1-3"></a>**R1.3 Compose GUI and CLI preferences by delegation** (Replace Inheritance with Delegation), after [R1.1](#r1-1). *Success check:* commits changing both hubs limited to the shared store code.
 
-```java
-// R1.1: the feature owns its keys, defaults and bindings (jablib, next to DOIPreferences).
-// PreferenceStore = the hub's existing get/put/bind* code; bind* keeps reset and import working.
-public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences> {
-    static final String USE_CUSTOM_URI = "useCustomDOIURI"; // stored name unchanged
-
-    public DOIPreferences create(PreferenceStore store) {
-        DOIPreferences d = DOIPreferences.getDefault();
-        DOIPreferences p = new DOIPreferences(
-                store.getBoolean(USE_CUSTOM_URI, d.shouldUseCustom()), …);
-        store.bindBoolean(p.useCustomProperty(), USE_CUSTOM_URI, d.shouldUseCustom());
-        return p;
-    }
-}
-```
-
-<figure id="fig-9" data-title="R1.2 scope: how classes receive preferences">
-
-![Preferences injection](./charts/11_preferences_injection.png)
-
-<figcaption><strong>Figure 9.</strong> <a href="#r1-2">R1.2</a> scope: how classes receive preferences per layer, and how many groups each whole-object consumer reads.</figcaption>
-</figure>
+**Risk assessment.** High. The hubs are 19% covered (CLI 24%, GUI 8%), and [R1.1](#r1-1) is the largest change (cost L, many pull requests). It is made safe by migrating one group at a time behind a save/load round-trip test, with key names unchanged so that stored user settings survive.
 
 </div>
 
@@ -272,43 +249,34 @@ public final class DOIPreferencesGroup implements PreferenceGroup<DOIPreferences
 <div class="kpi"><span class="kv">6 of 10</span><span class="kl">hidden-coupling pairs are Git files</span></div>
 <div class="kpi"><span class="kv">3</span><span class="kl">UI flows assemble the pull protocol</span></div>
 <div class="kpi"><span class="kv">6</span><span class="kl">imports break the intended layering</span></div>
-<div class="kpi"><span class="kv">26%</span><span class="kl">coverage of the Git UI (logic 78%)</span></div>
 </div>
 
-**Location.** `jabgui/…/gui/git/` (`GitPullAction`, `GitPushAction`, `GitAutoSync`) and `jablib/…/logic/git/` (`GitHandler`, `GitStatusChecker`, `GitRevisionLocator`, `GitSyncService`). **Coverage:** logic 78%, UI 26% (`GitPullAction` 0%, `GitPushAction` 0%, `GitAutoSync` 14%).
+**Location.** `jabgui/…/gui/git/` (`GitPullAction`, `GitPushAction`, `GitAutoSync`) and `jablib/…/logic/git/` (`GitHandler`, `GitStatusChecker`, `GitRevisionLocator`, `GitSyncService`).
 
-<p class="table-caption" id="tab-6" data-title="Symptoms of issue #2"><strong>Table 6.</strong> Measured symptoms of issue #2, the Git integration.</p>
+<p class="table-caption" id="tab-7" data-title="Symptoms of issue #2"><strong>Table 7.</strong> Measured symptoms of issue #2 and the root causes (below) they point to.</p>
 
-| Symptom | Evidence |
-| :--- | :--- |
-| Hidden coupling | 6 of the 10 hidden-coupling pairs; 4 cross the module boundary although the UI is meant to reach Git only through `GitSyncService` / `GitStatusViewModel` |
-| Changes cross modules | 10 commits changed ≥ 2 cluster files, typically in both modules (e.g. 15 `jabgui` + 11 `jablib` files for the access-token configuration) |
-| Invisible to static analysis | Small classes (60–425 SLOC); one complexity smell on the UI side (`GitPullAction.execute()`, Cognitive 18); `GitPushAction` has none. Only the history shows the problem |
-| The flaw is spreading | `GitAutoSync` (2026-09-06) assembles the pull protocol twice more, in a different order from the manual pull ([Figure 10](#fig-10)) |
+| Symptom | Evidence | Cause |
+| :--- | :--- | :---: |
+| Hidden coupling | 6 of the 10 hidden pairs; 4 cross the module boundary, although the UI is meant to reach Git only through `GitSyncService` / `GitStatusViewModel` | 1, 2 |
+| Changes cross modules | 10 commits changed ≥ 2 cluster files, typically in both modules (e.g. 15 `jabgui` + 11 `jablib` files for the access-token configuration) | 1, 2 |
+| Invisible to static analysis | Small classes (60–425 SLOC); one complexity smell on the UI side (`GitPullAction.execute()`, Cognitive 18), none in `GitPushAction` | 3 |
+| The flaw is spreading | `GitAutoSync` (2026-09-06) assembles the pull protocol twice more, in a different order from the manual pull ([Figure 8](#fig-8)) | 1 |
+| Different results for the user | Cancelling a manual pull leaves the automatic changes in the library; both automatic flows ask about conflicts first | 1 |
 
 **Root causes.**
-1. **The use case is orchestrated in the UI action.** <span class="ev ev-strong">strong</span><br>`GitPullAction` runs the pull protocol itself (prepare merge → apply automatic plan → conflict dialog → apply resolved → write file → finalise → refresh) and imports 10 types from `logic.git` to do it. The service offers only the individual steps, so every protocol change is made on both sides of the module boundary. A **layering violation**: application logic in the presentation layer.
-2. **Cross-cutting concerns threaded through every layer.** <span class="ev ev-moderate">moderate</span> <span class="ev-note">4 of 6 commits</span><br>Errors, authentication, repository detection and file synchronisation have no single home; 4 of the 6 shared commits after the initial build were such concerns (e.g. "Allow configuration of git PAT", "Gracefully handle JGit errors").
+1. **The use case is orchestrated in the UI action.** <span class="ev ev-strong">strong</span><br>`GitPullAction` runs the pull protocol itself (prepare merge → apply automatic plan → conflict dialog → apply resolved → write file → finalise → refresh) and imports 10 types from `logic.git` to do it. The service offers only the individual steps, so every protocol change is made on both sides of the module boundary: a **layering violation**, application logic in the presentation layer.
+2. **Cross-cutting concerns threaded through every layer.** <span class="ev ev-moderate">moderate</span><br>Errors, authentication, repository detection and file synchronisation have no single home. 4 of the 6 shared commits after the feature's first month were such concerns (e.g. "Allow configuration of git PAT", "Gracefully handle JGit errors"); the 4 commits of the initial build (2025-08, one contributor) are not counted.
 3. **Two parallel actions without a shared abstraction.** <span class="ev ev-moderate">moderate</span><br>Pull and push repeat the same skeleton (13 shared dependencies, no shared code), so changes are mirrored by hand: a structural DRY violation that CPD cannot see.
 
-*Note on the data:* 4 of the 10 shared commits fall in the first 30 days of the feature (2025-08, one contributor). We treat them as the normal cost of building a feature and count only the other 6, by 5 authors over a year, as evidence.
+<figure id="fig-8" data-title="The pull protocol in three UI flows">
 
-<figure id="fig-10" data-title="The pull protocol in three UI flows">
+![Git pull protocol](./charts/report/12_git_pull_protocol.png)
 
-![Git pull protocol](./charts/12_git_pull_protocol.png)
-
-<figcaption><strong>Figure 10.</strong> The pull protocol is assembled in three UI flows. The manual pull applies automatic changes <em>before</em> asking about conflicts, so cancelling leaves them in the library; both automatic flows ask first.</figcaption>
-</figure>
-
-<figure id="fig-11" data-title="Git pull: today and proposed">
-
-![Git pull today and proposed](./report/diagrams/git_pull_today_vs_proposed.svg)
-
-<figcaption><strong>Figure 11.</strong> Git pull today (three UI flows call the merge internals) and proposed (one use case in <code>jablib</code>, called with a conflict strategy and options).</figcaption>
+<figcaption><strong>Figure 8.</strong> The pull protocol as assembled in three UI flows; numbers give the order of the steps. The manual pull applies the automatic changes <em>before</em> asking about conflicts, the automatic flows ask first.</figcaption>
 </figure>
 
 **Refactorings.**
-- <a id="r2-1"></a>**R2.1 Run the pull use case in the logic layer** (application-service method; [Figure 11](#fig-11)). `GitSyncService.pull(…)` runs the whole protocol and takes the existing `GitConflictResolverStrategy` port (GUI dialog, the unused CLI implementation, or "skip"); `GitAutoSync`'s guards become options. The step order must be decided once, in one place. *Safety net:* service-level tests (up to date, fast-forward, merge, conflicts resolved, cancelled). *Success check:* 3 places that assemble the protocol → 1.
+- <a id="r2-1"></a>**R2.1 Run the pull use case in the logic layer** (application-service method). `GitSyncService.pull(…)` runs the whole protocol and takes the existing `GitConflictResolverStrategy` port (GUI dialog, the unused CLI implementation, or "skip"); `GitAutoSync`'s guards become options. The step order is decided once, in one place. *Success check:* 3 places that assemble the protocol → 1.
 - <a id="r2-2"></a>**R2.2 Turn Git failures into user messages in one place** (Extract Class). *Success check:* 5 handlers → 1.
 - <a id="r2-3"></a>**R2.3 Share the action preconditions by composition** (a helper object, since the actions already extend `SimpleCommand`). *Success check:* 5 copies of the "no library open" check → 1.
 - <a id="r2-4"></a>**R2.4 Guard the layer boundary with an ArchUnit rule**: `gui.git` must not depend on `logic.git.merge` / `logic.git.io`. Today 6 violations in 2 files; frozen now (`FreezingArchRule`), strict after [R2.1](#r2-1).
@@ -322,6 +290,8 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
         throws GitOperationException;
 ```
 
+**Risk assessment.** High for [R2.1](#r2-1): the classes it changes are 24% covered (`GitPullAction` 0%, `GitAutoSync` 14%, `GitSyncService` 75%; Git logic overall 78%), and the step order is a behaviour decision. Service-level tests for the five cases (up to date, fast-forward, merge, conflicts resolved, cancelled) come first; [R2.2](#r2-2) and [R2.3](#r2-3) then go into the same pull requests. [R2.4](#r2-4) changes no production code.
+
 </div>
 
 <div class="card">
@@ -331,53 +301,52 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 <div class="kpis">
 <div class="kpi"><span class="kv">7 of 9</span><span class="kl">orphaned complex files belong to these features</span></div>
 <div class="kpi"><span class="kv">78–95%</span><span class="kl">of the lines by one author</span></div>
-<div class="kpi"><span class="kv">0 of 3</span><span class="kl">features have a named maintainer</span></div>
-<div class="kpi"><span class="kv">6–17%</span><span class="kl">coverage (jabgui average 41%)</span></div>
+<div class="kpi"><span class="kv">0 of 4</span><span class="kl">features have a named maintainer</span></div>
 </div>
 
-**Location.** Guided walkthrough (`jabgui/…/gui/walkthrough/`), welcome tab and quick settings (`jabgui/…/gui/welcome/`), language server (`jabls`), and the smaller CAYW picker GUI (`jabsrv`). **Coverage:** walkthrough 17%, welcome tab 11%, `jabls` 6% (`jabgui` average 41%).
+**Location.** Four features of two authors: the guided walkthrough (`jabgui/…/gui/walkthrough/`) and the welcome tab with quick settings (`jabgui/…/gui/welcome/`) by author A; the language server (`jabls`) and the CAYW picker GUI (`jabsrv`) by author B.
 
-<p class="table-caption" id="tab-7" data-title="Symptoms of issue #3"><strong>Table 7.</strong> Measured symptoms of issue #3, the orphaned features (application code files only).</p>
+<p class="table-caption" id="tab-8" data-title="Symptoms of issue #3"><strong>Table 8.</strong> Measured symptoms of issue #3 (application code files only). The owner's share counts added lines; ownership in section 2 counts commits, so two features show 78% here.</p>
 
-| Feature | Production / test files | Owner's share of added lines | Owner's commits to the feature | Share of the two largest commits | After the owner left |
+| Feature | Files: prod. / test | Owner's share of lines | Owner worked on it | Two largest commits' share | Later commits by others (lines, median per commit) |
 | :--- | :---: | :---: | :--- | :---: | :--- |
-| Guided walkthrough | 42 / 10 | 90% | 2025-07 → 2025-08 | 79% | 26 commits, +715 lines, median 3.5 |
-| Welcome tab | 18 / 3 | 78% | → 2025-10 | 74% | 34 commits, +563 lines, median 7 |
-| `jabls` | 18 / 2 | 95% | 2025-08 → 2025-12 | 51% | 12 commits, +69 lines, median 5 |
-| CAYW picker GUI | 7 / 3 | 78% | 2025-07 | 82% | 6 commits, +127 lines, median 3.5 |
+| Guided walkthrough | 42 / 10 | 90% | 2025-07 → 2025-08 | 79% | 26 (+715, median 3.5) |
+| Welcome tab | 18 / 3 | 78% | → 2025-10 | 74% | 34 (+563, median 7) |
+| `jabls` | 18 / 2 | 95% | 2025-08 → 2025-12 | 51% | 12 (+69, median 5) |
+| CAYW picker GUI | 7 / 3 | 78% | 2025-07 | 82% | 6 (+127, median 3.5) |
 
 - None of the 85 files is in the hotspot quadrant. The risk is **code without an owner**: almost 4,000 SLOC in the walkthrough, and two `jabls` methods above the Cognitive threshold next to 2 test files.
-- The only static smell that bears on a cause is duplication: 326 duplicated lines in the walkthrough.
 
 **Root causes.**
-1. **Features arrive as large one-off contributions (process).** <span class="ev ev-strong">strong</span> <span class="ev-note">for authorship and commit sizes</span><br>One person wrote 78–95% of each feature in a few large commits (the walkthrough: 2,461 and 3,409 lines); both authors stopped 4 and 6 months after their first commit. That these were time-boxed programme contributions is a <span class="ev ev-hypothesis">hypothesis</span>.
-2. **No ownership hand-over (process).** <span class="ev ev-moderate">moderate</span><br>Later commits by others are small and mechanical (typo checks, recipes, theme sweeps): for `jabls`, 69 lines in 11 months. The walkthrough is the exception: a maintainer improvement batch started in 2026-09.
-3. **Little encoded knowledge (structural).** <span class="ev ev-strong">strong</span><br>`jabls` has 2 test files for 18 application files and no developer documentation; the walkthrough has 10 test files and a how-to, but 17% coverage.
-4. **Duplication raises the entry cost (structural).** <span class="ev ev-moderate">moderate</span><br>`PanelStep` / `TooltipStep` share 4 clones (163 lines in each file).
-5. **Test coverage is not tracked (process).** <span class="ev ev-strong">strong</span> <span class="ev-note">for the set-up; the effect is inferred from timing</span><br>The JaCoCo set-up in `jablib/build.gradle.kts` is commented out and the CI job `codecoverage` has `if: false`, both since the multi-project migration (#12990, 2025-04-27). All three features were merged afterwards (2025-07/08); nobody could see that the new code was 6–17% covered.
+1. **Features arrive as large one-off contributions (process).** <span class="ev ev-strong">strong</span> <span class="ev-note">for authorship and commit sizes</span><br>One person wrote 78–95% of each feature in a few large commits (the walkthrough: 2,461 and 3,409 lines). Author A worked on the features from 2025-07 to 2025-10, author B from 2025-07 to 2025-12; neither has committed since 2025-10-20 and 2026-03-10. That these were time-boxed programme contributions is a <span class="ev ev-hypothesis">hypothesis</span>.
+2. **No ownership hand-over (process).** <span class="ev ev-moderate">moderate</span><br>Later commits by others are small and mechanical (typo checks, recipes, theme sweeps): for `jabls`, 69 lines in 11 months. The exception is the walkthrough, where a maintainer started an improvement batch in 2026-09; that maintainer is the natural owner in [R3.1](#r3-1).
+3. **Little encoded knowledge (structural).** <span class="ev ev-strong">strong</span><br>`jabls` has 2 test files for 18 application files and no developer documentation; the walkthrough has 10 test files and a how-to.
+4. **Duplication raises the entry cost (structural).** <span class="ev ev-moderate">moderate</span><br>`PanelStep` and `TooltipStep` share 4 clones (163 lines in each file).
+5. **Test coverage is not tracked (process).** <span class="ev ev-strong">strong</span> <span class="ev-note">for the set-up; the effect is inferred from timing</span><br>The JaCoCo set-up in `jablib/build.gradle.kts` is commented out and the CI job `codecoverage` has `if: false`, both since the multi-project migration (#12990, 2025-04-27). All four features were built afterwards, so nobody could see that the new code was 6–17% covered.
 
 **Refactorings.**
-- <a id="r3-1"></a>**R3.1 Hand over ownership** (process): a named active maintainer per feature, recorded in a `CODEOWNERS` file (the repository has none). For `jabls`, if nobody volunteers, decide whether it stays an experimental feature. *Success check:* 0 → 3 of 3 features with a named maintainer.
+- <a id="r3-1"></a>**R3.1 Hand over ownership** (process): a named active maintainer per feature, recorded in a `CODEOWNERS` file (the repository has none). For `jabls`, if nobody volunteers, decide whether it stays an experimental feature. *Success check:* 0 → 4 of 4 features with a named maintainer.
 - <a id="r3-2"></a>**R3.2 Write down the absent authors' knowledge**: characterisation tests for the most complex untested classes (`jabls`: `DefinitionProvider`, `LspConsistencyCheck`, `LspLauncher`; walkthrough: `Trigger`, `WindowOverlay`) and a `jabls` how-to modelled on `walkthrough.md`.
 - <a id="r3-3"></a>**R3.3 Remove the `PanelStep` / `TooltipStep` clone**: the 13 shared record components move into a `StepContent` record, a generic builder holds the shared setters. *Success check:* 326 duplicated lines → 0.
-- <a id="r3-4"></a>**R3.4 Make feature contributions ready for hand-over** (process): a pull-request checklist for new features (how-to, tests for core classes, a second owner in `CODEOWNERS`, delivery in reviewable steps), and the existing `codecoverage` job switched back on with the unit tests in reporting mode. *Success check:* coverage of the changed code visible on every pull request.
+- <a id="r3-4"></a>**R3.4 Make feature contributions ready for hand-over** (process): a pull-request checklist for new features (how-to, tests for core classes, a second owner in `CODEOWNERS`, delivery in reviewable steps), and the existing `codecoverage` job switched back on in reporting mode. *Success check:* coverage of the changed code visible on every pull request.
+
+**Risk assessment.** Low for the first steps: [R3.1](#r3-1) and [R3.4](#r3-4) change no code and [R3.2](#r3-2) only adds tests. The features themselves are 6–17% covered (walkthrough 17%, welcome tab 11%, `jabls` 6%), so [R3.3](#r3-3) (0% covered) waits for the tests of [R3.2](#r3-2).
 
 </div>
 
 ### <span class="num">4.4</span> Other findings
 
-<p class="table-caption" id="tab-8" data-title="Pattern check of the GUI hotspots"><strong>Table 8.</strong> The other GUI hotspots checked for cause 1 of <a href="#41-issue-1-preferences-subsystem-cost-of-change">issue #1</a>, the central settings registry. The finished reset/import series is excluded.</p>
+<p class="table-caption" id="tab-9" data-title="Pattern check of the GUI hotspots"><strong>Table 9.</strong> The other GUI hotspots checked for cause 1 of <a href="#41-issue-1-preferences-subsystem-cost-of-change">issue #1</a> (non-bulk commits, finished reset/import series excluded; commit type from the commit message).</p>
 
-| File | Feature / fix commits | Commits touching other packages | Lines 2024-11 → 2026-11 | Top 3 commits' share of growth | Fan-in | Verdict |
+| File | Feature / fix commits | Touch other packages | Lines 2024-11 → 2026-11 | Top 3 commits' share of growth | Fan-in | Verdict |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
 | `JabRefCliPreferences` | 71% / 17% | 92% | 2,239 → 2,943 | 51% | 10 | reference case |
 | `JabRefFrame` | 57% / 28% | 74% | 655 → 1,014 | 35% | 2 | **same pattern** |
 | `LibraryTab` | 67% / 23% | 83% | 1,192 → 1,607 | 29% | **58** | **partly**: also a central API |
-| `CitationRelationsTab` | 71% / 18% | 74% | 570 → 1,149 | 38% | 1 | **partly**: planned redesign of a young feature |
+| `CitationRelationsTab` | 71% / 18% | 74% | 570 → 1,149 | 38% | 1 | **partly**: redesigns of a young feature |
 
-- **Same symptoms, partly different causes** ([Table 8](#tab-8)). `JabRefFrame` accretes features like the preferences hub; [R1.1](#r1-1)'s idea (features register, the central class iterates) carries over to menus and actions. `LibraryTab` also needs narrower interfaces for its 58 consumers ([R1.2](#r1-2)'s idea). `CitationRelationsTab` needs no refactoring now.
-- **Latent debt in the import path:** `ImportHandler` (hotspot #6, a method with Cognitive 72) and legacy parsers (`RisImporter`: one method with Cognitive 304; `RTFChars`, `BstNameFormatter`). They change rarely, so they are Fill-ins: refactor when a change touches them.
-- **Feature Envy is rare and local** (5 methods, e.g. `MSBibConverter.convert` reads 21 fields of a data class): a Move Method when the code is touched.
+- **Same symptoms, partly different causes.** `JabRefFrame` accretes features like the preferences hub, so the idea of [R1.1](#r1-1) (features register, the central class iterates) carries over to menus and actions. `LibraryTab` also needs narrower interfaces for its 58 consumers (the idea of [R1.2](#r1-2)). `CitationRelationsTab` needs no refactoring now.
+- **Latent debt in the import path.** `ImportHandler` (hotspot #6, robust 6/6, a method with Cognitive 72) is the next candidate after the three issues. The legacy parsers (`RisImporter`, `RTFChars`, `BstNameFormatter`) are complex but change rarely (5–9 commits in 24 months): refactor them when a change touches them.
 
 ## <span class="num">5</span> Prioritised roadmap
 

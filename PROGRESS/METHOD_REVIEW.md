@@ -158,6 +158,27 @@ Consequences for the next steps:
 | Hotspots | quantile 70 / 80 / 90%, 2 windows, 3 measures | Top 4 identical in all 18 rankings. `JabRefGUI` (68 commits) enters because Tornhill ranks complex files by commits, not because of a cut-off; under M1 it was 7th (CBO and weights held it back). | Not a cut-off effect. |
 | Coupling | support 5, confidence 0.70 | unchanged; sensitivity grid kept | — |
 
+**Scale check (2026-12-09, on the authors' question whether the thresholds fail because JabRef is developed at a different scale than the systems of the studies):** JabRef's numbers placed against the systems each threshold was derived on.
+
+JabRef: 2,292 production Java files, 207,739 LOC; full history 2003–2026 with 8,667 human commits to production Java and 834 authors. In the 24-month window: 4,329 non-merge commits, 88% of them squash-merged pull requests (subject ends in "(#n)"), only 14 merge commits; 1,376 non-bulk Java change sets (about 1.9 a day, median 3 files, mean 4.75); 1,254 method-level change sets; 314 authors, of whom 211 made one commit, while the 5 most active made 48% of the commits. System truck factor 9.
+
+| Study (rule used) | Systems the rule was derived or tested on | JabRef | Within range? |
+| :--- | :--- | :--- | :--- |
+| Alves et al. 2010 (McCabe 6/8/14, method size 30/44/74, fan-in 10/22/56) | 100 Java and C# systems, proprietary and open source, 3K to about 800K LOC, about 12 million LOC in all; thresholds weighted by code volume, shown to resist the influence of large systems | 208K LOC Java | Yes; static thresholds, not tied to development activity |
+| Heitlager et al. 2007 (McCabe > 20, 6-line duplication) | Risk bands taken from the SEI; no calibration set reported | — | Not applicable |
+| Zimmermann et al. 2004 (support ≥ 5) | 8 CVS projects with 2,024 to 47,424 transactions of history, 2.9 to 56 a day, 2.6 to 4.5 files per transaction | 1,376 change sets, 1.9 a day, 3 files (median) | Yes; closest to jEdit (2,024 transactions, 2.9 a day) |
+| Palomba et al. 2013, HIST (support 0.008, confidence 0.70, δ = 3, β = 80%) | 8 systems of 59 to 770 KLOC, history windows from 2 months to 6.5 years (Tomcat: 1,976 commits); parameters calibrated on one further system, Xerces | 208 KLOC, 1,254 change sets | Yes |
+| Avelino et al. 2016 (DOA, truck factor) | 133 popular GitHub systems after removing the lowest quartile of developers, commits and files: on average about 15,700 commits, 475 developers, 2,800 files; truck factor quartiles 1 / 2 / 4, maximum 57; DOA thresholds tuned on 120 files of six large systems (d3, django, rails, linux, elasticsearch, composer) | 8,667 commits, 834 authors, 2,292 files, TF 9 | Yes; upper part of the sample |
+| Avelino et al. 2019 (left = no commit for 1 year) | 1,932 popular GitHub projects with at least two years of activity; 1 year chosen from the commit gaps of truck-factor developers (precision 0.82, best balance of the tested 3 months to 2 years) | 23 years, very active | Yes; rule does not depend on project size |
+| Tornhill 2015 (hotspots) | No calibrated thresholds; the quantile levels are ours (from Alves) | — | Not applicable |
+
+Findings:
+- **Scale is not the reason.** JabRef lies inside the range of every study in size, history length, change-set volume and files per change set.
+- **Shotgun Surgery and Feature Envy are rare in HIST's own data too.** The manually built oracle of the study held 4 Shotgun Surgery instances in 8 systems (4 systems had none) and 42 Feature Envy methods in 5 of 8 systems. A result of 0 for one system is therefore not out of line with the study.
+- **What HIST cannot see is a hub with many rare partners.** The preferences constructor `JabRefCliPreferences::JabRefCliPreferences` changed in 51 of the 1,254 change sets, together with 202 other classes, but with no single class more than 9 times (6 classes 5 or more times). HIST's rules are pairwise: each pair would need at least 11 shared change sets and a confidence of 0.70 (36 of 51). The spread over many partners, a consequence of the number of features that keep their settings in the hub, is the cause, not the size of the code. This is a limitation of the detection rule and goes into section 2.9; the hub's co-change spread can be shown in Stage 3 as a symptom (descriptive count, no threshold).
+- **Development process differs, but does not explain the zero.** JabRef squash-merges pull requests (one change set per PR), whereas Zimmermann and three of the HIST systems used CVS/SVN developer commits. Support is relative to the number of change sets, so splitting PRs into more commits would raise both the counts and T.
+- The knowledge-loss zero is a cut-off effect (McCabe > 20, see the cut-off check above), not a scale effect.
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

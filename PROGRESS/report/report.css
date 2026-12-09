@@ -375,7 +375,7 @@ table {
   page-break-inside: avoid;
 }
 
-#tab-12 + table td:first-child {
+#tab-11 + table td:first-child {
   white-space: nowrap;
 }
 
@@ -712,8 +712,8 @@ pre code {
 }
 
 /* short score columns of the ranking tables stay on one line */
-#tab-11 + table td:nth-child(n+5),
-#tab-12 + table td:nth-child(n+4) {
+#tab-10 + table td:nth-child(n+5),
+#tab-11 + table td:nth-child(n+4) {
   white-space: nowrap;
 }
 

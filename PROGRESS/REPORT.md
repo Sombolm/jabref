@@ -74,20 +74,15 @@ Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1�
 
 ### <span class="num">2.1</span> Scope
 
-<p class="table-caption" id="tab-3" data-title="Audited code base"><strong>Table 3.</strong> Repository, baseline commit, analysed history and size of the code base.</p>
+**What was analysed.** The audit covers the public JabRef repository (`github.com/JabRef/jabref`) as it stood on **18 November 2026**, at commit `454ee66`. Every static measurement in this report describes this version of the code, and every root cause is checked against it.
 
-| Item | Value |
-| :--- | :--- |
-| Repository | `https://github.com/JabRef/jabref` (fork `https://github.com/Sombolm/jabref`, branch `main`) |
-| Baseline commit | `454ee663981cf6c51b5fc3f190fb0ed0fcdf799b`, 2026-11-18; the audit commits add only `PROGRESS/` and configuration files |
-| History window | 2024-11-18 → 2026-11-18: 4,330 non-merge commits, of which 1,352 by bots (excluded) → **2,978 human commits** by 360 authors |
-| Repository size (`scc`) | 4,073 files, 446,248 SLOC; Java 3,289 files, 321,742 SLOC (72%) |
-| Production code | 2,291 Java files, 208,262 SLOC, 7 Gradle modules (`jablib`, `jabgui`, `jabsrv`, `jabkit`, `jabls`, …) |
-| Test code | 966 files, 112,603 SLOC (0.54 test SLOC per production SLOC) |
+**How large it is.** The repository holds 4,073 files with 446,248 lines of source code (SLOC, counted by `scc`), 72% of them Java. The analysis concentrates on the **production code: 2,291 Java files with 208,262 SLOC**. Almost all of it lies in two of the 7 Gradle modules: `jablib`, the logic and data model, and `jabgui`, the user interface. The tests add 966 files and 112,603 SLOC, about half a line of test code for every line of production code.
+
+**Which history was analysed.** The analysis of change frequency, ownership and coupling covers the **two years before that version, from 18 November 2024 to 18 November 2026**. In that period 4,330 commits were made, merges not counted. Bots wrote 1,352 of them and are excluded, which leaves **2,978 commits by 360 people**.
 
 ### <span class="num">2.2</span> Toolchain and configuration
 
-<p class="table-caption" id="tab-4" data-title="Toolchain and configuration"><strong>Table 4.</strong> Tools per analysis category, with versions and configuration.</p>
+<p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> Tools per analysis category, with versions and configuration.</p>
 
 | Category | Tool | Configuration |
 | :--- | :--- | :--- |
@@ -106,7 +101,7 @@ Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1�
 - **Author aliases merged** on the same GitHub login or the same full name (46 people use several e-mail addresses).
 - **Bulk commits ignored for coupling and ownership**: the 57 commits that touch more than 30 Java files make up 7,908 of the 14,447 Java file changes, each for one mechanical reason (formatter runs, the 2025 module split).
 - **Hotspot score M1** = (0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits) × 100, with n(x) = log(1+x) / log(1+max). A top file is *robust* if it stays in the top 10 under at least 5 of 6 definitions (M1, equal weights, 12-month window, raw Cognitive × commits, SLOC × commits, percentile product).
-- **Only causes active at the baseline are reported**; history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is left out of the churn evidence; without it the top 5 hotspots are the same files.
+- **Only causes still present in the analysed version are reported**; history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is left out of the churn evidence; without it the top 5 hotspots are the same files.
 
 ### <span class="num">2.4</span> Limitations
 
@@ -147,7 +142,7 @@ Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1�
 <figcaption><strong>Figure 2.</strong> Hotspot matrix of the 2,291 production files (log scales, 90th-percentile quadrants): 116 hotspots, 120 latent debt, 166 changed often without being complex, 1,889 stable and simple.</figcaption>
 </figure>
 
-<p class="table-caption" id="tab-5" data-title="Top 5 hotspots"><strong>Table 5.</strong> The five most critical hotspots, ranked by M1; k of 6 = in how many of the six hotspot definitions the file stays in the top 10.</p>
+<p class="table-caption" id="tab-4" data-title="Top 5 hotspots"><strong>Table 4.</strong> The five most critical hotspots, ranked by M1; k of 6 = in how many of the six hotspot definitions the file stays in the top 10.</p>
 
 | Rank | File | Module | Commits | Authors | SLOC | Cognitive sum | CBO | k of 6 |
 | :---: | :--- | :---: | ---: | ---: | ---: | ---: | ---: | :---: |
@@ -223,7 +218,7 @@ Each card gives the measured symptoms with the cause they point to, the probable
 
 **Location.** `jablib/…/logic/preferences/JabRefCliPreferences.java`, `jabgui/…/gui/preferences/JabRefGuiPreferences.java` and their interfaces `CliPreferences` / `GuiPreferences` ("the hubs").
 
-<p class="table-caption" id="tab-6" data-title="Symptoms of issue #1"><strong>Table 6.</strong> Measured symptoms of issue #1 and the root causes (below) they point to.</p>
+<p class="table-caption" id="tab-5" data-title="Symptoms of issue #1"><strong>Table 5.</strong> Measured symptoms of issue #1 and the root causes (below) they point to.</p>
 
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
@@ -267,7 +262,7 @@ Each card gives the measured symptoms with the cause they point to, the probable
 
 **Location.** `jabgui/…/gui/git/` (`GitPullAction`, `GitPushAction`, `GitAutoSync`) and `jablib/…/logic/git/` (`GitHandler`, `GitStatusChecker`, `GitRevisionLocator`, `GitSyncService`).
 
-<p class="table-caption" id="tab-7" data-title="Symptoms of issue #2"><strong>Table 7.</strong> Measured symptoms of issue #2 and the root causes (below) they point to.</p>
+<p class="table-caption" id="tab-6" data-title="Symptoms of issue #2"><strong>Table 6.</strong> Measured symptoms of issue #2 and the root causes (below) they point to.</p>
 
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
@@ -320,7 +315,7 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 
 **Location.** Four features of two authors: the guided walkthrough (`jabgui/…/gui/walkthrough/`) and the welcome tab with quick settings (`jabgui/…/gui/welcome/`) by author A; the language server (`jabls`) and the CAYW picker GUI (`jabsrv`) by author B.
 
-<p class="table-caption" id="tab-8" data-title="Symptoms of issue #3"><strong>Table 8.</strong> Measured symptoms of issue #3 (application code files only). The owner's share counts added lines; ownership in section 2 counts commits, so two features show 78% here.</p>
+<p class="table-caption" id="tab-7" data-title="Symptoms of issue #3"><strong>Table 7.</strong> Measured symptoms of issue #3 (application code files only). The owner's share counts added lines; ownership in section 2 counts commits, so two features show 78% here.</p>
 
 | Feature | Files: prod. / test | Owner's share of lines | Owner worked on it | Two largest commits' share | Later commits by others (lines, median per commit) |
 | :--- | :---: | :---: | :--- | :---: | :--- |
@@ -350,7 +345,7 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 
 ### <span class="num">4.4</span> Other findings
 
-<p class="table-caption" id="tab-9" data-title="Pattern check of the GUI hotspots"><strong>Table 9.</strong> The other GUI hotspots checked for cause 1 of <a href="#41-issue-1-preferences-subsystem-cost-of-change">issue #1</a> (non-bulk commits, finished reset/import series excluded; commit type from the commit message).</p>
+<p class="table-caption" id="tab-8" data-title="Pattern check of the GUI hotspots"><strong>Table 8.</strong> The other GUI hotspots checked for cause 1 of <a href="#41-issue-1-preferences-subsystem-cost-of-change">issue #1</a> (non-bulk commits, finished reset/import series excluded; commit type from the commit message).</p>
 
 | File | Feature / fix commits | Touch other packages | Lines 2024-11 → 2026-11 | Top 3 commits' share of growth | Fan-in | Verdict |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
@@ -366,9 +361,9 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 
 ### <span class="num">5.1</span> Method
 
-Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](#tab-10)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
+Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 9](#tab-9)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
 
-<p class="table-caption" id="tab-10" data-title="Scoring rules"><strong>Table 10.</strong> Rules for scoring cost, risk and impact.</p>
+<p class="table-caption" id="tab-9" data-title="Scoring rules"><strong>Table 9.</strong> Rules for scoring cost, risk and impact.</p>
 
 | Score | 1 | 2 | 3 |
 | :--- | :--- | :--- | :--- |
@@ -381,7 +376,7 @@ Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](
 
 ### <span class="num">5.2</span> Issues ranked
 
-<p class="table-caption" id="tab-11" data-title="Issues ranked"><strong>Table 11.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
+<p class="table-caption" id="tab-10" data-title="Issues ranked"><strong>Table 10.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
 
 | Priority | Issue | Commits 24m | Slows delivery because | Coverage | Fix cost | Value |
 | :---: | :--- | ---: | :--- | :---: | :---: | :---: |
@@ -400,7 +395,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 <figcaption><strong>Figure 9.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
 </figure>
 
-<p class="table-caption" id="tab-12" data-title="Prioritised refactorings"><strong>Table 12.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
+<p class="table-caption" id="tab-11" data-title="Prioritised refactorings"><strong>Table 11.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
 
 | Rank | ID | Refactoring | Cost | Risk (coverage) | Commits 24m | T / B | Value | Quadrant | Wave |
 | ---: | :--- | :--- | :---: | :--- | ---: | :---: | :---: | :--- | :---: |
@@ -425,7 +420,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 
 The rank says what is worth most; the waves say what can safely go first.
 
-<p class="table-caption" id="tab-13" data-title="Waves, entry conditions and exit criteria"><strong>Table 13.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
+<p class="table-caption" id="tab-12" data-title="Waves, entry conditions and exit criteria"><strong>Table 12.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
 
 | Wave | Items | Starts when | Done when |
 | :---: | :--- | :--- | :--- |
@@ -438,7 +433,7 @@ Every success check is a number the audit scripts produce, so re-running them on
 
 ## <span class="num">Appendix A</span> Artifacts and reproduction
 
-<p class="table-caption" id="tab-14" data-title="Where the evidence is"><strong>Table 14.</strong> Scripts and main outputs of each stage, under <code>PROGRESS/</code>.</p>
+<p class="table-caption" id="tab-13" data-title="Where the evidence is"><strong>Table 13.</strong> Scripts and main outputs of each stage, under <code>PROGRESS/</code>.</p>
 
 | Stage | Scripts | Main outputs |
 | :--- | :--- | :--- |

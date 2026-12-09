@@ -1,9 +1,10 @@
 {
   "source": "Palomba et al. 2013 (HIST), thresholds of Table III",
-  "change_sets_T": 1268,
-  "methods_changed": 9490,
+  "change_sets_T": 1254,
+  "bulk_commits_removed_over_30_java_files": 14,
+  "methods_changed": 9001,
   "min_support": 0.008,
-  "min_support_count": 10.14,
+  "min_support_count": 10.03,
   "min_confidence": 0.7,
   "delta": 3,
   "beta": 0.8,

@@ -135,6 +135,12 @@ Decisions of the authors (2026-12-09, after step 1):
 - **Overall rating stays the authors' judgement.** The SIG model is not used for the rating in section 1; its output (`stage1/sig_model.json`) stays as a data file only. At the end of the re-run, Table 1 and the overall rating are re-checked against the new data. From the SIG model the report keeps only the 6-line duplication measure, the coverage bands for refactoring risk and the McCabe > 20 high-risk level.
 - **Smells named in the assignment are examples, not a list to fill.** The audit reports the smells it finds; a smell that a sourced detector does not find (Shotgun Surgery and Feature Envy by HIST) is reported as not found, not searched for with other means.
 
+Limitations checked against the new methods (2026-12-09):
+- HIST now leaves out the same 57 bulk commits (> 30 Java files, tests included) as the coupling analysis; 14 of them were still in the method history. T = 1,254; still 9 rules, 0 Shotgun Surgery, 0 Feature Envy.
+- DOA counts every commit, as the model does. Without the 383 bulk commits of the whole history (45% of the file-change rows) the author list of 1,081 of 2,292 files changes and 1,747 instead of 1,561 files have one author; the system truck factor stays 9. Reported as a limitation; report 2.3 now says only the co-change analyses ignore bulk commits.
+- Core components use the import-based fan-in of `stage2/analyze_stage2.py`, not CK's; the CK limitation was replaced by the interface limitation (`JabRefCliPreferences` fan-in 10, used through `CliPreferences`).
+- New limitations: 2 files PMD could not parse (547 lines), HIST thresholds set on other projects, abandonment measured by commits only.
+
 Consequences for the next steps:
 - Shotgun Surgery and Feature Envy: HIST finds none, so the Shotgun Surgery evidence of issue #1 cannot be kept in its old form. A static Feature Envy check by the Lanza & Marinescu strategy (ATFD, LAA, FDP) is the sourced alternative for Task 1.2.
 - Knowledge loss: DOA widens issue #3 from the walkthrough/welcome tab to all packages whose only author has left and that are still changed (OpenOffice integration first). `jabls` and the CAYW picker drop out.

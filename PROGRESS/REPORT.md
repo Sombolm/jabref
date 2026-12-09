@@ -99,7 +99,7 @@ We chose one primary tool for each analysis category the assignment requires and
 
 ### <span class="num">2.3</span> Data rules
 
-Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded. Authors who appear under several e-mail addresses are merged by GitHub login or full name, which affects 46 people. The coupling and ownership analyses also ignore the 57 bulk commits that touch more than 30 Java files at once: each was made for one mechanical reason, such as a formatter run or the 2025 module split, yet together they account for 7,908 of the 14,447 Java file changes.
+Commits by bots (Dependabot 1,170, Renovate 167 and other `[bot]` accounts) only change version numbers and are excluded. Authors who appear under several e-mail addresses are merged by GitHub login or full name, which affects 46 people. The co-change analyses (sections 2.5 and 2.7) also ignore the 57 bulk commits that touch more than 30 Java files at once: each was made for one mechanical reason, such as a formatter run or the 2025 module split, yet together they account for 7,908 of the 14,447 Java file changes.
 
 ### <span class="num">2.4</span> Thresholds and their sources
 
@@ -181,9 +181,13 @@ Task 2.3 itself asks about complex core components with a Bus Factor of 1. A fil
 
 - The root causes are probable rather than proven. The process causes rest on commit data alone.
 - The overall rating in section 1 is the authors' judgement of the results; the area scores of Table 1 were suggested by an AI assistant (Claude) from the measurements and reviewed by the authors.
+- PMD could not parse 2 of the 2,291 production files (`NetworkTab`, `BindingsHelper`, 547 lines). Their methods are missing from the method-level measurements.
+- HIST's thresholds were set on other projects. In 24 months of JabRef history few method pairs reach them, so a smell that HIST does not find may still occur less often.
 - HIST identifies a method by its signature, so a renamed method starts a new history.
-- Coverage counts unit tests only: suites that need a network or a database were not run, and `LocalizationConsistencyTest` was excluded after it deadlocked on the audit machine.
-- CK computes fan-in per module, so it misses references through interfaces from other modules.
+- Authorship counts every commit, as the DOA model does, including bulk commits such as formatter runs and the module split. Whoever made such a commit gains authorship on every file it touched. Without the bulk commits the authors of 1,081 of the 2,292 files would change, though the truck factor of the whole system would stay at 9.
+- A developer who stopped committing but still reviews pull requests or answers issues counts as having left.
+- Fan-in counts the files that name a class in their source code. A class used only through its interface, such as `JabRefCliPreferences` through `CliPreferences`, therefore has a low fan-in.
+- Coverage counts unit tests of `jablib`, `jabgui` and `jabls` only. Suites that need a network or a database were not run, and `LocalizationConsistencyTest` was excluded after it deadlocked on the audit machine.
 - Cost and business impact are judgements, scored against written rules ([section 5.1](#51-method)).
 
 ## <span class="num">3</span> Results of the analysis

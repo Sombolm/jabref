@@ -12,8 +12,9 @@ with the calibrated thresholds support >= 0.008 and confidence >= 0.70 (Table II
   commits with methods of their class", beta = 80%.
 
 Operationalisation (stated in the report):
-- change sets: the commits of git_method_commits_24m.csv (24 months, humans only, bulk commits over 30
-  production files left out); T counts every one of them;
+- change sets: the commits of git_method_commits_24m.csv (24 months, humans only), without the bulk commits
+  that touch more than 30 Java files (tests included, as in git_commit_files_24m.csv), the same 57 commits the
+  file-level coupling analysis leaves out; T counts every remaining commit;
 - a class is a production Java file (top-level class with its nested classes); a method is identified by its file
   and its signature as reported by lizard;
 - rules have one method on each side (m => m'); a rule with more methods on the right side never has a higher
@@ -45,6 +46,11 @@ MIN_SUPPORT, MIN_CONFIDENCE, DELTA, BETA = 0.008, 0.70, 3, 0.80
 def main() -> None:
     changes = pd.read_csv(STAGE1 / "git_method_changes_24m.csv")
     commits = pd.read_csv(STAGE1 / "git_method_commits_24m.csv")
+    java = pd.read_csv(STAGE1 / "git_commit_files_24m.csv").groupby("commit_hash")["java_files_in_commit"].first()
+    bulk = set(java[java > 30].index)
+    n_bulk = int(commits["commit_hash"].isin(bulk).sum())
+    commits = commits[~commits["commit_hash"].isin(bulk)]
+    changes = changes[changes["commit_hash"].isin(set(commits["commit_hash"]))]
     units = pd.read_csv(STAGE1 / "units_main.csv")
     T = len(commits)
     min_count = MIN_SUPPORT * T
@@ -108,7 +114,7 @@ def main() -> None:
     fe.sort_values("commits_with_envied", ascending=False).to_csv(STAGE1 / "hist_feature_envy.csv", index=False)
     summary = {
         "source": "Palomba et al. 2013 (HIST), thresholds of Table III",
-        "change_sets_T": T, "methods_changed": len(single),
+        "change_sets_T": T, "bulk_commits_removed_over_30_java_files": n_bulk, "methods_changed": len(single),
         "min_support": MIN_SUPPORT, "min_support_count": round(min_count, 2), "min_confidence": MIN_CONFIDENCE,
         "delta": DELTA, "beta": BETA,
         "rules": len(rules_df), "cross_class_rules": int(rules_df["cross_class"].sum()) if len(rules_df) else 0,

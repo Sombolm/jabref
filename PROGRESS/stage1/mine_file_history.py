@@ -10,12 +10,16 @@ Rules:
 - non-merge commits, newest to oldest, with Git's rename detection (-M); renames are followed back to the path at
   the analysed commit, so a file's history includes its earlier names;
 - bot commits are excluded and author aliases merged (git_identity.py), as in every other history analysis;
-- bulk commits are kept: the DOA model counts every change (Avelino et al. filter files, not commits);
+- bulk commits are kept: in JabRef every pull request is merged as one commit, so a commit that touches many
+  files is often a whole feature (e.g. the walkthrough infrastructure, #13182) and leaving such commits out
+  would erase real authorship; every row records how many Java files (tests included) its commit touched, so
+  that the effect of bulk commits can be checked;
 - production code only: Java files under */src/main/java that exist at the analysed commit, without
   module-info.java and package-info.java.
 
 Output (PROGRESS/stage1/):
-    git_file_history_full.csv   one row per (commit, production file): commit, date, author key, Git status (A/M/R)
+    git_file_history_full.csv   one row per (commit, production file): commit, date, author key, Git status (A/M/R),
+                                Java files in the commit
     git_file_history_meta.json  counts
 
     python PROGRESS/stage1/mine_file_history.py
@@ -62,6 +66,7 @@ def main() -> None:
         n_bot += bot
         author = resolver.key(name, email)
         seen = set()
+        java_files = len(lines) - 1
         for ln in lines[1:]:
             parts = ln.split("\t")
             status = parts[0][0]
@@ -77,7 +82,7 @@ def main() -> None:
                 continue
             seen.add(path)
             rows.append({"commit_hash": sha, "commit_date": date, "author_key": author,
-                         "status": status, "file_path": path})
+                         "status": status, "file_path": path, "java_files_in_commit": java_files})
 
     with open(OUT_DIR / "git_file_history_full.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))

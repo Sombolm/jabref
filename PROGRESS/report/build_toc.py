@@ -1,7 +1,7 @@
 """Write the contents of PROGRESS/REPORT.md.
 
 The block between <!-- toc:begin --> and <!-- toc:end --> is regenerated from the section headings
-(## with a <span class="num">); every entry links to its section. Subsections (###) are not listed,
+(## with a <span class="num">, plus unnumbered ## such as the glossary); every entry links to its section. Subsections (###) are not listed,
 so that the contents fit on the first page next to the title block.  Figures and tables are
 not listed: the text links to them where it mentions them, and the link check below covers them.
 
@@ -42,6 +42,9 @@ def entries(md):
         if line.startswith("```"):
             fence = not fence
         m = None if fence else re.match(r'^(#{2,3}) <span class="num">([^<]+)</span> (.+)$', line)
+        u = None if fence or m else re.match(r'^## ([^<#].*)$', line)
+        if u:  # unnumbered section, e.g. the glossary
+            heads.append((2, "", plain(u.group(1)), slug(u.group(1))))
         if m:
             num = m.group(2).replace("Appendix ", "")
             heads.append((len(m.group(1)), num, plain(m.group(3)), slug(f"{m.group(2)} {m.group(3)}")))

@@ -9,14 +9,41 @@
 <!-- toc:begin -->
 <div class="toc">
 <div class="toc-title">Contents</div>
-<a class="toc-1" href="#1-executive-summary"><span class="n">1</span><span class="t">Executive summary</span><span class="p">1</span></a>
-<a class="toc-1" href="#2-methodology-and-setup"><span class="n">2</span><span class="t">Methodology and setup</span><span class="p">1</span></a>
-<a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">3</span></a>
-<a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">7</span></a>
-<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">11</span></a>
-<a class="toc-1" href="#appendix-a-artifacts-and-reproduction"><span class="n">A</span><span class="t">Artifacts and reproduction</span><span class="p">14</span></a>
+<a class="toc-1" href="#glossary"><span class="n"></span><span class="t">Glossary</span><span class="p">1</span></a>
+<a class="toc-1" href="#1-executive-summary"><span class="n">1</span><span class="t">Executive summary</span><span class="p">2</span></a>
+<a class="toc-1" href="#2-methodology-and-setup"><span class="n">2</span><span class="t">Methodology and setup</span><span class="p">2</span></a>
+<a class="toc-1" href="#3-results-of-the-analysis"><span class="n">3</span><span class="t">Results of the analysis</span><span class="p">4</span></a>
+<a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">8</span></a>
+<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">12</span></a>
+<a class="toc-1" href="#appendix-a-artifacts-and-reproduction"><span class="n">A</span><span class="t">Artifacts and reproduction</span><span class="p">15</span></a>
 </div>
 <!-- toc:end -->
+
+## Glossary
+
+<p class="glossary-intro">Terms this report uses in a narrower sense than usual, or coins for this audit. Standard metrics (LOC, SLOC, Cyclomatic and Cognitive Complexity, DIT, CBO, fan-in) keep their usual meaning and are not listed.</p>
+
+<div class="glossary">
+
+| Term | Meaning |
+| :--- | :--- |
+| Production code | The Java source files of the application modules, without tests and module descriptors. |
+| Commit | A non-merge commit made by a person in the analysed 24-month window; bot commits are excluded and the e-mail aliases of one person count as one author. |
+| Bulk commit | A commit that changes many files for one mechanical reason, such as a formatter run or a module split. Left out of the coupling and ownership analyses. |
+| Hotspot | A file that is both complex and changed often. |
+| Hidden coupling | Two files that usually change together although neither depends on the other directly. |
+| Owner | The author of nearly all commits to a file. A file or package with an owner has a Bus Factor of 1. |
+| Orphaned feature | A feature whose owner has stopped contributing, so that no active developer knows its code. |
+| Core component | A class that many other classes depend on. |
+| Preference hubs | `JabRefCliPreferences` and `JabRefGuiPreferences`, the two classes that hold the settings of every feature. |
+| Pull protocol | The steps that bring remote Git changes into the open library: merge, conflict resolution, saving and refresh. |
+| Evidence label | How well a root cause is supported: <span class="ev ev-strong">strong</span> measured on all relevant data, <span class="ev ev-moderate">moderate</span> inferred from several indicators, <span class="ev ev-hypothesis">hypothesis</span> plausible but unverified. |
+| Risk | The risk of a refactoring, measured as how little of the code it changes is covered by unit tests. |
+| Success check | A number the audit scripts can measure again to show that a refactoring has removed its cause. |
+| Quick win | A refactoring that is cheap, low-risk and of clear value. The other roadmap categories are defined in [section 5.1](#51-method). |
+| Wave | A stage of the roadmap; a wave starts once the tests it relies on exist. |
+
+</div>
 
 ## <span class="num">1</span> Executive summary
 
@@ -44,19 +71,6 @@ We rate the maintainability of JabRef **3 out of 5 (adequate)**. Most of the cod
 ## <span class="num">2</span> Methodology and setup
 
 Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1–3.3).
-
-<div class="terms">
-<div class="terms-title">Terms used throughout</div>
-
-- **Production code**: the 2,291 Java files under `*/src/main/java`, without `module-info.java` and `package-info.java`.
-- **Commits**: non-merge commits by humans in the 24-month window (bots excluded, author aliases merged). *Non-bulk* also leaves out the 57 bulk commits ([section 2.3](#23-data-rules)).
-- **Hotspot**: a file that is both complex (Cognitive Complexity) and changed often, ranked by the score M1 ([section 2.3](#23-data-rules)).
-- **Hidden coupling**: two files that change together in more than 70% of the commits of one of them (at least 5 shared commits) without a direct static dependency.
-- **Orphaned feature**: a feature whose files are owned by one author (≥ 80% of the commits over the whole history) who has been inactive for more than 6 months (no commit since 2026-05-20).
-- **Coverage**: line coverage by the default unit-test task, measured with JaCoCo.
-- **Evidence labels** on root causes: <span class="ev ev-strong">strong</span> measured over all relevant commits or code; <span class="ev ev-moderate">moderate</span> inferred from several indicators; <span class="ev ev-hypothesis">hypothesis</span> plausible, unverified.
-
-</div>
 
 ### <span class="num">2.1</span> Scope
 

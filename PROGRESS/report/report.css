@@ -192,17 +192,8 @@ p:has(+ pre) {
   line-height: 1.5;
 }
 
-.terms-title {
-  display: block;
-  font-size: 6.8pt;
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--faint);
-  margin-bottom: 2pt;
-}
 
-/* ------------------------------------------------------------------ contents, lists, terms */
+/* ------------------------------------------------------------------ contents, lists, glossary */
 
 /* contents: sections only, on page 1 under the title block */
 .toc {
@@ -281,17 +272,6 @@ p:has(+ pre) {
   color: var(--muted);
 }
 
-.terms {
-  break-inside: avoid;
-  margin: 0 0 6pt;
-  background: var(--soft);
-  border-radius: 10px;
-  padding: 7pt 12pt 3pt;
-  font-size: 7.9pt;
-  line-height: 1.38;
-}
-
-.terms ul,
 .cols2 ul {
   margin: 3pt 0 3pt;
   padding-left: 12pt;
@@ -299,9 +279,28 @@ p:has(+ pre) {
   column-gap: 18pt;
 }
 
-.terms li,
 .cols2 li {
   margin: 0 0 2.5pt;
+  break-inside: avoid;
+}
+
+/* glossary: unnumbered section before section 1, a plain two-column table */
+.glossary-intro {
+  color: var(--muted);
+  margin: 0 0 4pt;
+}
+
+.glossary table {
+  break-inside: auto;
+}
+
+.glossary td:first-child {
+  width: 24%;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.glossary tr {
   break-inside: avoid;
 }
 

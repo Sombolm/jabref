@@ -3,7 +3,7 @@
 > This is the **single central readable summary** of all key metrics, findings, and conclusions across Stages 1–3 of the audit of `JabRef/jabref` (baseline commit `454ee663981cf6c51b5fc3f190fb0ed0fcdf799b` on `main`, `2026-11-18`).
 > Raw datasets, scripts, and charts are stored in `PROGRESS/stage1/`, `PROGRESS/stage2/`, `PROGRESS/stage3/`, and `PROGRESS/charts/`.
 >
-> **Final audit report:** [`PROGRESS/REPORT.md`](./REPORT.md) (14 pages; overall rating **3 / 5**, three diagnostic cards, issue ranking and prioritised roadmap). Export it to PDF with the VS Code "Markdown PDF" extension; the stylesheet (`report/report.css`) and page set-up are already configured in `.vscode/settings.json`.
+> **Final audit report:** [`PROGRESS/REPORT.md`](./REPORT.md) (15 pages incl. a glossary; overall rating **3 / 5**, three diagnostic cards, issue ranking and prioritised roadmap). Export it to PDF with the VS Code "Markdown PDF" extension; the stylesheet (`report/report.css`) and page set-up are already configured in `.vscode/settings.json`.
 
 ---
 

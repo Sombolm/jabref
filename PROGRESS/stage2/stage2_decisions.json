@@ -477,10 +477,6 @@
         "GitStatusChecker"
       ],
       [
-        "BSTReferenceMarkManager",
-        "OOBibBase"
-      ],
-      [
         "OcrMyPdfEngine",
         "OcrTabViewModel"
       ],
@@ -491,6 +487,10 @@
       [
         "Convert",
         "GenerateBibFromAux"
+      ],
+      [
+        "BSTReferenceMarkManager",
+        "OOBibBase"
       ]
     ],
     "indirect_link_counts": {
@@ -503,10 +503,12 @@
     "rules": {
       "complex": "a method with cyclomatic complexity > 14",
       "core": "static fan-in > 22",
-      "bus_factor": "number of DOA authors",
-      "left": "last commit on or before 2025-11-18"
+      "one_author": "one author by Degree of Authorship (whole history)",
+      "one_maintainer": "one person made all non-bulk human changes in the last 24 months",
+      "left": "last commit on or before 2025-11-18",
+      "especially_inactive": "ranks the cases; not a filter"
     },
-    "funnel": [
+    "funnel_authorship": [
       {
         "step": "Production code files",
         "files": 2291
@@ -520,7 +522,7 @@
         "files": 10
       },
       {
-        "step": "Bus Factor 1: one author",
+        "step": "One author (whole history)",
         "files": 3
       },
       {
@@ -528,62 +530,44 @@
         "files": 2
       }
     ],
+    "funnel_maintenance": [
+      {
+        "step": "Production code files",
+        "files": 2291
+      },
+      {
+        "step": "Complex: a method with cyclomatic complexity > 14",
+        "files": 114
+      },
+      {
+        "step": "Core: more than 22 files depend on it",
+        "files": 10
+      },
+      {
+        "step": "Changed in the last 24 months",
+        "files": 10
+      },
+      {
+        "step": "Changed by one person only",
+        "files": 1
+      },
+      {
+        "step": "That person has left",
+        "files": 0
+      }
+    ],
     "complex_core_files": [
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
-        "max_method_mccabe": 15.0,
-        "static_fan_in": 58,
-        "authors": "mortenalver",
-        "n_authors": 1,
-        "all_authors_left": true
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java",
-        "max_method_mccabe": 21.0,
-        "static_fan_in": 29,
-        "authors": "Joerg Lenhard; Oliver Kopp; mortenalver; Oscar Gustafsson",
-        "n_authors": 4,
-        "all_authors_left": false
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/model/entry/BibEntry.java",
-        "max_method_mccabe": 80.0,
-        "static_fan_in": 634,
-        "authors": "Oliver Kopp; Tobias Diez",
-        "n_authors": 2,
-        "all_authors_left": false
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/util/strings/StringUtil.java",
-        "max_method_mccabe": 16.0,
-        "static_fan_in": 232,
-        "authors": "Oliver Kopp; Oscar Gustafsson",
-        "n_authors": 2,
-        "all_authors_left": false
-      },
-      {
-        "file_path": "jablib/src/main/java/org/jabref/logic/net/URLDownload.java",
-        "max_method_mccabe": 18.0,
-        "static_fan_in": 45,
-        "authors": "Oliver Kopp; Simon Harrer; Stefan Kolb",
-        "n_authors": 3,
-        "all_authors_left": false
-      },
       {
         "file_path": "jabgui/src/main/java/org/jabref/gui/desktop/os/NativeDesktop.java",
         "max_method_mccabe": 22.0,
         "static_fan_in": 56,
         "authors": "Oliver Kopp",
         "n_authors": 1,
-        "all_authors_left": false
-      },
-      {
-        "file_path": "jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java",
-        "max_method_mccabe": 15.0,
-        "static_fan_in": 39,
-        "authors": "Tobias Boceck; Tobias Diez",
-        "n_authors": 2,
-        "all_authors_left": true
+        "all_authors_left": false,
+        "changes_24m": 4,
+        "maintainers_24m": 3,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 0.5
       },
       {
         "file_path": "jablib/src/main/java/org/jabref/model/entry/Date.java",
@@ -591,15 +575,23 @@
         "static_fan_in": 25,
         "authors": "Tobias Diez",
         "n_authors": 1,
-        "all_authors_left": true
+        "all_authors_left": true,
+        "changes_24m": 4,
+        "maintainers_24m": 4,
+        "top_maintainer": "jadegold55",
+        "top_maintainer_share": 0.25
       },
       {
-        "file_path": "jablib/src/main/java/org/jabref/model/entry/Month.java",
-        "max_method_mccabe": 26.0,
-        "static_fan_in": 23,
-        "authors": "Oliver Kopp; Tobias Diez",
-        "n_authors": 2,
-        "all_authors_left": false
+        "file_path": "jabgui/src/main/java/org/jabref/gui/LibraryTab.java",
+        "max_method_mccabe": 15.0,
+        "static_fan_in": 58,
+        "authors": "mortenalver",
+        "n_authors": 1,
+        "all_authors_left": true,
+        "changes_24m": 48,
+        "maintainers_24m": 16,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 0.333
       },
       {
         "file_path": "jablib/src/main/java/org/jabref/model/entry/Author.java",
@@ -607,219 +599,235 @@
         "static_fan_in": 33,
         "authors": "Oliver Kopp; Tobias Diez",
         "n_authors": 2,
-        "all_authors_left": false
+        "all_authors_left": false,
+        "changes_24m": 1,
+        "maintainers_24m": 1,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 1.0
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/entry/Month.java",
+        "max_method_mccabe": 26.0,
+        "static_fan_in": 23,
+        "authors": "Oliver Kopp; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": false,
+        "changes_24m": 3,
+        "maintainers_24m": 3,
+        "top_maintainer": "Prasanth",
+        "top_maintainer_share": 0.333
+      },
+      {
+        "file_path": "jabgui/src/main/java/org/jabref/gui/util/ViewModelListCellFactory.java",
+        "max_method_mccabe": 15.0,
+        "static_fan_in": 39,
+        "authors": "Tobias Boceck; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": true,
+        "changes_24m": 4,
+        "maintainers_24m": 4,
+        "top_maintainer": "Skyhawkcoder30",
+        "top_maintainer_share": 0.25
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/util/strings/StringUtil.java",
+        "max_method_mccabe": 16.0,
+        "static_fan_in": 232,
+        "authors": "Oliver Kopp; Oscar Gustafsson",
+        "n_authors": 2,
+        "all_authors_left": false,
+        "changes_24m": 18,
+        "maintainers_24m": 9,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 0.389
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/model/entry/BibEntry.java",
+        "max_method_mccabe": 80.0,
+        "static_fan_in": 634,
+        "authors": "Oliver Kopp; Tobias Diez",
+        "n_authors": 2,
+        "all_authors_left": false,
+        "changes_24m": 21,
+        "maintainers_24m": 13,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 0.381
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/net/URLDownload.java",
+        "max_method_mccabe": 18.0,
+        "static_fan_in": 45,
+        "authors": "Oliver Kopp; Simon Harrer; Stefan Kolb",
+        "n_authors": 3,
+        "all_authors_left": false,
+        "changes_24m": 9,
+        "maintainers_24m": 7,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 0.333
+      },
+      {
+        "file_path": "jablib/src/main/java/org/jabref/logic/importer/fileformat/BibtexParser.java",
+        "max_method_mccabe": 21.0,
+        "static_fan_in": 29,
+        "authors": "Joerg Lenhard; Oliver Kopp; mortenalver; Oscar Gustafsson",
+        "n_authors": 4,
+        "all_authors_left": false,
+        "changes_24m": 20,
+        "maintainers_24m": 9,
+        "top_maintainer": "Oliver Kopp",
+        "top_maintainer_share": 0.35
       }
     ],
-    "other_views": {
-      "complex_bus_factor_1_left": 22,
-      "core_bus_factor_1_left": 33,
-      "bus_factor_1_left": 659
+    "bus_factor_1_overall": {
+      "one_author": 1560,
+      "changed_24m": 1436,
+      "one_maintainer_24m": 694,
+      "one_author_left": 659,
+      "one_author_left_loc": 48977,
+      "one_author_left_loc_pct": 23.6,
+      "one_author_left_complex": 22,
+      "one_author_left_core": 33,
+      "one_author_left_changed_24m": 354
     },
+    "by_developer_top": [
+      {
+        "developer": "Tobias Diez",
+        "files": 145,
+        "loc": 12011,
+        "complex_files": 5,
+        "core_files": 16,
+        "files_changed_24m": 79,
+        "commits_24m": 222,
+        "maintainers_24m": 98,
+        "last_commit": "2023-01-11"
+      },
+      {
+        "developer": "mortenalver",
+        "files": 46,
+        "loc": 6704,
+        "complex_files": 5,
+        "core_files": 3,
+        "files_changed_24m": 20,
+        "commits_24m": 226,
+        "maintainers_24m": 81,
+        "last_commit": "2011-11-11"
+      },
+      {
+        "developer": "Yubo Cao",
+        "files": 63,
+        "loc": 5828,
+        "complex_files": 0,
+        "core_files": 0,
+        "files_changed_24m": 54,
+        "commits_24m": 36,
+        "maintainers_24m": 13,
+        "last_commit": "2025-10-20"
+      },
+      {
+        "developer": "Oscar Gustafsson",
+        "files": 33,
+        "loc": 3808,
+        "complex_files": 1,
+        "core_files": 2,
+        "files_changed_24m": 21,
+        "commits_24m": 49,
+        "maintainers_24m": 20,
+        "last_commit": "2016-11-07"
+      },
+      {
+        "developer": "antalk2",
+        "files": 51,
+        "loc": 1910,
+        "complex_files": 0,
+        "core_files": 3,
+        "files_changed_24m": 13,
+        "commits_24m": 9,
+        "maintainers_24m": 6,
+        "last_commit": "2022-03-11"
+      },
+      {
+        "developer": "Stefan Kolb",
+        "files": 24,
+        "loc": 1414,
+        "complex_files": 0,
+        "core_files": 2,
+        "files_changed_24m": 11,
+        "commits_24m": 17,
+        "maintainers_24m": 11,
+        "last_commit": "2021-04-11"
+      },
+      {
+        "developer": "Loay Ghreeb",
+        "files": 24,
+        "loc": 1340,
+        "complex_files": 0,
+        "core_files": 2,
+        "files_changed_24m": 10,
+        "commits_24m": 16,
+        "maintainers_24m": 11,
+        "last_commit": "2025-01-17"
+      },
+      {
+        "developer": "David M\u00e9ndez",
+        "files": 16,
+        "loc": 1219,
+        "complex_files": 0,
+        "core_files": 0,
+        "files_changed_24m": 9,
+        "commits_24m": 12,
+        "maintainers_24m": 8,
+        "last_commit": "2019-10-31"
+      },
+      {
+        "developer": "Simon Harrer",
+        "files": 20,
+        "loc": 1030,
+        "complex_files": 2,
+        "core_files": 3,
+        "files_changed_24m": 10,
+        "commits_24m": 17,
+        "maintainers_24m": 10,
+        "last_commit": "2017-11-05"
+      },
+      {
+        "developer": "Nitin Suresh",
+        "files": 20,
+        "loc": 948,
+        "complex_files": 1,
+        "core_files": 0,
+        "files_changed_24m": 11,
+        "commits_24m": 10,
+        "maintainers_24m": 6,
+        "last_commit": "2024-03-11"
+      },
+      {
+        "developer": "Joerg Lenhard",
+        "files": 5,
+        "loc": 721,
+        "complex_files": 0,
+        "core_files": 0,
+        "files_changed_24m": 0,
+        "commits_24m": 0,
+        "maintainers_24m": 0,
+        "last_commit": "2018-02-21"
+      },
+      {
+        "developer": "Christoph",
+        "files": 16,
+        "loc": 679,
+        "complex_files": 0,
+        "core_files": 0,
+        "files_changed_24m": 2,
+        "commits_24m": 4,
+        "maintainers_24m": 3,
+        "last_commit": "2022-04-03"
+      }
+    ],
     "system_truck_factor": 9,
     "system_tf_developers": "Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Ruslan; Oscar Gustafsson; mortenalver; Simon Harrer; Houssem Nasri; antalk2",
     "packages": 361,
     "packages_truck_factor_1": 187,
-    "packages_truck_factor_1_developer_left": 42,
-    "packages_left_changed_in_24m": 42,
-    "packages_left_top": [
-      {
-        "package": "org.jabref.gui.walkthrough",
-        "files": 7,
-        "tf_developers": "Yubo Cao",
-        "last_commit": "2025-10-20",
-        "commits_24m": 22,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.preferences.keybindings",
-        "files": 3,
-        "tf_developers": "Tobias Boceck",
-        "last_commit": "2017-04-11",
-        "commits_24m": 18,
-        "complex_files": 1.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.welcome.components",
-        "files": 4,
-        "tf_developers": "Yubo Cao",
-        "last_commit": "2025-10-20",
-        "commits_24m": 16,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.logic.citation",
-        "files": 1,
-        "tf_developers": "Alexandre Cr\u00e9mieux",
-        "last_commit": "2025-06-07",
-        "commits_24m": 15,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.walkthrough.declarative",
-        "files": 4,
-        "tf_developers": "Yubo Cao",
-        "last_commit": "2025-10-20",
-        "commits_24m": 14,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.documentviewer",
-        "files": 5,
-        "tf_developers": "Tobias Diez",
-        "last_commit": "2023-01-11",
-        "commits_24m": 14,
-        "complex_files": 1.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.logic.openoffice.action",
-        "files": 7,
-        "tf_developers": "antalk2",
-        "last_commit": "2022-03-11",
-        "commits_24m": 13,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.autocompleter",
-        "files": 18,
-        "tf_developers": "Tobias Diez",
-        "last_commit": "2023-01-11",
-        "commits_24m": 12,
-        "complex_files": 0.0,
-        "core_files": 1.0
-      },
-      {
-        "package": "org.jabref.gui.welcome.quicksettings.viewmodel",
-        "files": 6,
-        "tf_developers": "Yubo Cao",
-        "last_commit": "2025-10-20",
-        "commits_24m": 12,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.texparser",
-        "files": 7,
-        "tf_developers": "David M\u00e9ndez",
-        "last_commit": "2019-10-31",
-        "commits_24m": 12,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.model.search.query",
-        "files": 8,
-        "tf_developers": "Loay Ghreeb",
-        "last_commit": "2025-01-17",
-        "commits_24m": 10,
-        "complex_files": 0.0,
-        "core_files": 2.0
-      },
-      {
-        "package": "org.jabref.logic.citation.repository",
-        "files": 6,
-        "tf_developers": "Alexandre Cr\u00e9mieux",
-        "last_commit": "2025-06-07",
-        "commits_24m": 10,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.model.openoffice.uno",
-        "files": 20,
-        "tf_developers": "antalk2",
-        "last_commit": "2022-03-11",
-        "commits_24m": 9,
-        "complex_files": 1.0,
-        "core_files": 2.0
-      },
-      {
-        "package": "org.jabref.model.openoffice.style",
-        "files": 20,
-        "tf_developers": "antalk2",
-        "last_commit": "2022-03-11",
-        "commits_24m": 9,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      },
-      {
-        "package": "org.jabref.gui.welcome.quicksettings",
-        "files": 6,
-        "tf_developers": "Yubo Cao",
-        "last_commit": "2025-10-20",
-        "commits_24m": 8,
-        "complex_files": 0.0,
-        "core_files": 0.0
-      }
-    ],
-    "modules": [
-      {
-        "name": "build-support",
-        "files": 3,
-        "truck_factor": 2,
-        "tf_developers": "Oliver Kopp; Subhramit Basu Bhowmick"
-      },
-      {
-        "name": "jabgui",
-        "files": 891,
-        "truck_factor": 5,
-        "tf_developers": "Oliver Kopp; Tobias Diez; Carl Christian Snethlage; Houssem Nasri; Yubo Cao"
-      },
-      {
-        "name": "jabkit",
-        "files": 35,
-        "truck_factor": 2,
-        "tf_developers": "Oliver Kopp; Carl Christian Snethlage"
-      },
-      {
-        "name": "jablib",
-        "files": 1275,
-        "truck_factor": 8,
-        "tf_developers": "Oliver Kopp; Tobias Diez; Ruslan; Oscar Gustafsson; mortenalver; antalk2; Simon Harrer; Carl Christian Snethlage"
-      },
-      {
-        "name": "jablib-examples",
-        "files": 1,
-        "truck_factor": 1,
-        "tf_developers": "Oliver Kopp"
-      },
-      {
-        "name": "jabls",
-        "files": 18,
-        "truck_factor": 1,
-        "tf_developers": "Philip"
-      },
-      {
-        "name": "jabls-cli",
-        "files": 2,
-        "truck_factor": 1,
-        "tf_developers": "Philip"
-      },
-      {
-        "name": "jabsrv",
-        "files": 57,
-        "truck_factor": 1,
-        "tf_developers": "Oliver Kopp"
-      },
-      {
-        "name": "jabsrv-cli",
-        "files": 2,
-        "truck_factor": 1,
-        "tf_developers": "Oliver Kopp"
-      },
-      {
-        "name": "test-support",
-        "files": 8,
-        "truck_factor": 2,
-        "tf_developers": "Oliver Kopp; Tobias Diez"
-      }
-    ]
+    "packages_truck_factor_1_developer_left": 42
   },
   "stage3_candidates": [
     {

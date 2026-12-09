@@ -25,12 +25,14 @@ Task 2.2  Logical Coupling Analysis
     - Sensitivity grid over MIN_SHARED x CONF shows how the result depends on the two thresholds.
 
 Task 2.3  Knowledge Loss Risk
-    Authorship by Degree of Authorship and truck factors (Avelino et al. 2016), developers who left by the one-year
-    rule (Avelino et al. 2019); both computed by doa_authorship.py.
-    Funnel over production files: complex (a method with cyclomatic complexity > 14, the 90% threshold of Alves et
-    al. 2010, as in Task 1.1) -> core (static fan-in > 22, the 80% threshold of Alves et al. 2010) -> Bus Factor
-    1 (one DOA author) -> that author has left.
-    Package level: packages with truck factor 1 whose developer has left, with their commits in 24 months.
+    Complex (a method with cyclomatic complexity > 14, the 90% threshold of Alves et al. 2010, as in Task 1.1) and
+    core (static fan-in > 22, the 80% fan-in threshold of Alves et al. 2010) files, read in two ways:
+      authorship   one author by Degree of Authorship over the whole history (Avelino et al. 2016) -> author left
+      maintenance  changed in the last 24 months by one person only (non-bulk human commits) -> that person left
+    Left = last commit at least one year before the newest commit (Avelino et al. 2019). 'Especially if no longer
+    active' ranks the cases, it does not filter them.
+    Code whose only author has left, grouped by that author (files, LOC, complex and core files, recent changes).
+    Packages with truck factor 1 whose developer has left feed the Stage 3 evidence matrix.
 
 Bridge to Stage 3
     Candidate issue areas (fixed path patterns, one for every area a Stage 2 result points to) are scored on every
@@ -49,6 +51,7 @@ Outputs (PROGRESS/stage2/):
     stage2_coupling_sensitivity.csv    MIN_SHARED x CONF grid
     stage2_knowledge_loss_all.csv      every production file with the Task 2.3 criteria
     stage2_knowledge_loss_packages.csv packages with truck factor 1 whose developer has left
+    stage2_knowledge_loss_developers.csv files whose only author has left, grouped by that author
     stage2_stage3_candidates.csv       evidence matrix for the Stage 3 selection
     stage2_decisions.json              parameters, funnel counts and decisions
     stage2_summary.json                short machine-readable summary
@@ -374,69 +377,120 @@ def task_2_2(commit_files: pd.DataFrame, evo: pd.DataFrame, production: set[str]
 # ----------------------------------------------------------------------------------------------------------------
 # Task 2.3
 # ----------------------------------------------------------------------------------------------------------------
-def task_2_3(code: pd.DataFrame, commit_files: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def task_2_3(code: pd.DataFrame, commit_files: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+    """Two readings of 'maintained almost exclusively by a single developer':
+    authorship  - Degree of Authorship over the whole history (Avelino et al. 2016): who knows the file;
+    maintenance - who changed the file in the non-bulk human commits of the last 24 months: who maintains it now.
+    'Especially if no longer active' ranks the cases; it is not a further filter."""
     p = PARAMS
     doa = pd.read_csv(STAGE2_DIR / "doa_file_authors.csv")
     tf = pd.read_csv(STAGE2_DIR / "doa_truck_factor.csv")
     devs = pd.read_csv(STAGE2_DIR / "doa_developer_files.csv")
+    act = pd.read_csv(STAGE1_DIR / "git_author_activity_24m.csv")
     doa_meta = json.loads((STAGE2_DIR / "doa_meta.json").read_text(encoding="utf-8"))
+    cutoff = doa_meta["abandoned_if_last_commit_on_or_before"]
+    names = dict(zip(act["author_email"], act["author_name"]))
+    last_24m = dict(zip(act["author_email"], act["last_commit_24m"].astype(str).str[:10]))
 
     kl = code[["file_path", "module", "loc", "cyclomatic_sum", "max_method_mccabe", "static_fan_in", "commits_24m"]].merge(
         doa[["file_path", "package", "authors", "n_authors", "n_active_authors", "all_authors_left", "first_author"]],
         on="file_path", how="left")
+
+    # current maintenance: non-bulk human commits of the last 24 months
+    cf = commit_files[commit_files["java_files_in_commit"] <= p["bulk_commit_max_java_files"]]
+    per = cf.groupby(["file_path", "author_email"])["commit_hash"].nunique().reset_index(name="n")
+    per = per.sort_values(["file_path", "n"], ascending=[True, False])
+    m = per.groupby("file_path").agg(maintainers_24m=("author_email", "nunique"), changes_24m=("n", "sum"),
+                                     top_maintainer=("author_email", "first"), top_maintainer_changes=("n", "first"))
+    kl = kl.merge(m, on="file_path", how="left")
+    kl["maintainers_24m"] = kl["maintainers_24m"].fillna(0).astype(int)
+    kl["changes_24m"] = kl["changes_24m"].fillna(0).astype(int)
+    kl["top_maintainer_share"] = (kl["top_maintainer_changes"] / kl["changes_24m"].replace(0, np.nan)).round(3)
+    kl["top_maintainer_left"] = kl["top_maintainer"].map(lambda e: last_24m.get(e, "") <= cutoff if isinstance(e, str) else False)
+    kl["top_maintainer"] = kl["top_maintainer"].map(lambda e: names.get(e, e) if isinstance(e, str) else "")
+
     kl["c_complex"] = kl["max_method_mccabe"] > p["kl_complex_mccabe_gt"]
     kl["c_core"] = kl["static_fan_in"] > p["kl_core_fanin_gt"]
     kl["c_bus_factor_1"] = kl["n_authors"] == 1
     kl["c_author_left"] = kl["all_authors_left"].fillna(False).astype(bool)
+    kl["c_changed_24m"] = kl["changes_24m"] > 0
+    kl["c_one_maintainer"] = kl["maintainers_24m"] == 1
     s1 = kl["c_complex"]
     s2 = s1 & kl["c_core"]
-    s3 = s2 & kl["c_bus_factor_1"]
-    s4 = s3 & kl["c_author_left"]
-    kl["kl_stage"] = np.select([s4, s3, s2, s1], ["4 author left", "3 bus factor 1", "2 core", "1 complex"],
-                               default="0")
+    a3 = s2 & kl["c_bus_factor_1"]
+    a4 = a3 & kl["c_author_left"]
+    m3 = s2 & kl["c_changed_24m"]
+    m4 = m3 & kl["c_one_maintainer"]
+    m5 = m4 & kl["top_maintainer_left"]
+    kl["kl_stage"] = np.select([a4, a3, s2, s1], ["4 author left", "3 bus factor 1", "2 core", "1 complex"], default="0")
 
-    # packages: truck factor 1 and the developer has left; commits = distinct 24m commits touching the package
-    cf = commit_files[commit_files["file_path"].isin(set(code["file_path"]))].copy()
-    cf["package"] = cf["file_path"].map(package_of)
-    pkg_commits = cf.groupby("package")["commit_hash"].nunique()
+    answer_cols = ["file_path", "max_method_mccabe", "static_fan_in", "authors", "n_authors", "all_authors_left",
+                   "changes_24m", "maintainers_24m", "top_maintainer", "top_maintainer_share"]
+    answer = kl[s2].sort_values(["n_authors", "maintainers_24m"])[answer_cols]
+
+    # code whose only author has left, by that author (file-based, independent of the package layout)
+    gone = kl[kl["c_bus_factor_1"] & kl["c_author_left"]].copy()
+    touched = cf[cf["file_path"].isin(set(gone["file_path"]))].merge(gone[["file_path", "authors"]], on="file_path")
+    last = dict(zip(devs["developer"], devs["last_commit"]))
+    by_dev = gone.groupby("authors").agg(files=("file_path", "count"), loc=("loc", "sum"), complex_files=("c_complex", "sum"),
+                                         core_files=("c_core", "sum"), files_changed_24m=("c_changed_24m", "sum"))
+    by_dev["commits_24m"] = touched.groupby("authors")["commit_hash"].nunique()
+    by_dev["maintainers_24m"] = touched.groupby("authors")["author_email"].nunique()
+    by_dev = by_dev.fillna(0).astype(int)
+    by_dev["last_commit"] = by_dev.index.map(last)
+    by_dev = by_dev.rename_axis("developer").reset_index().sort_values("loc", ascending=False)
+    total_loc = int(kl["loc"].sum())
+
+    # packages with truck factor 1 whose developer has left (feeds the Stage 3 evidence matrix)
+    cfp = commit_files[commit_files["file_path"].isin(set(code["file_path"]))].copy()
+    cfp["package"] = cfp["file_path"].map(package_of)
+    pkg_commits = cfp.groupby("package")["commit_hash"].nunique()
     pk = tf[tf["scope"] == "package"].rename(columns={"name": "package"})
-    flags = kl.groupby("package").agg(loc=("loc", "sum"), complex_files=("c_complex", "sum"), core_files=("c_core", "sum"),
-                                      files_all_authors_left=("c_author_left", "sum"))
+    flags = kl.groupby("package").agg(loc=("loc", "sum"), complex_files=("c_complex", "sum"), core_files=("c_core", "sum"))
     pk = pk.merge(flags, on="package", how="left")
     pk["commits_24m"] = pk["package"].map(pkg_commits).fillna(0).astype(int)
     left_pk = pk[(pk["truck_factor"] == 1) & (pk["tf_developers_abandoned"] > 0)].sort_values("commits_24m", ascending=False)
-    last = dict(zip(devs["developer"], devs["last_commit"]))
     left_pk = left_pk.assign(last_commit=left_pk["tf_developers"].map(last))
 
     decisions = {
         "rules": {"complex": f"a method with cyclomatic complexity > {p['kl_complex_mccabe_gt']}",
-                  "core": f"static fan-in > {p['kl_core_fanin_gt']}", "bus_factor": "number of DOA authors",
-                  "left": f"last commit on or before {doa_meta['abandoned_if_last_commit_on_or_before']}"},
-        "funnel": [
+                  "core": f"static fan-in > {p['kl_core_fanin_gt']}",
+                  "one_author": "one author by Degree of Authorship (whole history)",
+                  "one_maintainer": "one person made all non-bulk human changes in the last 24 months",
+                  "left": f"last commit on or before {cutoff}",
+                  "especially_inactive": "ranks the cases; not a filter"},
+        "funnel_authorship": [
             {"step": "Production code files", "files": int(len(kl))},
             {"step": f"Complex: a method with cyclomatic complexity > {p['kl_complex_mccabe_gt']}", "files": int(s1.sum())},
             {"step": f"Core: more than {p['kl_core_fanin_gt']} files depend on it", "files": int(s2.sum())},
-            {"step": "Bus Factor 1: one author", "files": int(s3.sum())},
-            {"step": "That author has left", "files": int(s4.sum())},
+            {"step": "One author (whole history)", "files": int(a3.sum())},
+            {"step": "That author has left", "files": int(a4.sum())},
         ],
-        "complex_core_files": kl[s2][["file_path", "max_method_mccabe", "static_fan_in", "authors", "n_authors",
-                                      "all_authors_left"]].to_dict(orient="records"),
-        "other_views": {
-            "complex_bus_factor_1_left": int((s1 & kl["c_bus_factor_1"] & kl["c_author_left"]).sum()),
-            "core_bus_factor_1_left": int((kl["c_core"] & kl["c_bus_factor_1"] & kl["c_author_left"]).sum()),
-            "bus_factor_1_left": int((kl["c_bus_factor_1"] & kl["c_author_left"]).sum()),
-        },
+        "funnel_maintenance": [
+            {"step": "Production code files", "files": int(len(kl))},
+            {"step": f"Complex: a method with cyclomatic complexity > {p['kl_complex_mccabe_gt']}", "files": int(s1.sum())},
+            {"step": f"Core: more than {p['kl_core_fanin_gt']} files depend on it", "files": int(s2.sum())},
+            {"step": "Changed in the last 24 months", "files": int(m3.sum())},
+            {"step": "Changed by one person only", "files": int(m4.sum())},
+            {"step": "That person has left", "files": int(m5.sum())},
+        ],
+        "complex_core_files": answer.to_dict(orient="records"),
+        "bus_factor_1_overall": {"one_author": int(kl["c_bus_factor_1"].sum()),
+                                 "changed_24m": int(kl["c_changed_24m"].sum()),
+                                 "one_maintainer_24m": int((kl["c_changed_24m"] & kl["c_one_maintainer"]).sum()),
+                                 "one_author_left": int(len(gone)), "one_author_left_loc": int(gone["loc"].sum()),
+                                 "one_author_left_loc_pct": round(100 * gone["loc"].sum() / total_loc, 1),
+                                 "one_author_left_complex": int(gone["c_complex"].sum()),
+                                 "one_author_left_core": int(gone["c_core"].sum()),
+                                 "one_author_left_changed_24m": int(gone["c_changed_24m"].sum())},
+        "by_developer_top": by_dev.head(12).to_dict(orient="records"),
         "system_truck_factor": doa_meta["system_truck_factor"],
         "system_tf_developers": doa_meta["system_tf_developers"],
         "packages": int(len(pk)),
         "packages_truck_factor_1": int((pk["truck_factor"] == 1).sum()),
         "packages_truck_factor_1_developer_left": int(len(left_pk)),
-        "packages_left_changed_in_24m": int((left_pk["commits_24m"] > 0).sum()),
-        "packages_left_top": left_pk.head(15)[["package", "files", "tf_developers", "last_commit", "commits_24m",
-                                                "complex_files", "core_files"]].to_dict(orient="records"),
-        "modules": tf[tf["scope"] == "module"][["name", "files", "truck_factor", "tf_developers"]].to_dict(orient="records"),
     }
-    return kl, left_pk, decisions
+    return kl, left_pk, by_dev, decisions
 
 
 # ----------------------------------------------------------------------------------------------------------------
@@ -533,7 +587,7 @@ def main() -> None:
     coupling, cand, grid, d22 = task_2_2(commit_files, evo, production, deps, rdeps, fanin)
 
     print("Task 2.3...", flush=True)
-    kl, left_pk, d23 = task_2_3(code, commit_files)
+    kl, left_pk, by_dev, d23 = task_2_3(code, commit_files)
 
     cands = stage3_candidates(code, kl, coupling, left_pk, commit_files)
 
@@ -556,6 +610,7 @@ def main() -> None:
 
     kl.to_csv(STAGE2_DIR / "stage2_knowledge_loss_all.csv", index=False)
     left_pk.to_csv(STAGE2_DIR / "stage2_knowledge_loss_packages.csv", index=False)
+    by_dev.to_csv(STAGE2_DIR / "stage2_knowledge_loss_developers.csv", index=False)
     cands.to_csv(STAGE2_DIR / "stage2_stage3_candidates.csv", index=False)
 
     decisions = {"baseline_commit": BASELINE_COMMIT, "params": PARAMS, "task_2_1": d21, "task_2_2": d22, "task_2_3": d23,
@@ -567,7 +622,8 @@ def main() -> None:
         "top5_hotspots": d21["top5"],
         "logical_coupling_gt70_total": int(len(coupling)),
         "logical_coupling_gt70_no_direct_dep_non_manifest": int(len(no_dep)),
-        "knowledge_loss_funnel": d23["funnel"],
+        "knowledge_loss_funnel_authorship": d23["funnel_authorship"],
+        "knowledge_loss_funnel_maintenance": d23["funnel_maintenance"],
         "packages_truck_factor_1_developer_left": d23["packages_truck_factor_1_developer_left"],
     }
     (STAGE2_DIR / "stage2_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
@@ -582,12 +638,14 @@ def main() -> None:
         print(f"  {s['pairs']:>7}  {s['step']}")
     print(no_dep[["file_a", "file_b", "shared_commits", "indirect_link"]].assign(
         file_a=lambda d: d.file_a.map(short), file_b=lambda d: d.file_b.map(short)).to_string(index=False))
-    print("\n=== 2.3 FUNNEL ===")
-    for s in d23["funnel"]:
-        print(f"  {s['files']:>7}  {s['step']}")
-    print("other views:", d23["other_views"])
-    print("packages TF 1 with developer left:", d23["packages_truck_factor_1_developer_left"])
-    print(left_pk.head(15)[["package", "files", "tf_developers", "last_commit", "commits_24m"]].to_string(index=False))
+    print("\n=== 2.3 FUNNELS ===")
+    for k in ("funnel_authorship", "funnel_maintenance"):
+        print(k)
+        for st in d23[k]:
+            print(f"  {st['files']:>7}  {st['step']}")
+    print(pd.DataFrame(d23["complex_core_files"]).assign(file_path=lambda d: d.file_path.map(short)).to_string(index=False))
+    print(d23["bus_factor_1_overall"])
+    print(by_dev.head(12).to_string(index=False))
     print("\n=== STAGE 3 CANDIDATES ===")
     print(cands.drop(columns=["pattern"]).to_string(index=False))
 

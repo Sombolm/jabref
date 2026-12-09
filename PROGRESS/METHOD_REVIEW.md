@@ -183,6 +183,8 @@ Findings:
 
 **Correlation wording (2026-12-09, authors):** report 3.2 labels the complexity–change correlation (Spearman ρ = 0.54 for cyclomatic sum, 0.50 cognitive sum, 0.62 LOC) by Cohen (1988): 0.10 small, 0.30 medium, 0.50 large, so 'strongly related'. Other scales would call 0.54 moderate (Evans 1996: 0.40–0.59) or low-moderate (Hinkle et al. 2003: 0.50–0.70 moderate); Cohen is used because it is the convention the authors' check pointed to and it is cited as [10].
 
+**Task 2.3 reading (2026-12-10, authors):** the assignment asks for components 'maintained almost exclusively by a single developer'. DOA measures authorship (creation weighs heavily) and does not show who maintains a file now. Stage 2 therefore reads the condition twice: one DOA author (sourced) and one person making all non-bulk human changes in the last 24 months (literal reading of 'exclusively', no threshold). 'Especially if no longer active' ranks the cases instead of filtering them. The package-level truck factor (our extension of Avelino's system-level measure) is no longer used to size the risk in the report; it only feeds the knowledge-loss signal of the Stage 3 evidence matrix. Code whose only author has left is counted in files and lines, grouped by that author.
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

@@ -13,9 +13,9 @@
 <a class="toc-1" href="#1-executive-summary"><span class="n">1</span><span class="t">Executive summary</span><span class="p">2</span></a>
 <a class="toc-1" href="#2-methodology-and-setup"><span class="n">2</span><span class="t">Methodology and setup</span><span class="p">2</span></a>
 <a class="toc-1" href="#3-data-visualizations"><span class="n">3</span><span class="t">Data visualizations</span><span class="p">5</span></a>
-<a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">10</span></a>
-<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">15</span></a>
-<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">18</span></a>
+<a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">11</span></a>
+<a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">16</span></a>
+<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">19</span></a>
 </div>
 <!-- toc:end -->
 
@@ -267,22 +267,47 @@ Of 24,979 co-changed file pairs, 303 share at least 5 commits, and 50 of those c
 
 ### <span class="num">3.4</span> Knowledge loss (Task 2.3)
 
-<figure id="fig-5" data-title="Knowledge loss: files and packages">
+<figure id="fig-5" data-title="Knowledge loss: authors and maintainers">
 
 ![Knowledge loss](./charts/report/09_knowledge_loss.png)
 
-<figcaption><strong>Figure 5.</strong> A: the files that answer Task 2.3, step by step. B: the 15 most changed of the 42 packages whose only author has left (truck factor 1).</figcaption>
+<figcaption><strong>Figure 5.</strong> A: the files that answer Task 2.3, read once by authorship over the whole history and once by the changes of the last two years. B: code whose only author has left, by that author, with the number of people who changed it in the last two years.</figcaption>
 </figure>
 
-Most files have a single author: 1,561 of the 2,291 production files. In 711 files every author has left the project. Across the whole system, 9 developers would have to leave before more than half of the files lose their last author (truck factor 9).
+Task 2.3 asks for complex core components that are maintained almost exclusively by one developer, especially if that developer is no longer active. "Maintained by one developer" can be read in two ways, and we check both:
+- **author:** who knows the file, by the Degree of Authorship over its whole history ([section 2.8](#28-knowledge-loss));
+- **maintainer:** who changed the file in the last two years.
 
-Task 2.3 asks for complex core components with one author ([Figure 5](#fig-5) A). 114 files contain a method with a cyclomatic complexity above 14, and 10 of them are core, with more than 22 files depending on them. Three of these have a single author, and in **two that author has left**:
-- `LibraryTab`, by mortenalver, last commit in 2011;
-- `Date`, by Tobias Diez, last commit in January 2023.
+"Especially if no longer active" decides which cases come first. It does not exclude the others.
 
-`LibraryTab` keeps its early author because DOA weighs creating the file heavily ([section 2.9](#29-limitations)). It is still a core file that its present developers know only in part.
+Of the 2,291 production files, 114 contain a method with a cyclomatic complexity above 14, and 10 of them are core: more than 22 other files depend on each. Table 6 shows these ten files under both readings.
 
-The wider risk lies in packages ([Figure 5](#fig-5) B). 187 of 361 packages depend on one developer (truck factor 1), and in 42 of them that developer has left. All 42 were changed in the last two years. Yubo Cao, who left in October 2025, is the only author of 12 of them: the guided walkthrough and the welcome tab. The others belong to older parts, such as the key bindings, the document viewer, auto-completion and four packages of the OpenOffice integration (antalk2, 2022).
+<p class="table-caption" id="tab-6" data-title="Complex core files: authors and maintainers"><strong>Table 6.</strong> The 10 complex core files: their authors over the whole history and the people who changed them in the last two years. * = has left the project.</p>
+
+| File | Most complex method | Files depending on it | Authors (whole history) | People who changed it in 2 years | Most active of them |
+| :--- | :---: | ---: | :--- | :---: | :--- |
+| `NativeDesktop` | 22 | 56 | Oliver Kopp | 3 | Oliver Kopp, 50% |
+| `LibraryTab` | 15 | 58 | mortenalver* | 16 | Oliver Kopp, 33% |
+| `Date` | 18 | 25 | Tobias Diez* | 4 | jadegold55, 25% |
+| `Author` | 24 | 33 | Oliver Kopp, Tobias Diez* | 1 | Oliver Kopp, 100% |
+| `Month` | 26 | 23 | Oliver Kopp, Tobias Diez* | 3 | Prasanth, 33% |
+| `ViewModelListCellFactory` | 15 | 39 | Tobias Boceck*, Tobias Diez* | 4 | Skyhawkcoder30, 25% |
+| `URLDownload` | 18 | 45 | Oliver Kopp, Simon Harrer*, Stefan Kolb* | 7 | Oliver Kopp, 33% |
+| `StringUtil` | 16 | 232 | Oliver Kopp, Oscar Gustafsson* | 9 | Oliver Kopp, 39% |
+| `BibtexParser` | 21 | 29 | Oliver Kopp and 3 others* | 9 | Oliver Kopp, 35% |
+| `BibEntry` | 80 | 634 | Oliver Kopp, Tobias Diez* | 13 | Oliver Kopp, 38% |
+
+By authorship, three of the ten files have a single author, and two of these authors have left: `LibraryTab` (mortenalver, last commit in 2011) and `Date` (Tobias Diez, last commit in 2023).
+
+By maintenance the picture turns around. In the last two years 16 people changed `LibraryTab` and 4 changed `Date`. Their only author created the file long ago, and the Degree of Authorship weighs creating a file heavily ([section 2.9](#29-limitations)); other people maintain these files today. Only `Author` was changed by a single person, Oliver Kopp, who is active, and he changed it once.
+
+**No complex core file of JabRef is maintained by a single developer today.** Single ownership is common, but not in the complex core. 1,560 files have one author, and 694 of the 1,436 files changed in the last two years were changed by one person only. Almost all of them are simple or used by few other files.
+
+The knowledge that has left the project lies elsewhere ([Figure 5](#fig-5) B). In 659 files, holding 23.6% of the code, the only author has left. These files fall into two groups:
+- **Code that others have taken over.** The 145 files of Tobias Diez were changed by 98 people in the last two years, the 46 files of mortenalver by 81. Their knowledge has passed to new people through this work.
+- **Recent features that few people touch.** The 63 files of Yubo Cao, the guided walkthrough and the welcome tab (5,828 lines), were changed by 13 people; the 51 files of antalk2 in the OpenOffice integration by 6. Little other code uses them: no file of Yubo Cao has more than 15 dependants. A fault stays inside the feature, but the feature has no one who knows it well.
+
+Across the whole system, 9 developers would have to leave before more than half of the files lose their last author (truck factor 9).
 
 ### <span class="num">3.5</span> Test coverage (input to Task 3.3)
 
@@ -324,7 +349,7 @@ Each card gives the measured symptoms with the cause they point to, the probable
 
 **Location.** `jablib/…/logic/preferences/JabRefCliPreferences.java`, `jabgui/…/gui/preferences/JabRefGuiPreferences.java` and their interfaces `CliPreferences` / `GuiPreferences` ("the hubs").
 
-<p class="table-caption" id="tab-6" data-title="Symptoms of issue #1"><strong>Table 6.</strong> Measured symptoms of issue #1 and the root causes (below) they point to.</p>
+<p class="table-caption" id="tab-7" data-title="Symptoms of issue #1"><strong>Table 7.</strong> Measured symptoms of issue #1 and the root causes (below) they point to.</p>
 
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
@@ -368,7 +393,7 @@ Each card gives the measured symptoms with the cause they point to, the probable
 
 **Location.** `jabgui/…/gui/git/` (`GitPullAction`, `GitPushAction`, `GitAutoSync`) and `jablib/…/logic/git/` (`GitHandler`, `GitStatusChecker`, `GitRevisionLocator`, `GitSyncService`).
 
-<p class="table-caption" id="tab-7" data-title="Symptoms of issue #2"><strong>Table 7.</strong> Measured symptoms of issue #2 and the root causes (below) they point to.</p>
+<p class="table-caption" id="tab-8" data-title="Symptoms of issue #2"><strong>Table 8.</strong> Measured symptoms of issue #2 and the root causes (below) they point to.</p>
 
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
@@ -421,7 +446,7 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 
 **Location.** Four features of two authors: the guided walkthrough (`jabgui/…/gui/walkthrough/`) and the welcome tab with quick settings (`jabgui/…/gui/welcome/`) by author A; the language server (`jabls`) and the CAYW picker GUI (`jabsrv`) by author B.
 
-<p class="table-caption" id="tab-8" data-title="Symptoms of issue #3"><strong>Table 8.</strong> Measured symptoms of issue #3 (application code files only). The owner's share counts added lines; ownership in section 2 counts commits, so two features show 78% here.</p>
+<p class="table-caption" id="tab-9" data-title="Symptoms of issue #3"><strong>Table 9.</strong> Measured symptoms of issue #3 (application code files only). The owner's share counts added lines; ownership in section 2 counts commits, so two features show 78% here.</p>
 
 | Feature | Files: prod. / test | Owner's share of lines | Owner worked on it | Two largest commits' share | Later commits by others (lines, median per commit) |
 | :--- | :---: | :---: | :--- | :---: | :--- |
@@ -451,7 +476,7 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 
 ### <span class="num">4.4</span> Other findings
 
-<p class="table-caption" id="tab-9" data-title="Pattern check of the GUI hotspots"><strong>Table 9.</strong> The other GUI hotspots checked for cause 1 of <a href="#41-issue-1-preferences-subsystem-cost-of-change">issue #1</a> (non-bulk commits, finished reset/import series excluded; commit type from the commit message).</p>
+<p class="table-caption" id="tab-10" data-title="Pattern check of the GUI hotspots"><strong>Table 10.</strong> The other GUI hotspots checked for cause 1 of <a href="#41-issue-1-preferences-subsystem-cost-of-change">issue #1</a> (non-bulk commits, finished reset/import series excluded; commit type from the commit message).</p>
 
 | File | Feature / fix commits | Touch other packages | Lines 2024-11 → 2026-11 | Top 3 commits' share of growth | Fan-in | Verdict |
 | :--- | :---: | :---: | :--- | :---: | :---: | :--- |
@@ -467,9 +492,9 @@ public PullOutcome pull(BibDatabaseContext library, Path bibFile,
 
 ### <span class="num">5.1</span> Method
 
-Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](#tab-10)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
+Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 11](#tab-11)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
 
-<p class="table-caption" id="tab-10" data-title="Scoring rules"><strong>Table 10.</strong> Rules for scoring cost, risk and impact.</p>
+<p class="table-caption" id="tab-11" data-title="Scoring rules"><strong>Table 11.</strong> Rules for scoring cost, risk and impact.</p>
 
 | Score | 1 | 2 | 3 |
 | :--- | :--- | :--- | :--- |
@@ -482,7 +507,7 @@ Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 10](
 
 ### <span class="num">5.2</span> Issues ranked
 
-<p class="table-caption" id="tab-11" data-title="Issues ranked"><strong>Table 11.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
+<p class="table-caption" id="tab-12" data-title="Issues ranked"><strong>Table 12.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
 
 | Priority | Issue | Commits 24m | Slows delivery because | Coverage | Fix cost | Value |
 | :---: | :--- | ---: | :--- | :---: | :---: | :---: |
@@ -501,7 +526,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 <figcaption><strong>Figure 10.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
 </figure>
 
-<p class="table-caption" id="tab-12" data-title="Prioritised refactorings"><strong>Table 12.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
+<p class="table-caption" id="tab-13" data-title="Prioritised refactorings"><strong>Table 13.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
 
 | Rank | ID | Refactoring | Cost | Risk (coverage) | Commits 24m | T / B | Value | Quadrant | Wave |
 | ---: | :--- | :--- | :---: | :--- | ---: | :---: | :---: | :--- | :---: |
@@ -526,7 +551,7 @@ Issue #1 comes first on both criteria: its code is touched weekly and most of th
 
 The rank says what is worth most; the waves say what can safely go first. Every success check is a number that can be measured again on a later version of the code, so the team can see whether the causes are going away.
 
-<p class="table-caption" id="tab-13" data-title="Waves, entry conditions and exit criteria"><strong>Table 13.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
+<p class="table-caption" id="tab-14" data-title="Waves, entry conditions and exit criteria"><strong>Table 14.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
 
 | Wave | Items | Starts when | Done when |
 | :---: | :--- | :--- | :--- |

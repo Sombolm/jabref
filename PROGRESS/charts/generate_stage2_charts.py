@@ -6,7 +6,7 @@ Figures (PROGRESS/charts/):
     05_hotspot_matrix.png                Task 2.1  rank of the leading files in each of the 18 hotspot rankings
     07_coupling_funnel_sensitivity.png   Task 2.2  selection funnel + threshold sensitivity grid
     08_coupling_pairs.png              Task 2.2  >70% co-change pairs with / without static dependency
-    09_knowledge_loss.png                Task 2.3  DOA file funnel + truck-factor-1 packages whose developer left
+    09_knowledge_loss.png                Task 2.3  author vs maintainer funnel + code whose only author left
     10_stage3_evidence_matrix.png        Bridge    candidate issue areas x Stage 2 signals
 
 Palette: validated with the dataviz skill validator (light mode). Emphasis = blue #257de0, context = grey,
@@ -83,6 +83,7 @@ def load() -> dict:
         "grid": pd.read_csv(STAGE2_DIR / "stage2_coupling_sensitivity.csv"),
         "kl": pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_all.csv"),
         "kl_pk": pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_packages.csv"),
+        "kl_dev": pd.read_csv(STAGE2_DIR / "stage2_knowledge_loss_developers.csv"),
         "cand": pd.read_csv(STAGE2_DIR / "stage2_stage3_candidates.csv"),
         "dec": json.loads((STAGE2_DIR / "stage2_decisions.json").read_text(encoding="utf-8")),
     }
@@ -322,41 +323,48 @@ def coupling_pairs(d: dict, hidden_only: bool = False) -> plt.Figure:
 # ---------------------------------------------------------------------------------------------------------------
 def knowledge_loss(d: dict) -> plt.Figure:
     dec = d["dec"]["task_2_3"]
-    pk = d["kl_pk"]
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 6.0), gridspec_kw={"width_ratios": [1, 1.15], "wspace": 0.62})
-    funnel = dec["funnel"]
-    labels = [f["step"] for f in funnel]
-    vals = [f["files"] for f in funnel]
-    y = np.arange(len(vals))
-    ax.barh(y, [max(v, 0.9) for v in vals], color=[BLUE] * (len(vals) - 1) + [CRIT], height=0.6)
+    dev = d["kl_dev"].head(12).iloc[::-1].reset_index(drop=True)
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14, 5.8), gridspec_kw={"width_ratios": [1, 1.1], "wspace": 0.55})
+    fa, fm = dec["funnel_authorship"], dec["funnel_maintenance"]
+    rows = [("Production code files", fa[0]["files"], None), ("Complex: a method above 14", fa[1]["files"], None),
+            ("Core: more than 22 files\ndepend on it", fa[2]["files"], None),
+            ("One person", fa[3]["files"], fm[4]["files"]), ("That person has left", fa[4]["files"], fm[5]["files"])]
+    for i, (label, a, mnt) in enumerate(rows):
+        if mnt is None:
+            ax.barh(i, a, height=0.55, color=CONTEXT)
+            ax.text(a * 1.15, i, f"{a:,}", va="center", fontsize=10, fontweight="bold", color=INK)
+        else:
+            for off, v, col in ((-0.15, a, BLUE), (0.15, mnt, ORANGE)):
+                ax.barh(i + off, max(v, 0.001), height=0.28, color=col)
+                ax.text(max(v, 0.85) * 1.15, i + off, f"{v}", va="center", fontsize=10, fontweight="bold", color=INK)
     ax.set_xscale("log")
-    ax.set_xlim(0.8, max(vals) * 12)
-    ax.set_ylim(len(vals) - 0.4, -0.6)
-    ax.set_yticks(y, [f"{i + 1}. {l}" for i, l in enumerate(labels)], fontsize=9)
-    for i, v in enumerate(vals):
-        ax.text(max(v, 0.9) * 1.15, i, f"{v:,}", va="center", fontsize=10, color=INK, fontweight="bold")
+    ax.set_xlim(0.8, 2291 * 12)
+    ax.set_ylim(len(rows) - 0.5, -0.5)
+    ax.set_yticks(range(len(rows)), [r[0] for r in rows], fontsize=9.2)
     ax.grid(axis="y", visible=False)
     ax.set_axisbelow(True)
     ax.set_xlabel("Production files (log scale)")
-    ax.set_title("A · Files: complex core code with one author who has left", loc="left", fontsize=10.5)
-    left = [r for r in dec["complex_core_files"] if r["n_authors"] == 1 and r["all_authors_left"]]
-    note = "; ".join(f"{short(r['file_path'])} ({r['authors']})" for r in left)
-    ax.text(0, -0.2, f"Step 5: {note}", transform=ax.transAxes, fontsize=8.8, color=INK, va="top")
+    ax.set_title("A · Task 2.3: complex core files with one person", loc="left", fontsize=10.5)
+    ax.legend(handles=[Patch(color=BLUE, label="author (whole history, DOA)"),
+                       Patch(color=ORANGE, label="maintainer (changes of the last 24 months)")],
+              loc="upper center", bbox_to_anchor=(0.4, -0.14), ncol=1, fontsize=8.8)
 
-    top = pk.head(15).iloc[::-1].reset_index(drop=True)
-    ax2.barh(range(len(top)), top["commits_24m"], color=CRIT, height=0.62)
-    ax2.set_yticks(range(len(top)), [p.replace("org.jabref.", "") for p in top["package"]], fontsize=8.8)
-    for i, r in top.iterrows():
-        ax2.text(r.commits_24m + 0.4, i, f"{r.tf_developers}, left {str(r.last_commit)[:7]}", va="center", fontsize=8.3, color=INK2)
-    ax2.set_xlim(0, top["commits_24m"].max() * 1.75)
+    ax2.barh(range(len(dev)), dev["loc"], color=CRIT, height=0.62)
+    ax2.set_yticks(range(len(dev)), [f"{r.developer} (left {str(r.last_commit)[:4]})" for r in dev.itertuples()], fontsize=9)
+    for i, r in dev.iterrows():
+        ax2.text(r["loc"] + 150, i, f"{r.files} files · {r.core_files} core · changed by {r.maintainers_24m} people",
+                 va="center", fontsize=8.3, color=INK2)
+    ax2.set_xlim(0, dev["loc"].max() * 1.9)
     ax2.grid(axis="y", visible=False)
     ax2.set_axisbelow(True)
-    ax2.set_xlabel("Commits touching the package in the last 24 months")
-    ax2.set_title(f"B · Packages: {dec['packages_truck_factor_1_developer_left']} of {dec['packages']} have truck factor 1 "
-                  "and that developer has left (15 most changed)", loc="left", fontsize=10.5)
-    fig.suptitle("Task 2.3 · Knowledge loss: code whose only author has left", fontsize=12.5, fontweight="bold", color=INK)
-    subtitle(fig, "Authors by Degree of Authorship over the whole history; left = no commit in the last year.", y=0.95)
-    fig.subplots_adjust(left=0.24, right=0.97, top=0.86, bottom=0.2)
+    ax2.set_xlabel("Lines of code whose only author has left")
+    o = dec["bus_factor_1_overall"]
+    ax2.set_title(f"B · Code whose only author has left: {o['one_author_left']} files, {o['one_author_left_loc_pct']:g}% of the code "
+                  "(12 largest authors)", loc="left", fontsize=10.5)
+    fig.suptitle("Task 2.3 · Knowledge loss: who knows the code and who maintains it now", fontsize=12.5, fontweight="bold", color=INK)
+    subtitle(fig, "Author = Degree of Authorship over the whole history; maintainer = person who changed the file in the last 24 months; "
+             "left = no commit in the last year.", y=0.95)
+    fig.subplots_adjust(left=0.17, right=0.98, top=0.86, bottom=0.24)
     return fig
 
 

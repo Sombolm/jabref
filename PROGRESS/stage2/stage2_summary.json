@@ -69,7 +69,7 @@
   ],
   "logical_coupling_gt70_total": 26,
   "logical_coupling_gt70_no_direct_dep_non_manifest": 10,
-  "knowledge_loss_funnel": [
+  "knowledge_loss_funnel_authorship": [
     {
       "step": "Production code files",
       "files": 2291
@@ -83,12 +83,38 @@
       "files": 10
     },
     {
-      "step": "Bus Factor 1: one author",
+      "step": "One author (whole history)",
       "files": 3
     },
     {
       "step": "That author has left",
       "files": 2
+    }
+  ],
+  "knowledge_loss_funnel_maintenance": [
+    {
+      "step": "Production code files",
+      "files": 2291
+    },
+    {
+      "step": "Complex: a method with cyclomatic complexity > 14",
+      "files": 114
+    },
+    {
+      "step": "Core: more than 22 files depend on it",
+      "files": 10
+    },
+    {
+      "step": "Changed in the last 24 months",
+      "files": 10
+    },
+    {
+      "step": "Changed by one person only",
+      "files": 1
+    },
+    {
+      "step": "That person has left",
+      "files": 0
     }
   ],
   "packages_truck_factor_1_developer_left": 42

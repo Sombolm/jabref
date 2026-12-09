@@ -185,6 +185,8 @@ Findings:
 
 **Task 2.3 reading (2026-12-10, authors):** the assignment asks for components 'maintained almost exclusively by a single developer'. DOA measures authorship (creation weighs heavily) and does not show who maintains a file now. Stage 2 therefore reads the condition twice: one DOA author (sourced) and one person making all non-bulk human changes in the last 24 months (literal reading of 'exclusively', no threshold). 'Especially if no longer active' ranks the cases instead of filtering them. The package-level truck factor (our extension of Avelino's system-level measure) is no longer used to size the risk in the report; it only feeds the knowledge-loss signal of the Stage 3 evidence matrix. Code whose only author has left is counted in files and lines, grouped by that author.
 
+**Stage 3 re-run (2026-12-10):** issues chosen from the evidence matrix by number of signals, then by commits in 24 months (top 3: Preferences, OpenOffice, Main window). Evidence labels dropped: each cause states what it rests on. Root-cause rule in the section 4 intro in plain words: a property of the code or process that produces the symptoms through a mechanism shown in the data, still at work in the analysed version. Refactoring risk by the Heitlager unit-test bands (high < 60%, medium 60–80%, low >= 80% or no production code changed).
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

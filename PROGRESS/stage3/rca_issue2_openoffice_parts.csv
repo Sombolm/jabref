@@ -1,0 +1,4 @@
+part,files,loc,line_coverage_pct,commits_24m,people_24m,files_only_author_left
+"Layered core (model, backend, frontend, actions, JStyle)",92,7050,28.8,23,11,51
+CSL and BST engines,15,2390,19.0,37,7,0
+"GUI (panel, dialogs, OOBibBase)",18,3351,3.6,48,15,5

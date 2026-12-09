@@ -1,0 +1,4 @@
+file,commits_24m,non_bulk_commits_24m,people_24m,doa_authors,pct_feature_commits,pct_fix_commits,pct_commits_touching_other_packages,co_changed_packages,lines_2024_11_18,lines_2026_11_18,loc,cyclomatic_sum,cbo,static_fan_in,static_fan_out,median_rank,god_class,long_methods,line_coverage_pct
+JabRefGUI,68,44,18,Carl Christian Snethlage; Oliver Kopp; Tobias Diez,66,25,86,113,406,681,530,44,52,1,50,3.5,False,1,0.0
+LibraryTab,65,48,16,mortenalver,67,23,83,78,1192,1607,1217,192,102,58,92,3.5,True,0,34.0
+JabRefFrame,63,47,28,mortenalver,57,28,74,71,655,1014,833,92,78,2,54,5.5,True,2,6.5

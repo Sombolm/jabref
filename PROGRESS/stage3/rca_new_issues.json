@@ -1,0 +1,279 @@
+{
+  "baseline": "454ee663981cf6c51b5fc3f190fb0ed0fcdf799b",
+  "issue2_openoffice": {
+    "files": 140,
+    "loc": 15008,
+    "commits_24m": 85,
+    "people_24m": 21,
+    "line_coverage_pct": 25.0,
+    "god_classes": 13,
+    "god_class_files": [
+      "OOBibBase.java",
+      "JStyle.java",
+      "CSLReferenceMarkManager.java",
+      "OOTextIntoOO.java",
+      "JStyleGetCitationMarker.java",
+      "StyleSelectDialogViewModel.java",
+      "CSLCitationOOAdapter.java",
+      "OOFrontend.java",
+      "BSTReferenceMarkManager.java",
+      "BSTCitationOOAdapter.java",
+      "NamedRangeReferenceMark.java",
+      "Backend52.java",
+      "OpenOfficePreferences.java"
+    ],
+    "long_methods": 9,
+    "complex_files": 9,
+    "duplicated_lines": 770,
+    "best_median_rank": 14.0,
+    "files_only_author_left": 58,
+    "loc_only_author_left": 3415,
+    "only_author_left_by_author": {
+      "antalk2": 51,
+      "Oscar Gustafsson": 4,
+      "Christoph": 3
+    },
+    "parts": [
+      {
+        "part": "Layered core (model, backend, frontend, actions, JStyle)",
+        "files": 92,
+        "loc": 7050,
+        "line_coverage_pct": 28.8,
+        "commits_24m": 23,
+        "people_24m": 11,
+        "files_only_author_left": 51
+      },
+      {
+        "part": "CSL and BST engines",
+        "files": 15,
+        "loc": 2390,
+        "line_coverage_pct": 19.0,
+        "commits_24m": 37,
+        "people_24m": 7,
+        "files_only_author_left": 0
+      },
+      {
+        "part": "GUI (panel, dialogs, OOBibBase)",
+        "files": 18,
+        "loc": 3351,
+        "line_coverage_pct": 3.6,
+        "commits_24m": 48,
+        "people_24m": 15,
+        "files_only_author_left": 5
+      }
+    ],
+    "engines_first_commit": {
+      "JStyle": "2011-08-20 mortenalver",
+      "layered core (Backend52)": "2021-08-21 antalk2",
+      "CSL": "2024-07-16 Subhramit Basu Bhowmick",
+      "BST": "2026-07-25 Subhramit Basu"
+    },
+    "oostyle_interface_methods": [
+      "getName",
+      "isInternalStyle",
+      "getPath"
+    ],
+    "style_type_checks": 40,
+    "style_type_check_files": 9,
+    "style_type_checks_by_file": {
+      "OOBibBase.java": 11,
+      "OpenOfficePanel.java": 11,
+      "StyleSelectDialogView.java": 5,
+      "StyleSelectDialogViewModel.java": 5,
+      "BSTCitationOOAdapter.java": 3,
+      "OOFrontend.java": 2,
+      "OpenOfficeTabViewModel.java": 1,
+      "OpenOfficePreferences.java": 1,
+      "CSLCitationOOAdapter.java": 1
+    },
+    "uno_files": 62,
+    "uno_coverage_pct": 8.7,
+    "uno_lines": 4429,
+    "non_uno_files": 78,
+    "non_uno_coverage_pct": 47.1,
+    "uno_files_outside_openoffice": 0,
+    "reference_mark_managers_shared_blocks": 51,
+    "reference_mark_managers_duplicated_lines": {
+      "BSTReferenceMarkManager.java": 131,
+      "CSLReferenceMarkManager.java": 123
+    },
+    "bst_engine_commits": {
+      "8a1ec40c73": {
+        "title": "Support BST styles in LibreOffice (#16315)",
+        "date": "2026-07-25",
+        "added": 11,
+        "modified_existing": [
+          "gui/openoffice/JStyleSelectViewModel.java",
+          "gui/openoffice/ModifyBibliographyPropertiesDialogView.java",
+          "gui/openoffice/ModifyBibliographyPropertiesDialogViewModel.java",
+          "gui/openoffice/OOBibBase.java",
+          "gui/openoffice/OpenOfficePanel.java",
+          "gui/openoffice/StyleSelectDialogView.java",
+          "gui/openoffice/StyleSelectDialogViewModel.java",
+          "jablib/src/main/java/module-info.java",
+          "logic/openoffice/OpenOfficePreferences.java",
+          "logic/preferences/JabRefCliPreferences.java",
+          "logic/preview/BstPreviewLayout.java"
+        ]
+      },
+      "9d87d95220": {
+        "title": "Improve BST integration (#16678)",
+        "date": "2026-08-28",
+        "added": 1,
+        "modified_existing": [
+          "gui/openoffice/OOBibBase.java",
+          "gui/openoffice/OOError.java",
+          "gui/openoffice/StyleSelectDialogView.java",
+          "gui/openoffice/StyleSelectDialogViewModel.java",
+          "logic/bst/BstVM.java",
+          "logic/openoffice/bst/BSTFormatUtils.java",
+          "logic/openoffice/bst/BstEntryRenderer.java",
+          "logic/openoffice/bst/PandocLatexConverter.java",
+          "logic/openoffice/oocsltext/BSTCitationOOAdapter.java",
+          "logic/openoffice/oocsltext/BSTReferenceMarkManager.java",
+          "logic/openoffice/oocsltext/BstUpdateBibliography.java",
+          "logic/openoffice/style/BstCitationFormat.java",
+          "logic/openoffice/style/BstStyle.java",
+          "logic/openoffice/style/BstStyleLoader.java",
+          "logic/preferences/JabRefCliPreferences.java",
+          "logic/preview/BstPreviewLayout.java"
+        ]
+      }
+    }
+  },
+  "issue3_main_window": {
+    "files": [
+      {
+        "file": "JabRefGUI",
+        "commits_24m": 68,
+        "non_bulk_commits_24m": 44,
+        "people_24m": 18,
+        "doa_authors": "Carl Christian Snethlage; Oliver Kopp; Tobias Diez",
+        "pct_feature_commits": 66,
+        "pct_fix_commits": 25,
+        "pct_commits_touching_other_packages": 86,
+        "co_changed_packages": 113,
+        "lines_2024_11_18": 406,
+        "lines_2026_11_18": 681,
+        "loc": 530,
+        "cyclomatic_sum": 44,
+        "cbo": 52,
+        "static_fan_in": 1,
+        "static_fan_out": 50,
+        "median_rank": 3.5,
+        "god_class": false,
+        "long_methods": 1,
+        "line_coverage_pct": 0.0
+      },
+      {
+        "file": "LibraryTab",
+        "commits_24m": 65,
+        "non_bulk_commits_24m": 48,
+        "people_24m": 16,
+        "doa_authors": "mortenalver",
+        "pct_feature_commits": 67,
+        "pct_fix_commits": 23,
+        "pct_commits_touching_other_packages": 83,
+        "co_changed_packages": 78,
+        "lines_2024_11_18": 1192,
+        "lines_2026_11_18": 1607,
+        "loc": 1217,
+        "cyclomatic_sum": 192,
+        "cbo": 102,
+        "static_fan_in": 58,
+        "static_fan_out": 92,
+        "median_rank": 3.5,
+        "god_class": true,
+        "long_methods": 0,
+        "line_coverage_pct": 34.0
+      },
+      {
+        "file": "JabRefFrame",
+        "commits_24m": 63,
+        "non_bulk_commits_24m": 47,
+        "people_24m": 28,
+        "doa_authors": "mortenalver",
+        "pct_feature_commits": 57,
+        "pct_fix_commits": 28,
+        "pct_commits_touching_other_packages": 74,
+        "co_changed_packages": 71,
+        "lines_2024_11_18": 655,
+        "lines_2026_11_18": 1014,
+        "loc": 833,
+        "cyclomatic_sum": 92,
+        "cbo": 78,
+        "static_fan_in": 2,
+        "static_fan_out": 54,
+        "median_rank": 5.5,
+        "god_class": true,
+        "long_methods": 2,
+        "line_coverage_pct": 6.5
+      }
+    ],
+    "commits_touching_2plus": 19,
+    "commits_touching_any": 118,
+    "jabrefgui_injector_registrations": 22,
+    "jabrefgui_static_service_fields": 19,
+    "jabrefgui_commit_kinds": {
+      "fix": 11,
+      "feature": 29,
+      "refactor": 4
+    },
+    "jabrefframe_shared_database_lines": 41,
+    "librarytab_public_methods": 52,
+    "librarytab_consumers": 59,
+    "librarytab_methods_used_median": 2.0,
+    "librarytab_consumers_using_le_3": 48,
+    "librarytab_consumers_using_0": 15,
+    "librarytab_method_popularity": [
+      [
+        "getBibDatabaseContext",
+        19
+      ],
+      [
+        "getUndoManager",
+        19
+      ],
+      [
+        "getDatabase",
+        15
+      ],
+      [
+        "",
+        15
+      ],
+      [
+        "getSelectedEntries",
+        12
+      ],
+      [
+        "createLibraryTab",
+        7
+      ],
+      [
+        "getMainTable",
+        5
+      ],
+      [
+        "showAndEdit",
+        5
+      ],
+      [
+        "clearAndSelect",
+        4
+      ],
+      [
+        "deleteEntry",
+        3
+      ],
+      [
+        "resetChangedProperties",
+        2
+      ],
+      [
+        "searchQueryProperty",
+        2
+      ]
+    ]
+  }
+}

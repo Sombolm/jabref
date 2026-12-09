@@ -1,0 +1,60 @@
+file,methods_used,methods
+jabgui/src/main/java/org/jabref/gui/exporter/SaveDatabaseAction.java,16,closeSearchContext; createSearchContext; getBibDatabaseContext; getDatabase; getMainTable; getSelectedEntries; getUndoManager; installAutosaveManagerAndBackupManager; isSaving; registerUndoableChanges; resetChangeMonitor; resetChangedProperties; resumeChangeMonitor; setSaving; suspendChangeMonitor; updateTabTitle
+jabgui/src/main/java/org/jabref/gui/frame/JabRefFrame.java,13,canGoBackProperty; canGoForwardProperty; createLibraryTab; getAutoCompleter; getBibDatabaseContext; getDatabase; getMainTable; getSelectedEntries; requestClose; resultSizeProperty; searchQueryProperty; setAutoCompleterChangedListener; startDataLoadingTask
+jabgui/src/main/java/org/jabref/gui/entryeditor/EntryEditor.java,6,deleteEntry; getBibDatabaseContext; getUndoManager; listen; selectNextEntry; selectPreviousEntry
+jabgui/src/main/java/org/jabref/gui/maintable/MainTable.java,5,clearAndSelect; getDatabase; getLoading; insertEntry; showAndEdit
+jabgui/src/main/java/org/jabref/gui/frame/JabRefFrameViewModel.java,5,clearAndSelect; getBibDatabaseContext; getDatabase; getUndoManager; isLoading
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,5,createLibraryTab; getDatabase; getSelectedEntries; getUndoManager; importCitedEntriesWithDuplicateCheck
+jabgui/src/main/java/org/jabref/gui/shared/SharedDatabaseUIManager.java,5,createLibraryTab; getBibDatabaseContext; getDatabase; getLoading; getUndoManager
+jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationRelationsTab.java,4,getDatabase; getMainTable; getUndoManager; showAndEdit
+jabgui/src/main/java/org/jabref/gui/shared/SharedDatabaseLoginDialogViewModel.java,4,createLibraryTab; getBibDatabaseContext; getDatabase; startDataLoadingTask
+jabgui/src/main/java/org/jabref/gui/edit/EditAction.java,4,copyEntry; cutEntry; deleteEntry; pasteEntry
+jabgui/src/main/java/org/jabref/gui/entryeditor/EntryEditorViewModel.java,4,deleteEntry; getBibDatabaseContext; getSelectedEntries; getUndoManager
+jabgui/src/main/java/org/jabref/gui/importer/actions/OpenDatabaseAction.java,3,createLibraryTab; getBibDatabaseContext; getDatabase
+jabgui/src/main/java/org/jabref/gui/consistency/ConsistencyCheckDialog.java,3,clearAndSelect; listen; showAndEdit
+jabgui/src/main/java/org/jabref/gui/dialogs/BackupUIManager.java,3,getBibDatabaseContext; getDatabase; getUndoManager
+jabgui/src/main/java/org/jabref/gui/edit/ReplaceStringViewModel.java,3,getDatabase; getSelectedEntries; getUndoManager
+jabgui/src/main/java/org/jabref/gui/maintable/RightClickMenu.java,3,getBibDatabaseContext; getSelectedEntries; getUndoManager
+jabgui/src/main/java/org/jabref/gui/newentry/NewEntryViewModel.java,2,getBibDatabaseContext; getUndoManager
+jabgui/src/main/java/org/jabref/gui/search/GlobalSearchBar.java,2,getMainTable; searchQueryProperty
+jabgui/src/main/java/org/jabref/gui/newentry/NewEntryView.java,2,getBibDatabaseContext; showAndEdit
+jabgui/src/main/java/org/jabref/gui/frame/FrameDndHandler.java,2,dropEntry; getBibDatabaseContext
+jabgui/src/main/java/org/jabref/gui/importer/actions/ImportCommand.java,2,getBibDatabaseContext; getDatabase
+jabgui/src/main/java/org/jabref/gui/integrity/IntegrityCheckDialog.java,2,clearAndSelect; getBibDatabaseContext
+jabgui/src/main/java/org/jabref/gui/linkedfile/AttachFileAction.java,2,getSelectedEntries; getUndoManager
+jabgui/src/main/java/org/jabref/gui/duplicationFinder/DuplicateSearch.java,2,getDatabase; getUndoManager
+jabgui/src/main/java/org/jabref/gui/entryeditor/OpenEntryEditorAction.java,2,getSelectedEntries; showAndEdit
+jabgui/src/main/java/org/jabref/gui/autosaveandbackup/BackupManager.java,2,getDatabase; getMainTable
+jabgui/src/main/java/org/jabref/gui/citationkeypattern/GenerateCitationKeyAction.java,2,getSelectedEntries; getUndoManager
+jabgui/src/main/java/org/jabref/gui/undo/UndoAction.java,2,getBibDatabaseContext; getUndoManager
+jabgui/src/main/java/org/jabref/gui/undo/RedoAction.java,2,getBibDatabaseContext; getUndoManager
+jabgui/src/main/java/org/jabref/gui/specialfields/SpecialFieldAction.java,2,getSelectedEntries; getUndoManager
+jabgui/src/main/java/org/jabref/gui/search/RebuildFulltextSearchIndexAction.java,1,getSearchContext
+jabgui/src/main/java/org/jabref/gui/entryeditor/fileannotationtab/FulltextSearchResultsTab.java,1,searchResultsProperty
+jabgui/src/main/java/org/jabref/gui/git/GitCommitAction.java,1,isModified
+jabgui/src/main/java/org/jabref/gui/importer/NewEntryAction.java,1,insertEntry
+jabgui/src/main/java/org/jabref/gui/integrity/IntegrityCheckAction.java,1,getDatabase
+jabgui/src/main/java/org/jabref/gui/walkthrough/declarative/sideeffect/OpenLibrarySideEffect.java,1,createLibraryTab
+jabgui/src/main/java/org/jabref/gui/welcome/WelcomeTab.java,1,createLibraryTab
+jabgui/src/main/java/org/jabref/gui/cleanup/CleanupAction.java,1,getUndoManager
+jabgui/src/main/java/org/jabref/gui/cleanup/CleanupDialogViewModel.java,1,getSelectedEntries
+jabgui/src/main/java/org/jabref/gui/collab/DatabaseChangeMonitor.java,1,resetChangedProperties
+jabgui/src/main/java/org/jabref/gui/edit/CopyTo.java,1,getSelectedEntries
+jabgui/src/main/java/org/jabref/gui/entryeditor/FieldsEditorTab.java,1,getUndoManager
+jabgui/src/main/java/org/jabref/gui/entryeditor/LatexCitationsTabViewModel.java,1,getBibDatabaseContext
+jabgui/src/main/java/org/jabref/gui/util/BindingsHelper.java,1,getBibDatabaseContext
+jabgui/src/main/java/org/jabref/gui/entryeditor/LatexCitationsTab.java,0,
+jabgui/src/main/java/org/jabref/gui/entryeditor/citationrelationtab/CitationEntryReviewDialog.java,0,
+jabgui/src/main/java/org/jabref/gui/edit/ReplaceStringView.java,0,
+jabgui/src/main/java/org/jabref/gui/dialogs/AutosaveUiManager.java,0,
+jabgui/src/main/java/org/jabref/gui/LibraryTabContainer.java,0,
+jabgui/src/main/java/org/jabref/gui/cleanup/CleanupDialog.java,0,
+jabgui/src/main/java/org/jabref/gui/consistency/ConsistencyCheckAction.java,0,
+jabgui/src/main/java/org/jabref/gui/StateManager.java,0,
+jabgui/src/main/java/org/jabref/gui/JabRefGuiStateManager.java,0,
+jabgui/src/main/java/org/jabref/gui/edit/ReplaceStringAction.java,0,
+jabgui/src/main/java/org/jabref/gui/frame/ProcessingLibraryDialog.java,0,
+jabgui/src/main/java/org/jabref/gui/exporter/SaveAllAction.java,0,
+jabgui/src/main/java/org/jabref/gui/exporter/SaveAction.java,0,
+jabgui/src/main/java/org/jabref/gui/specialfields/SpecialFieldViewModel.java,0,
+jabgui/src/main/java/org/jabref/gui/specialfields/SpecialFieldMenuItemFactory.java,0,

@@ -1,0 +1,41 @@
+file,line,code
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,600,if (style instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,628,case CitationStyle citationStyle ->
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,637,case BstStyle bstStyle ->
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,639,case JStyle jStyle ->
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,814,if (style instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,871,if (style instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,944,case CitationStyle _ ->
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,946,case BstStyle _ ->
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,1028,if (style instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,1049,} else if (style instanceof CitationStyle citationStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OOBibBase.java,1063,} else if (style instanceof BstStyle bstStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,212,if (!(currentStyle instanceof JStyle jStyle)) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,257,if (currentStyle instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,264,} else if (currentStyle instanceof CitationStyle cslStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,270,} else if (currentStyle instanceof BstStyle bstStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,495,boolean jstyleSelected = currentStyle instanceof JStyle;
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,496,boolean cslStyleSelected = currentStyle instanceof CitationStyle;
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,498,boolean bstStyleSelected = currentStyle instanceof BstStyle;
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,499,boolean specialCitationSupported = currentStyle instanceof JStyle jStyle
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,503,&& (jstyleSelected || bstStyleSelected || (currentStyle instanceof CitationStyle citationStyle && citationStyle.hasBibli
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,741,alwaysAddCitedOnPagesText.disableProperty().bind(currentStyleProperty.map(style -> !(style instanceof JStyle)));
+jabgui/src/main/java/org/jabref/gui/openoffice/OpenOfficePanel.java,773,if (!(currentStyle instanceof CitationStyle)) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogView.java,153,if (currentStyle instanceof CitationStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogView.java,155,} else if (currentStyle instanceof BstStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogView.java,277,if (viewModel.getSelectedStyle() instanceof JStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogView.java,449,if (currentStyle instanceof CitationStyle currentCitationStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogView.java,458,} else if (currentStyle instanceof BstStyle currentBstStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogViewModel.java,103,if (currentStyle instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogViewModel.java,116,} else if (currentStyle instanceof BstStyle bstStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogViewModel.java,137,if (currentStyle instanceof CitationStyle citationStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogViewModel.java,220,if (selectedStyle instanceof JStyle jStyle) {
+jabgui/src/main/java/org/jabref/gui/openoffice/StyleSelectDialogViewModel.java,349,if (openOfficePreferences.getCurrentStyle() instanceof CitationStyle currentStyle &&
+jabgui/src/main/java/org/jabref/gui/preferences/openoffice/OpenOfficeTabViewModel.java,51,"() -> !(openOfficePreferences.getCurrentStyle() instanceof CitationStyle),"
+jablib/src/main/java/org/jabref/logic/openoffice/OpenOfficePreferences.java,204,if (style instanceof CitationStyle citationStyle) {
+jablib/src/main/java/org/jabref/logic/openoffice/frontend/OOFrontend.java,260,if (style instanceof JStyle) {
+jablib/src/main/java/org/jabref/logic/openoffice/frontend/OOFrontend.java,419,if (style instanceof JStyle) {
+jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/BSTCitationOOAdapter.java,237,if (!(openOfficePreferences.getCurrentStyle() instanceof BstStyle style)) {
+jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/BSTCitationOOAdapter.java,249,if (!(openOfficePreferences.getCurrentStyle() instanceof BstStyle style)) {
+jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/BSTCitationOOAdapter.java,271,if (!(openOfficePreferences.getCurrentStyle() instanceof BstStyle style)) {
+jablib/src/main/java/org/jabref/logic/openoffice/oocsltext/CSLCitationOOAdapter.java,87,if (initialStyle instanceof CitationStyle citationStyle) {

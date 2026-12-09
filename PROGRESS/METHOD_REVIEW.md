@@ -148,6 +148,16 @@ Consequences for the next steps:
 
 **Steps 2 and 4 (Stage 1 and Stage 2), done 2026-12-09.** `stage1/summarize_sourced_metrics.py` (Alves thresholds, Long Method > 74 LOC, smell counts) and a rewritten `stage2/analyze_stage2.py` (Tornhill hotspots with 18 rankings, coupling unchanged, DOA knowledge loss, Stage 3 bridge with 13 areas). Results in [`SUMMARY.md`](./SUMMARY.md), section "Re-run with sourced methods". Open for Stage 3: the choice of issue #3 (walkthrough/welcome tab vs. OpenOffice integration, which now has 4 of 5 signals), the evidence of issue #1 without Shotgun Surgery, and a pattern check for `JabRefGUI`. Charts (`charts/generate_stage2_charts.py`, `generate_visuals.py`) and the dashboard still read the old columns and are redone with the report.
 
+**Cut-off check (2026-12-09, on the authors' question whether the new zeros come from too strict cut-offs):**
+
+| Result | Cut-off | What the data shows | Verdict |
+| :--- | :--- | :--- | :--- |
+| Shotgun Surgery 0, Feature Envy 0 (HIST) | support ≥ 0.8% of 1,254 commits = 11 shared commits | Of 9,001 methods changed in 24 months only 22 changed in ≥ 11 commits; the most frequent cross-class method pair changed together 9 times (30 pairs ≥ 5). At the lowest support HIST tested (0.4%, 5 commits) still 0. JabRef merges each pull request as one commit, so the work of a PR counts once. HIST's thresholds were calibrated on one system (Xerces). | **Artefact of the cut-off on this history: the rule cannot fire, so 0 means "not detectable with HIST here", not "absent".** |
+| Knowledge loss: 0 complex core files at risk | complex = a method with McCabe > 20 (SIG high risk), core = fan-in > 22 | Only 5 files pass both cuts. With the Alves complexity levels used everywhere else in the report: McCabe > 14 → 10 complex core files, 2 with one author who has left (`LibraryTab`, mortenalver; `Date`, Tobias Diez); McCabe > 8 → 20 / 5. | **Sensitive to the complexity cut; McCabe > 20 is also the only SIG value left in Stage 2 while Task 1.1 uses Alves. Proposal: use Alves > 14.** |
+| Packages with truck factor 1 whose developer left | left = no commit for 12 months | 6 / 12 / 24 months → 57 / 44 / 27 packages (Avelino et al. tested 3–24 months and chose 12) | Moderately sensitive; keep the sourced 12 months and report the range. |
+| Hotspots | quantile 70 / 80 / 90%, 2 windows, 3 measures | Top 4 identical in all 18 rankings. `JabRefGUI` (68 commits) enters because Tornhill ranks complex files by commits, not because of a cut-off; under M1 it was 7th (CBO and weights held it back). | Not a cut-off effect. |
+| Coupling | support 5, confidence 0.70 | unchanged; sensitivity grid kept | — |
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

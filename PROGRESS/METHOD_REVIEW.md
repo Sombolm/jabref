@@ -181,6 +181,8 @@ Findings:
 
 **Decision (2026-12-09, authors):** complex in Task 2.3 = a method with cyclomatic complexity > 14 (Alves 90% threshold, the level of Task 1.1) instead of > 20 (SIG). Result: 114 complex → 10 core → 3 with one author → 2 whose author left (`LibraryTab`, `Date`). The HIST zero stays and is reported as a limitation of the pairwise rule (report 2.9), together with the DOA bias towards creators of long-lived files. Report updated: Table 4 sources, 2.8, 2.9.
 
+**Correlation wording (2026-12-09, authors):** report 3.2 labels the complexity–change correlation (Spearman ρ = 0.54 for cyclomatic sum, 0.50 cognitive sum, 0.62 LOC) by Cohen (1988): 0.10 small, 0.30 medium, 0.50 large, so 'strongly related'. Other scales would call 0.54 moderate (Evans 1996: 0.40–0.59) or low-moderate (Hinkle et al. 2003: 0.50–0.70 moderate); Cohen is used because it is the convention the authors' check pointed to and it is cited as [10].
+
 ## 5. References
 
 Read in full text during this review (values quoted above):

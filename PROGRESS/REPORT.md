@@ -226,7 +226,7 @@ In the analysed two years 2,978 commits were made by 360 people. Half of the pro
 <figcaption><strong>Figure 2.</strong> Complexity against change frequency of the 2,291 production files (log scales). Each point is a file. The dashed line marks the 80% complexity threshold, the dotted lines the 70% and 90% thresholds; numbers mark the top hotspots of Table 5.</figcaption>
 </figure>
 
-Complexity and change frequency are moderately related ([Figure 2](#fig-2)): the rank correlation between them is 0.54, so more complex files tend to change more often. Many files depart from this trend, however. 438 files lie above the 80% complexity threshold, and 139 of them changed at most 5 times. The file with the highest total complexity, `MedlineImporter` (cyclomatic sum 339), changed 13 times. Complex code of this kind costs little while nobody has to change it.
+Complexity and change frequency are strongly related ([Figure 2](#fig-2)): the rank correlation (Spearman) between them is 0.54, and Cohen [10] counts a correlation of 0.50 or more as large. More complex files thus tend to change more often. Many files depart from this trend, however. 438 files lie above the 80% complexity threshold, and 139 of them changed at most 5 times. The file with the highest total complexity, `MedlineImporter` (cyclomatic sum 339), changed 13 times. Complex code of this kind costs little while nobody has to change it.
 
 The hotspots are the complex files that change most often, at the right of the chart. [Figure 3](#fig-3) shows how stable their order is when the open choices of [section 2.6](#26-hotspots) change.
 
@@ -548,5 +548,6 @@ The rank says what is worth most; the waves say what can safely go first. Every 
 - [7] Zimmermann, T., Weißgerber, P., Diehl, S., & Zeller, A. (2004). Mining version histories to guide software changes. *Proceedings of ICSE 2004*, 563–572.
 - [8] Avelino, G., Passos, L., Hora, A., & Valente, M. T. (2016). A novel approach for estimating truck factors. *Proceedings of ICPC 2016*, 1–10.
 - [9] Avelino, G., Constantinou, E., Valente, M. T., & Serebrenik, A. (2019). On the abandonment and survival of open source projects: An empirical investigation. *Proceedings of ESEM 2019*, 1–12.
+- [10] Cohen, J. (1988). *Statistical Power Analysis for the Behavioral Sciences* (2nd ed.). Lawrence Erlbaum Associates.
 
 </div>

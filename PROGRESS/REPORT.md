@@ -43,62 +43,69 @@ We rate the maintainability of JabRef **3 out of 5 (adequate)**. Most of the cod
 
 ## <span class="num">2</span> Methodology and setup
 
+Sections 3–5 follow the Stage and Task numbering of the assignment (Tasks 1.1–3.3).
+
 <div class="terms">
 <div class="terms-title">Terms used throughout</div>
 
 - **Production code**: the 2,291 Java files under `*/src/main/java`, without `module-info.java` and `package-info.java`.
-- **Commits**: non-merge commits by humans in the 24-month window. Bot commits are excluded and author aliases merged. *Non-bulk* additionally excludes the 57 commits that touch more than 30 Java files (formatter runs, the 2025 module split).
-- **Hotspot**: a file that is both complex (Cognitive Complexity) and frequently changed (commits), ranked by the score M1 ([section 2.3](#23-data-rules)).
-- **Hidden coupling**: two files that change together in more than 70% of the commits of at least one of them (at least 5 shared commits) without a direct static dependency.
-- **Orphaned feature**: a feature whose files are owned (≥ 80% of the history) by one author who has been inactive for more than 6 months (no commit since 2026-05-20).
-- **Coverage**: line coverage by the default unit-test task, measured with JaCoCo ([section 2.2](#22-toolchain-and-configuration)).
-- **Evidence labels** on root causes: <span class="ev ev-strong">strong</span> measured over all relevant commits or code; <span class="ev ev-moderate">moderate</span> inferred from several indicators or a small sample; <span class="ev ev-hypothesis">hypothesis</span> plausible and unverified.
+- **Commits**: non-merge commits by humans in the 24-month window (bots excluded, author aliases merged). *Non-bulk* also leaves out the 57 bulk commits ([section 2.3](#23-data-rules)).
+- **Hotspot**: a file that is both complex (Cognitive Complexity) and changed often, ranked by the score M1 ([section 2.3](#23-data-rules)).
+- **Hidden coupling**: two files that change together in more than 70% of the commits of one of them (at least 5 shared commits) without a direct static dependency.
+- **Orphaned feature**: a feature whose files are owned by one author (≥ 80% of the commits over the whole history) who has been inactive for more than 6 months (no commit since 2026-05-20).
+- **Coverage**: line coverage by the default unit-test task, measured with JaCoCo.
+- **Evidence labels** on root causes: <span class="ev ev-strong">strong</span> measured over all relevant commits or code; <span class="ev ev-moderate">moderate</span> inferred from several indicators; <span class="ev ev-hypothesis">hypothesis</span> plausible, unverified.
 
 </div>
 
 ### <span class="num">2.1</span> Scope
 
-<p class="table-caption" id="tab-2" data-title="Audited code base"><strong>Table 2.</strong> Scope of the audit, with the repository, baseline commit, analysed history and size of the code base.</p>
+<p class="table-caption" id="tab-3" data-title="Audited code base"><strong>Table 3.</strong> Repository, baseline commit, analysed history and size of the code base.</p>
 
 | Item | Value |
 | :--- | :--- |
 | Repository | `https://github.com/JabRef/jabref` (fork `https://github.com/Sombolm/jabref`, branch `main`) |
-| Baseline commit | `454ee663981cf6c51b5fc3f190fb0ed0fcdf799b`, 2026-11-18. The audit commits change only `PROGRESS/`, `CLAUDE.md`, `GEMINI.md`, `.gitignore` and editor settings; the code is identical to the baseline |
+| Baseline commit | `454ee663981cf6c51b5fc3f190fb0ed0fcdf799b`, 2026-11-18; the audit commits add only `PROGRESS/` and configuration files |
 | History window | 2024-11-18 → 2026-11-18: 4,330 non-merge commits, of which 1,352 by bots (excluded) → **2,978 human commits** by 360 authors |
 | Repository size (`scc`) | 4,073 files, 446,248 SLOC; Java 3,289 files, 321,742 SLOC (72%) |
-| Production code | 2,291 Java files (2,311 with module and package descriptors), 208,262 SLOC, 7 Gradle modules (`jablib`, `jabgui`, `jabsrv`, `jabkit`, `jabls`, …) |
+| Production code | 2,291 Java files, 208,262 SLOC, 7 Gradle modules (`jablib`, `jabgui`, `jabsrv`, `jabkit`, `jabls`, …) |
 | Test code | 966 files, 112,603 SLOC (0.54 test SLOC per production SLOC) |
 
 ### <span class="num">2.2</span> Toolchain and configuration
 
-<p class="table-caption" id="tab-3" data-title="Toolchain and configuration"><strong>Table 3.</strong> Tools used in each analysis category, with their versions and configuration.</p>
+<p class="table-caption" id="tab-4" data-title="Toolchain and configuration"><strong>Table 4.</strong> Tools per analysis category, with versions and configuration.</p>
 
 | Category | Tool | Configuration |
 | :--- | :--- | :--- |
 | Size | `scc` 4.1.0 | Whole repository; per-file Java export |
-| Complexity | PMD 7.29.0 | `pmd-metrics-ruleset.xml`: Cyclomatic and Cognitive Complexity at report level 1 (every method). Smell threshold for Cognitive Complexity: 15 (PMD default) |
-| Dependencies and coupling | CK 0.7.0 | Class level: LOC, WMC, DIT, CBO, LCOM*, RFC, fan-in / fan-out. `jablib-examples` (3 files) excluded: parser crash |
-| Smells and duplication | PMD 7.29.0 + CPD | `pmd-smells-ruleset.xml`: 18 design and dead-code rules with PMD default thresholds (e.g. `GodClass` after Marinescu, `CouplingBetweenObjects` > 20, `NcssCount` for Long Method). CPD: minimum 100 tokens |
-| Derived smells | Python on the data above | Shotgun Surgery: commits ≥ 10, ≥ 87 co-change partners (P90), and cross-module share ≥ 50% or fan-in ≥ 4. Feature Envy: ≥ 4 distinct foreign fields from ≤ 3 objects (from PMD `LawOfDemeter` positions) |
+| Complexity | PMD 7.29.0 | Cyclomatic and Cognitive Complexity for every method; smell threshold for Cognitive Complexity 15 (PMD default) |
+| Dependencies and coupling | CK 0.7.0 | Class level: LOC, WMC, DIT, CBO, LCOM*, RFC, fan-in / fan-out; `jablib-examples` (3 files) excluded after a parser crash |
+| Smells and duplication | PMD 7.29.0 + CPD | 18 design and dead-code rules with PMD default thresholds (e.g. `GodClass`, `CouplingBetweenObjects` > 20, `NcssCount` for Long Method); CPD minimum 100 tokens |
+| Derived smells | Python on the data above | Shotgun Surgery: ≥ 10 commits, ≥ 87 co-change partners (P90), and cross-module share ≥ 50% or fan-in ≥ 4. Feature Envy: ≥ 4 foreign fields from ≤ 3 objects (from PMD `LawOfDemeter` positions) |
 | Evolution | PyDriller 2.12 + `git log -M --follow` | Churn, ownership, Bus Factor, temporal coupling; renames followed for whole-history ownership |
-| Test coverage (3.3) | JaCoCo 0.8.14 | Added by a Gradle init script (`stage3/jacoco-init.gradle`) because JabRef's own set-up is switched off; default `test` task of `jablib`, `jabgui`, `jabls` |
-| Analysis and charts | Python 3 (pandas, matplotlib), Mermaid | Every threshold is in a script (`PARAMS` in `stage2/analyze_stage2.py`); every decision is logged in `stage2/stage2_decisions.json` |
+| Test coverage | JaCoCo 0.8.14 | Added by a Gradle init script because JabRef's own set-up is switched off; default `test` task of `jablib`, `jabgui`, `jabls` |
+| Analysis and charts | Python 3 (pandas, matplotlib) | Every threshold in a script (`PARAMS` in `stage2/analyze_stage2.py`), every decision logged in `stage2/stage2_decisions.json` |
 
 ### <span class="num">2.3</span> Data rules
 
-- **Bots excluded** (Dependabot 1,170 commits, Renovate 167, GitHub Actions and other `[bot]` accounts). They only change version numbers. One logical-coupling pair turned out to be Renovate rewriting two scripts' headers; it disappeared.
-- **Author aliases merged** on the same GitHub login or the same full name (46 people use several e-mail addresses). JabRef has no `.mailmap`.
-- **Bulk commits ignored for coupling and ownership**: 57 commits that touch more than 30 Java files make up 7,908 of the 14,447 Java file changes. They change many files for one mechanical reason.
-- **Hotspot score M1** = (0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits) × 100, with n(x) = log(1+x) / log(1+max). Robustness check against 5 alternative definitions (equal weights, 12-month window, raw Cognitive × commits, SLOC × commits, percentile product): a file is robust if it is in the top 10 of at least 5 of the 6.
-- **Only causes active at the baseline are reported**; history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is excluded from the churn evidence; without it the top 5 hotspots are the same files.
+- **Bots excluded** (Dependabot 1,170 commits, Renovate 167, other `[bot]` accounts): they only change version numbers.
+- **Author aliases merged** on the same GitHub login or the same full name (46 people use several e-mail addresses).
+- **Bulk commits ignored for coupling and ownership**: the 57 commits that touch more than 30 Java files make up 7,908 of the 14,447 Java file changes, each for one mechanical reason (formatter runs, the 2025 module split).
+- **Hotspot score M1** = (0.5·n(Cognitive sum) + 0.3·n(SLOC) + 0.2·n(CBO)) × n(commits) × 100, with n(x) = log(1+x) / log(1+max). A top file is *robust* if it stays in the top 10 under at least 5 of 6 definitions (M1, equal weights, 12-month window, raw Cognitive × commits, SLOC × commits, percentile product).
+- **Only causes active at the baseline are reported**; history serves as their evidence. A finished series of 29 per-group reset/import fixes to the preferences hub, which the project ended on 2026-06-30 (#16101), is left out of the churn evidence; without it the top 5 hotspots are the same files.
 
 ### <span class="num">2.4</span> Limitations
 
+<div class="cols2">
+
 - **Root causes are probable.** Each carries an evidence label; process causes rest on commit data alone.
-- **Coverage counts unit tests only.** The tagged suites that need network or a database are not run; covered means executed by a test. One test (`LocalizationConsistencyTest`) was excluded because it deadlocked on the audit machine; 12 failing tests lie outside the code the refactorings change.
-- **Feature Envy and Shotgun Surgery are derived detectors** built from the data of the toolchain with the detection strategies of Lanza & Marinescu.
+- **Coverage counts unit tests only.** Suites that need network or a database are not run. `LocalizationConsistencyTest` was excluded (it deadlocked on the audit machine); 12 failing tests lie outside the code the refactorings change.
+- **Feature Envy and Shotgun Surgery are derived detectors**, built from the toolchain's data with the detection strategies of Lanza & Marinescu.
 - **CK fan-in is per module** and misses references through interfaces from other modules.
-- **Prioritisation scores are ordinal.** Cost is measured in files and pull requests; impact is judged against written rules ([section 5.1](#51-method)).
+- **Cost and business impact are judgements**, scored against written rules ([section 5.1](#51-method)).
+- **The area scores of Table 1** were suggested by an AI assistant (Claude) from the measurements and reviewed by the authors; the overall rating is the authors'.
+
+</div>
 
 ## <span class="num">3</span> Results of the analysis
 

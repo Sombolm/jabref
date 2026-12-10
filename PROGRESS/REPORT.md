@@ -32,10 +32,9 @@
 | Bulk commit | A commit that changes many files for one mechanical reason, such as a formatter run or a module split. Left out of the coupling and ownership analyses. |
 | Hotspot | A file that is both complex and changed often. |
 | Hidden coupling | Two files that usually change together although neither depends on the other directly. |
-| Owner | The author of nearly all commits to a file. A file or package with an owner has a Bus Factor of 1. |
-| Orphaned feature | A feature whose owner has stopped contributing, so that no active developer knows its code. |
-| Core component | A class that many other classes depend on. |
-| Preference hubs | `JabRefCliPreferences` and `JabRefGuiPreferences`, the two classes that hold the settings of every feature. |
+| Author | A developer who knows a file well by the Degree of Authorship [8]: mostly the one who created it or made many of its changes. A file with one author has a Bus Factor of 1. |
+| Truck factor | The number of developers who would have to leave before more than half of the files lose their last author [8]. |
+| Core file | A file that more than 22 other files depend on, the 80% threshold for fan-in in [2]. |
 | Risk | The risk of a refactoring, measured as how little of the code it changes is covered by unit tests. |
 | Measure of success | A number that can be measured again on a later version of the code to show that a refactoring has removed its cause. |
 | Quick win | A roadmap step that is cheap, carries a low risk and pays off at once. |
@@ -45,18 +44,18 @@
 
 ## <span class="num">1</span> Executive summary
 
-<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, from 1 (poor) to 5 (very good), with the measurements of <a href="#3-data-visualizations">section 3</a> and <a href="#4-diagnostic-cards-tasks-31-32">section 4</a> behind each score.</p>
+<p class="table-caption" id="tab-1" data-title="Maintainability scores by area"><strong>Table 1.</strong> Maintainability of JabRef by area, from 1 (poor) to 5 (very good), with the measurements of <a href="#3-data-visualizations">section 3</a> and <a href="#4-diagnostic-cards-tasks-31-32">section 4</a> behind each score. The scores are a judgement of these measurements, not the result of a formula.</p>
 
 | Area | Score | Main reason |
 | :--- | :---: | :--- |
-| Size and modularity | 4 | Clear split into modules; most layer rules are checked by tests |
-| Complexity | 3 | Most files are simple; complexity sits in a few hotspots and old parsers |
-| Code smells and duplication | 3 | Little duplication; large classes are concentrated in a few central places |
-| Coupling and architecture | 2 | One preferences object reaches most of the code; the Git UI bypasses its service |
-| Change and knowledge | 3 | Many active contributors; four features depend on two inactive authors |
-| Tests | 3 | Logic well covered, user interface much less; coverage is not tracked |
+| Size and modularity | 4 | Clear split into modules; layer rules are checked by architecture tests |
+| Complexity | 4 | Methods are simpler than in a benchmark of 100 systems [2]: 4.8% of the code lies in methods above complexity 14, against 10% there |
+| Code smells and duplication | 3 | Duplication 7.3%, average on the scale of [1]; 108 God Classes hold 24% of the code |
+| Coupling and architecture | 2 | One preferences object reaches 304 files and `LibraryTab` 59; new features have to edit central classes; hidden coupling is rare (10 pairs) |
+| Change and knowledge | 3 | Truck factor 9 and no complex core file in the hands of one person; the only author of 24% of the code has left, and other people now change much of it |
+| Tests | 3 | Logic 64.5% covered, user interface 41.0%, the code behind the three issues 0–34%; coverage is not tracked in the build |
 
-We rate the maintainability of JabRef **3 out of 5 (adequate)**. Most of the code is simple and stable, has little duplication, and the logic layer is well tested (64.5% line coverage). The debt is concentrated: 116 of the 2,291 production files (5%) are both complex and changed often. A 4 would require changes that stay local, which the three issues of [section 4](#4-diagnostic-cards-tasks-31-32) prevent; a 2 would mean debt spread across the code base. The fixes can build on what is there (a registry for preference bindings, an interface for resolving Git conflicts, architecture tests), and 135 of the 360 contributors of the last 24 months are still active.
+We rate the maintainability of JabRef **3 out of 5 (adequate)**. Most of the code is simple: its methods are less complex than those of the benchmark systems, and the logic layer is 64.5% covered by unit tests. The debt is concentrated in a few central places. The four leading hotspots are the same in all 18 rankings, and each issue of [section 4](#4-diagnostic-cards-tasks-31-32) is a set of classes that new features have to edit. A 4 would require changes that stay local, which these issues prevent; a 2 would mean debt spread across the code base. The fixes can build on what is there: the logic layer already passes single groups of settings (215 of 224 files), the application has a mechanism for injecting services, and the citation engines share an interface that can be extended. 237 of the 360 people who committed in the two analysed years also committed in the last of them.
 
 ## <span class="num">2</span> Methodology and setup
 

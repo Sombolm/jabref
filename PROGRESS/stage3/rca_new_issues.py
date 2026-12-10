@@ -228,7 +228,7 @@ def issue3(cf: pd.DataFrame, prod: list[str], cov: pd.DataFrame, kl: pd.DataFram
     }
 
 
-def refactoring_risk(cov: pd.DataFrame, prod: list[str]) -> pd.DataFrame:
+def refactoring_risk(cov: pd.DataFrame, prod: list[str], cf_all: pd.DataFrame) -> pd.DataFrame:
     """Risk of each refactoring from the unit-test coverage of the code it changes, in the bands of Heitlager et al.
     2007: high below 60%, medium 60-80%, low from 80% or when no production code changes."""
     by_name = lambda *names: [f for f in cov.file if f.endswith(tuple("/" + n for n in names))]
@@ -248,12 +248,16 @@ def refactoring_risk(cov: pd.DataFrame, prod: list[str]) -> pd.DataFrame:
         "R3.2": ("files that receive the tab and call at most 3 of its methods", list(lt[lt.methods_used <= 3].file)),
         "R3.3": ("JabRefFrame", by_name("JabRefFrame.java")),
     }
+    core = [f for f in prod if re.search(list(OO_PARTS.values())[0], f)]
+    touched = dict(scope, **{"R2.4": ("the layered core it protects", core)})
     rows = []
     for rid, (what, files) in scope.items():
         pct, lines = coverage(cov, files) if files else (None, 0)
+        commits = cf_all[cf_all.file_path.isin(set(touched[rid][1]))].commit_hash.nunique()
         risk = "low" if not files else ("high" if pct < 60 else "medium" if pct < 80 else "low")
         rows.append({"refactoring": rid, "changed_code": what, "files": len(set(files)), "covered_lines_basis": lines,
-                     "line_coverage_pct": pct, "risk": risk})
+                     "line_coverage_pct": pct, "risk": risk,
+                     "commits_24m_in_that_code": commits})
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "rca_refactoring_risk.csv", index=False)
     return df
@@ -269,7 +273,7 @@ def main() -> None:
     kl["c_author_left"] = kl.c_author_left.fillna(False).astype(bool)
     hs = pd.read_csv(STAGE2 / "stage2_hotspots_all.csv")
     ev = {"baseline": BASE, "issue2_openoffice": issue2(cf, prod, cov, kl, hs), "issue3_main_window": issue3(cf, prod, cov, kl, hs)}
-    ev["refactoring_risk"] = refactoring_risk(cov, prod).to_dict(orient="records")
+    ev["refactoring_risk"] = refactoring_risk(cov, prod, pd.read_csv(STAGE1 / "git_commit_files_24m.csv")).to_dict(orient="records")
     # R1.2: consumers that get the preferences object by field injection (a missing group shows only at run time)
     isp = pd.read_csv(OUT / "rca_issue1_isp_consumers.csv")
     inj = {f for f in prod if f.startswith("jabgui/")

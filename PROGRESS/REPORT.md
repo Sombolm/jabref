@@ -15,7 +15,7 @@
 <a class="toc-1" href="#3-data-visualizations"><span class="n">3</span><span class="t">Data visualizations</span><span class="p">5</span></a>
 <a class="toc-1" href="#4-diagnostic-cards-tasks-31-32"><span class="n">4</span><span class="t">Diagnostic cards (Tasks 3.1, 3.2)</span><span class="p">11</span></a>
 <a class="toc-1" href="#5-prioritised-roadmap-task-33"><span class="n">5</span><span class="t">Prioritised roadmap (Task 3.3)</span><span class="p">16</span></a>
-<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">19</span></a>
+<a class="toc-1" href="#references"><span class="n"></span><span class="t">References</span><span class="p">17</span></a>
 </div>
 <!-- toc:end -->
 
@@ -36,12 +36,10 @@
 | Orphaned feature | A feature whose owner has stopped contributing, so that no active developer knows its code. |
 | Core component | A class that many other classes depend on. |
 | Preference hubs | `JabRefCliPreferences` and `JabRefGuiPreferences`, the two classes that hold the settings of every feature. |
-| Pull protocol | The steps that bring remote Git changes into the open library: merge, conflict resolution, saving and refresh. |
-| Evidence label | How well a root cause is supported: <span class="ev ev-strong">strong</span> measured on all relevant data, <span class="ev ev-moderate">moderate</span> inferred from several indicators, <span class="ev ev-hypothesis">hypothesis</span> plausible but unverified. |
 | Risk | The risk of a refactoring, measured as how little of the code it changes is covered by unit tests. |
-| Success check | A number the audit scripts can measure again to show that a refactoring has removed its cause. |
-| Quick win | A refactoring that is cheap, low-risk and of clear value. The other roadmap categories are defined in [section 5.1](#51-method). |
-| Wave | A stage of the roadmap; a wave starts once the tests it relies on exist. |
+| Measure of success | A number that can be measured again on a later version of the code to show that a refactoring has removed its cause. |
+| Quick win | A roadmap step that is cheap, carries a low risk and pays off at once. |
+| Strategic refactoring | A larger change to the structure of the code whose benefit lasts; it starts once the tests it needs exist. |
 
 </div>
 
@@ -180,7 +178,7 @@ Task 2.3 itself asks about complex core components with a Bus Factor of 1. A fil
 - A developer who stopped committing but still reviews pull requests or answers issues counts as having left.
 - Fan-in counts the files that name a class in their source code. A class used only through its interface, such as `JabRefCliPreferences` through `CliPreferences`, therefore has a low fan-in.
 - Coverage counts unit tests of `jablib`, `jabgui` and `jabls` only. Suites that need a network or a database were not run, and `LocalizationConsistencyTest` was excluded after it deadlocked on the audit machine.
-- Cost and business impact are judgements, scored against written rules ([section 5.1](#51-method)).
+- The cost of a refactoring is estimated from the number of files it changes, and the order of the strategic steps is our judgement ([section 5](#5-prioritised-roadmap-task-33)).
 
 ## <span class="num">3</span> Data visualizations
 
@@ -303,25 +301,18 @@ Across the whole system, 9 developers would have to leave before more than half 
 
 ### <span class="num">3.5</span> Test coverage (input to Task 3.3)
 
-<figure id="fig-6" data-title="Coverage of the code behind the three issues">
-
-![Coverage of the issue areas](./charts/report/13_coverage_risk.png)
-
-<figcaption><strong>Figure 6.</strong> Line coverage by unit tests of the code behind the three issues; dashed lines: module averages.</figcaption>
-</figure>
-
-Line coverage is 64.5% in `jablib` (12,486 tests), 41.0% in `jabgui` (2,116 tests) and 5.8% in `jabls` (3 tests). Each issue is weakest where the change has to happen: the Git logic is 78% covered but the Git UI only 26% (`GitPullAction` 0%), the preference hubs 19%, the walkthrough 17%, the welcome tab 11% and `jabls` 6%. The coverage of the classes each refactoring changes sets its risk ([section 5](#5-prioritised-roadmap-task-33)).
+Line coverage by unit tests is 64.5% in `jablib` (12,486 tests), 41.0% in `jabgui` (2,116 tests) and 5.8% in `jabls` (3 tests). The three issues of section 4 lie where coverage is low: the central preferences classes are 19% covered, the OpenOffice integration 25% (8.7% in the code that calls LibreOffice), and the main-window classes 0% (`JabRefGUI`), 6.5% (`JabRefFrame`) and 34% (`LibraryTab`). The coverage of the code each refactoring changes sets its risk ([section 4](#4-diagnostic-cards-tasks-31-32)).
 
 ### <span class="num">3.6</span> From signals to issues
 
-<figure id="fig-7" data-title="Evidence matrix: candidate areas and signals">
+<figure id="fig-6" data-title="Evidence matrix: candidate areas and signals">
 
 ![Evidence matrix](./charts/report/10_stage3_evidence_matrix.png)
 
-<figcaption><strong>Figure 7.</strong> Thirteen candidate areas against the signals of Stages 1 and 2: hotspot (top 5), change coupling (hidden pair), design smell (God Class or Long Method), knowledge loss (truck-factor-1 package whose developer has left) and duplication.</figcaption>
+<figcaption><strong>Figure 6.</strong> Thirteen candidate areas against the signals of Stages 1 and 2: hotspot (top 5), change coupling (hidden pair), design smell (God Class or Long Method), knowledge loss (truck-factor-1 package whose developer has left) and duplication.</figcaption>
 </figure>
 
-[Figure 7](#fig-7) collects, for every area that a result above points to, how many signals it shows. The preferences subsystem is the only area with all five. The OpenOffice integration follows with four: it holds 13 God Classes, 770 duplicated lines and 58 files whose only author has left, but none of its files is a top hotspot.
+[Figure 6](#fig-6) collects, for every area that a result above points to, how many signals it shows. The preferences subsystem is the only area with all five. The OpenOffice integration follows with four: it holds 13 God Classes, 770 duplicated lines and 58 files whose only author has left, but none of its files is a top hotspot.
 
 Five areas show three signals: `LibraryTab`, the main window, the citation relations tab, the Git integration and the guided walkthrough. Duplication occurs in 12 of the 13 areas and therefore separates them least. The issues of [section 4](#4-diagnostic-cards-tasks-31-32) are chosen from this matrix.
 
@@ -377,11 +368,11 @@ The detector for scattered changes (HIST, [section 2.5](#25-code-smells-in-the-c
 2. **Split by layer through inheritance, not by feature.** `JabRefGuiPreferences` extends `JabRefCliPreferences`. This cut the central place in two without removing it: 12% of the commits change both classes. One object gives access to 56 groups of settings and is passed to 304 production files. The median consumer reads 1 group; 229 files read at most 2, and 87 read none and only pass the object on. This breaks the Interface Segregation principle.
 3. **No place for a feature to keep its own settings.** The code offers no way for a feature to register settings itself, so the convention is to add them to the central classes. Clean-up work by the maintainers made the classes consistent (28 of the 29 groups follow one pattern), while the CLI class grew by 704 lines.
 
-<figure id="fig-8" data-title="Preferences: today and proposed">
+<figure id="fig-7" data-title="Preferences: today and proposed">
 
 ![Preferences today and proposed](./report/diagrams/preferences_today_vs_proposed.svg)
 
-<figcaption><strong>Figure 8.</strong> Preferences today (one central place that every consumer reaches through one object) and proposed (each feature owns and registers its group of settings; consumers receive only the group they read).</figcaption>
+<figcaption><strong>Figure 7.</strong> Preferences today (one central place that every consumer reaches through one object) and proposed (each feature owns and registers its group of settings; consumers receive only the group they read).</figcaption>
 </figure>
 
 #### Refactoring proposals
@@ -390,7 +381,7 @@ The detector for scattered changes (HIST, [section 2.5](#25-code-smells-in-the-c
 
 | Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
 | :--- | :---: | :--- | :---: | :---: | :---: |
-| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 8](#fig-8)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to the central classes that are other features' work | 91% → about 0 for moved groups  | 19% | high |
+| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 7](#fig-7)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to the central classes that are other features' work | 91% → about 0 for moved groups  | 19% | high |
 | <a id="r1-2"></a>**R1.2 Pass a class only the group it reads** (Interface Segregation). The logic layer already works this way (215 of 224 files take only a group). First the 87 classes that only pass the object on, then the 142 that read one or two groups. | 2 | Files that receive the whole object but read at most 2 groups | 229 → 0  | 33% (229 files) | high |
 | <a id="r1-3"></a>**R1.3 Combine the GUI and CLI settings by delegation instead of inheritance**, after [R1.1](#r1-1). | 2 | Commits that change both central classes | 12% → shared storage code only  | 19% | high |
 
@@ -503,75 +494,41 @@ All three refactorings change code covered below 60% and carry a high risk. `Jab
 
 ## <span class="num">5</span> Prioritised roadmap (Task 3.3)
 
-### <span class="num">5.1</span> Method
+The roadmap orders the refactorings of [section 4](#4-diagnostic-cards-tasks-31-32) by three things. Cost is the number of production files a step changes: S up to 5, M 6 to 30, L more than 30. Risk comes from the test coverage of that code (section 4). Impact is how often the team works in that code: the commits of the last 24 months.
 
-Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 13](#tab-13)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery).
+By impact the issues rank #1 preferences (253 commits), #3 main window (149) and #2 OpenOffice (108). All three carry a high risk, because the code that has to change is poorly tested. The plan therefore starts with steps that are safe and useful at once, and then tackles the issues in the order of their impact.
 
-<p class="table-caption" id="tab-13" data-title="Scoring rules"><strong>Table 13.</strong> Rules for scoring cost, risk and impact.</p>
+### <span class="num">5.1</span> Quick wins
 
-| Score | 1 | 2 | 3 |
-| :--- | :--- | :--- | :--- |
-| **Cost** | S: ≤ 5 production files, one pull request | M: 6–30 files, an API change between modules, or a new test suite for ~10 classes | L: > 30 files or many pull requests |
-| **Risk** (measured) | low: process or test-only change, or ≥ 60% coverage | medium: 30–60%, or a user-visible behaviour must be decided | high: < 30% |
-| **Technical impact**: how often the team touches the code (measured) | less than monthly: < 24 commits in 24 months to the code the item changes or protects | monthly to weekly: 24–103 commits | weekly or more: ≥ 104 commits |
-| **Business impact**: how much it slows feature delivery | does not slow feature work | some feature changes need extra work: the same change in two places or modules, no knowledgeable reviewer, or behaviour to be worked out first | most feature work in the area has to edit this code (≥ 50% of its commits are other features' work) |
+Low-risk steps that pay off immediately: they change no production code, and each one protects code the team changes often.
 
-**Value** = technical + business impact (2–6). **Quick win** = cost S, risk low and value ≥ 3 (low risk, immediate value); **Strategic** = value ≥ 4 otherwise; **Fill-in** = cost S, value 3 or not low-risk (done in the pull request that touches the same code); **Later** = cost M/L and value ≤ 3.
+<p class="table-caption" id="tab-13" data-title="Quick wins"><strong>Table 13.</strong> Quick wins: cost, risk and the commits of the last 24 months in the code each step protects.</p>
 
-### <span class="num">5.2</span> Issues ranked
+| Step | Cost | Risk | Commits (24 m) | Why now |
+| :--- | :---: | :---: | ---: | :--- |
+| Save-and-reload test for each group of settings | S per group | low (tests only) | 161 | The central classes are 19% covered; these tests make [R1.1](#r1-1) safe |
+| Tests of the shared-database reconnection in `JabRefFrame` | S | low (tests only) | 63 | `JabRefFrame` is 6.5% covered; needed before [R3.3](#r3-3) |
+| [R2.4](#r2-4) Name a maintainer for the OpenOffice core and add a `CODEOWNERS` file | S | low (no code) | 36 | 51 of the core's 92 files have no active author |
 
-<p class="table-caption" id="tab-14" data-title="Issues ranked"><strong>Table 14.</strong> The three issues ranked by the value of their best refactoring, then by how often the team touches the area (commits in 24 months). Coverage: where the change happens; fix cost: of the strategic refactoring.</p>
+### <span class="num">5.2</span> Strategic refactoring
 
-| Priority | Issue | Commits 24m | Slows delivery because | Coverage | Fix cost | Value |
-| :---: | :--- | ---: | :--- | :---: | :---: | :---: |
-| 1 | [#1 Preferences subsystem](#41-issue-1-preferences-subsystem) | 258 | 91% of hub commits are other features' work: a new setting means editing the hub, in two modules | 19% | L | 6 |
-| 2 | [#3 Orphaned features](#43-issue-3-main-window) | 97 | changes have no knowledgeable reviewer; changes by others stay small | 14% | M | 4 |
-| 3 | [#2 Git integration](#42-issue-2-openoffice-integration) | 50 | a pull-protocol change is made in 3 UI flows and across the module boundary | 26% | M | 4 |
+Larger changes to the structure, in the order of their issue's impact. Within an issue, a step starts once the tests it needs exist.
 
-Issue #1 comes first on both criteria: its code is touched weekly and most of that work belongs to other features. Issues #3 and #2 tie on value; #3 ranks higher because the team touches it twice as often and its first steps are cheap and safe. Issue #2 carries the only user-visible defect (a cancelled manual pull leaves changes in the library); a team that weighs this higher can swap ranks 2 and 3 without changing the waves.
+<p class="table-caption" id="tab-14" data-title="Strategic refactoring"><strong>Table 14.</strong> Strategic refactorings in order: cost, risk (coverage of the changed code) and the commits of the last 24 months in that code.</p>
 
-### <span class="num">5.3</span> Refactorings ranked
+| Order | Step | Cost | Risk | Commits (24 m) | Starts after |
+| :---: | :--- | :---: | :---: | ---: | :--- |
+| 1 | [R1.1](#r1-1) Move each group of settings into its feature | L | high (19%) | 161 | its save-and-reload test |
+| 2 | [R1.2](#r1-2) Pass a class only the group it reads | L | high (33%) | 423 | the group has moved ([R1.1](#r1-1)) |
+| 3 | [R1.3](#r1-3) GUI and CLI settings by delegation | S | high (19%) | 161 | [R1.1](#r1-1) |
+| 4 | [R3.1](#r3-1) Let features register their own services | M | high (0%) | 68 | — |
+| 5 | [R3.2](#r3-2) Pass consumers what they use, not the tab | L | high (36%) | 196 | — |
+| 6 | [R3.3](#r3-3) Move feature logic out of `JabRefFrame` | S | high (6.5%) | 63 | the reconnection tests |
+| 7 | [R2.3](#r2-3) Put document access behind an interface | L | high (8.7%) | 79 | — |
+| 8 | [R2.2](#r2-2) Merge the CSL and BST reference-mark managers | S | high (4.2%) | 16 | [R2.3](#r2-3) |
+| 9 | [R2.1](#r2-1) One interface for the citation engines | M | high (5.1%) | 77 | tests of `OOBibBase` and `OpenOfficePanel` |
 
-<figure id="fig-9" data-title="Prioritisation matrix: cost, value and risk">
-
-![Prioritisation matrix](./charts/report/14_prioritization_matrix.png)
-
-<figcaption><strong>Figure 9.</strong> The 11 refactorings by cost and value; the colour gives the risk from the coverage of the changed code, stars mark the quick wins.</figcaption>
-</figure>
-
-<p class="table-caption" id="tab-15" data-title="Prioritised refactorings"><strong>Table 15.</strong> The 11 refactorings ranked by value, then cost, then risk. T / B = technical / business impact.</p>
-
-| Rank | ID | Refactoring | Cost | Risk (coverage) | Commits 24m | T / B | Value | Quadrant | Wave |
-| ---: | :--- | :--- | :---: | :--- | ---: | :---: | :---: | :--- | :---: |
-| 1 | [R1.1](#r1-1) | Preference groups move to their features | <span class="size">L</span> | <span class="risk risk-high">high</span> (19%) | 161 | 3 / 3 | **6** | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
-| 2 | [R3.1](#r3-1) | Named owners + `CODEOWNERS` | <span class="size">S</span> | <span class="risk risk-low">low</span> (process) | 97 | 2 / 2 | **4** | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 3 | R3.4 | PR checklist + coverage in CI | <span class="size">S</span> | <span class="risk risk-low">low</span> (process) | 97 | 2 / 2 | **4** | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 4 | [R3.2](#r3-2) | Characterisation tests + how-to | <span class="size">M</span> | <span class="risk risk-low">low</span> (adds tests) | 57 | 2 / 2 | **4** | <span class="pill pill-strat">Strategic</span> | <span class="wave">2</span> |
-| 5 | [R2.1](#r2-1) | Pull use case in the logic layer | <span class="size">M</span> | <span class="risk risk-high">high</span> (24%) | 24 | 2 / 2 | **4** | <span class="pill pill-strat">Strategic</span> | <span class="wave">3</span> |
-| 6 | [R2.4](#r2-4) | ArchUnit rule for `gui.git` | <span class="size">S</span> | <span class="risk risk-low">low</span> (test rule) | 50 | 2 / 1 | 3 | <span class="pill pill-qw">Quick win</span> | <span class="wave">1</span> |
-| 7 | [R2.3](#r2-3) | Shared action preconditions | <span class="size">S</span> | <span class="risk risk-medium">medium</span> (37%) | 20 | 1 / 2 | 3 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">3</span> |
-| 8 | [R2.2](#r2-2) | One Git failure mapping | <span class="size">S</span> | <span class="risk risk-high">high</span> (5%) | 11 | 1 / 2 | 3 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">3</span> |
-| 9 | [R3.3](#r3-3) | Remove the `PanelStep` / `TooltipStep` clone | <span class="size">S</span> | <span class="risk risk-high">high</span> (0%) | 2 | 1 / 2 | 3 | <span class="pill pill-fill">Fill-in</span> | <span class="wave">4</span> |
-| 10 | [R1.3](#r1-3) | GUI preferences by delegation | <span class="size">M</span> | <span class="risk risk-high">high</span> (19%) | 27 | 2 / 1 | 3 | <span class="pill pill-later">Later</span> | <span class="wave">4</span> |
-| 11 | [R1.2](#r1-2) | Inject only the needed group | <span class="size">L</span> | <span class="risk risk-medium">medium</span> (33%) | 88 | 2 / 1 | 3 | <span class="pill pill-later">Later</span> | <span class="wave">4</span> |
-
-- **Quick wins ([R3.1](#r3-1), R3.4, [R2.4](#r2-4))** are cheap, low-risk and change no production code. [R3.1](#r3-1) leads them: every month without an owner moves the knowledge further away.
-- **Strategic refactoring ([R1.1](#r1-1), [R3.2](#r3-2), [R2.1](#r2-1)).** [R1.1](#r1-1) has the highest value but also high risk, so it starts only behind round-trip tests. [R2.1](#r2-1) needs its service-level tests and a decision on the step order. [R3.2](#r3-2) is itself the safety net of issue #3.
-- **Fill-ins and Later.** [R2.3](#r2-3) and [R2.2](#r2-2) go into the pull requests of [R2.1](#r2-1), [R3.3](#r3-3) follows [R3.2](#r3-2). [R1.3](#r1-3) and [R1.2](#r1-2) follow [R1.1](#r1-1); the consumers of a migrated group switch to the group in the same pull request.
-- **How firm is the result?** Moving one score by one step: [R1.1](#r1-1) stays Strategic in every case; [R3.1](#r3-1) and R3.4 would become Strategic at cost M. [R2.1](#r2-1) and [R3.2](#r3-2) drop to Later if either impact drops a step; [R2.1](#r2-1) sits exactly at the monthly threshold (24 commits).
-
-### <span class="num">5.4</span> Roadmap in waves
-
-The rank says what is worth most; the waves say what can safely go first. Every success check is a number that can be measured again on a later version of the code, so the team can see whether the causes are going away.
-
-<p class="table-caption" id="tab-16" data-title="Waves, entry conditions and exit criteria"><strong>Table 16.</strong> The four roadmap waves, with the condition for starting each wave and the criteria for finishing it (success checks from <a href="#4-diagnostic-cards-tasks-31-32">section 4</a>).</p>
-
-| Wave | Items | Starts when | Done when |
-| :---: | :--- | :--- | :--- |
-| <span class="wave">1</span> Quick wins | [R3.1](#r3-1), R3.4, [R2.4](#r2-4) (frozen) | now | 4 of 4 orphaned features have a named maintainer; coverage reported on pull requests; new `gui.git` → `logic.git.merge` / `io` imports fail the build |
-| <span class="wave">2</span> Safety nets | [R3.2](#r3-2); service-level pull tests; one round-trip test per preference group | owners named (for [R3.2](#r3-2)) | the five pull cases pass at service level; every group about to move has a round-trip test; the five classes of [R3.2](#r3-2) are tested |
-| <span class="wave">3</span> Strategic | [R1.1](#r1-1) one group at a time, its consumers taking the group; [R2.1](#r2-1) with [R2.2](#r2-2) and [R2.3](#r2-3) | its wave-2 tests exist; the pull step order is decided | migrated groups no longer change the hub; pull assembled in 1 place (today 3); Git failures mapped in 1 place; 1 precondition helper |
-| <span class="wave">4</span> Follow-ups | [R2.4](#r2-4) strict, [R1.2](#r1-2) for the rest, [R1.3](#r1-3), [R3.3](#r3-3) | the item it depends on is done | 0 frozen violations; no whole-object consumer reading ≤ 2 groups; GUI preferences compose the CLI ones; 0 duplicated lines in the walkthrough |
+[R1.2](#r1-2) and [R3.2](#r3-2) touch the code the team changes most (423 and 196 commits). Each consumer can switch on its own, so both run in small steps: a file switches when a pull request touches it anyway. Each step is finished when its measure of success in section 4 reaches the goal; the same measures, taken again on a later version, show whether the causes are going away.
 
 ## References
 

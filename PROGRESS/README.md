@@ -43,11 +43,10 @@ python PROGRESS/charts/generate_visuals.py
 | 3 Hotspot matrix (18 rankings) | `charts/report/05_hotspot_matrix.png` |
 | 4 Hidden coupling | `charts/report/08_coupling_pairs.png` (all 21 pairs: `charts/08`; funnel and threshold grid: `charts/07`) |
 | 5 Knowledge loss | `charts/report/09_knowledge_loss.png` |
-| 6 Coverage | `charts/report/13_coverage_risk.png` (both panels: `charts/13`) |
-| 7 Evidence matrix | `charts/report/10_stage3_evidence_matrix.png` |
-| 8 Preferences today / proposed | `report/diagrams/preferences_today_vs_proposed.svg` (source `.mmd`) |
-| 9 Git pull protocol | `charts/report/12_git_pull_protocol.png` |
-| 10 Prioritisation matrix | `charts/report/14_prioritization_matrix.png` |
+| 6 Evidence matrix | `charts/report/10_stage3_evidence_matrix.png` |
+| 7 Preferences today / proposed | `report/diagrams/preferences_today_vs_proposed.svg` (source `.mmd`) |
+
+The coverage, Git pull-protocol and prioritisation charts (`charts/13`, `12`, `14`) are no longer in the report.
 
 ## PDF export
 

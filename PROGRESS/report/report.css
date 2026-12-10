@@ -358,10 +358,6 @@ table {
   page-break-inside: avoid;
 }
 
-#tab-15 + table td:first-child {
-  white-space: nowrap;
-}
-
 thead {
   display: table-header-group;
 }
@@ -686,13 +682,9 @@ pre code {
   max-height: 120mm;
 }
 
-#fig-6 img {
-  max-height: 62mm;
-}
-
-/* short score columns of the ranking tables stay on one line */
-#tab-14 + table td:nth-child(n+5),
-#tab-15 + table td:nth-child(n+4) {
+/* short columns of the roadmap tables stay on one line */
+#tab-13 + table td:nth-child(2), #tab-13 + table td:nth-child(3),
+#tab-14 + table td:nth-child(3), #tab-14 + table td:nth-child(4) {
   white-space: nowrap;
 }
 

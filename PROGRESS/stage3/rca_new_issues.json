@@ -215,9 +215,9 @@
     "jabrefgui_injector_registrations": 22,
     "jabrefgui_static_service_fields": 19,
     "jabrefgui_commit_kinds": {
-      "feature": 29,
       "fix": 11,
-      "refactor": 4
+      "refactor": 4,
+      "feature": 29
     },
     "jabrefframe_shared_database_lines": 41,
     "librarytab_public_methods": 52,
@@ -283,7 +283,8 @@
       "files": 2,
       "covered_lines_basis": 1988,
       "line_coverage_pct": 19.0,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 161
     },
     {
       "refactoring": "R1.2",
@@ -291,7 +292,8 @@
       "files": 229,
       "covered_lines_basis": 12363,
       "line_coverage_pct": 33.0,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 423
     },
     {
       "refactoring": "R1.3",
@@ -299,7 +301,8 @@
       "files": 2,
       "covered_lines_basis": 1988,
       "line_coverage_pct": 19.0,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 161
     },
     {
       "refactoring": "R2.1",
@@ -307,7 +310,8 @@
       "files": 9,
       "covered_lines_basis": 2232,
       "line_coverage_pct": 5.1,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 77
     },
     {
       "refactoring": "R2.2",
@@ -315,7 +319,8 @@
       "files": 2,
       "covered_lines_basis": 622,
       "line_coverage_pct": 4.2,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 16
     },
     {
       "refactoring": "R2.3",
@@ -323,7 +328,8 @@
       "files": 62,
       "covered_lines_basis": 4429,
       "line_coverage_pct": 8.7,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 79
     },
     {
       "refactoring": "R2.4",
@@ -331,7 +337,8 @@
       "files": 0,
       "covered_lines_basis": 0,
       "line_coverage_pct": NaN,
-      "risk": "low"
+      "risk": "low",
+      "commits_24m_in_that_code": 36
     },
     {
       "refactoring": "R3.1",
@@ -339,7 +346,8 @@
       "files": 1,
       "covered_lines_basis": 342,
       "line_coverage_pct": 0.0,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 68
     },
     {
       "refactoring": "R3.2",
@@ -347,7 +355,8 @@
       "files": 48,
       "covered_lines_basis": 4179,
       "line_coverage_pct": 35.8,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 196
     },
     {
       "refactoring": "R3.3",
@@ -355,7 +364,8 @@
       "files": 1,
       "covered_lines_basis": 434,
       "line_coverage_pct": 6.5,
-      "risk": "high"
+      "risk": "high",
+      "commits_24m_in_that_code": 63
     }
   ],
   "r12_injected_consumers": {

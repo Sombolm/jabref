@@ -477,20 +477,20 @@
         "GitStatusChecker"
       ],
       [
-        "OcrMyPdfEngine",
-        "OcrTabViewModel"
+        "Convert",
+        "GenerateBibFromAux"
       ],
       [
         "BibLatexFormatter",
         "CAYWResource"
       ],
       [
-        "Convert",
-        "GenerateBibFromAux"
-      ],
-      [
         "BSTReferenceMarkManager",
         "OOBibBase"
+      ],
+      [
+        "OcrMyPdfEngine",
+        "OcrTabViewModel"
       ]
     ],
     "indirect_link_counts": {
@@ -894,7 +894,7 @@
       "signals_hit": 3
     },
     {
-      "area": "Main window (JabRefFrame)",
+      "area": "Window frame (JabRefFrame)",
       "files": 2,
       "loc": 1307,
       "best_median_rank": 5.5,

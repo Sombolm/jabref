@@ -2,7 +2,7 @@ area,pattern,files,loc,best_median_rank,top5_hotspots,distinct_commits_24m,god_c
 Preferences subsystem,/logic/preferences/|/gui/preferences/|/migrations/PreferencesMigrations,100,16358,1.0,2,253,8,5,0,1,12,1,340,True,True,True,True,True,5
 OpenOffice integration,/openoffice/,140,15008,14.0,0,108,13,9,0,1,58,4,770,False,True,True,True,True,4
 LibraryTab,/gui/LibraryTab\.java$,1,1217,3.5,1,65,1,0,0,0,1,0,57,True,False,True,False,True,3
-Main window (JabRefFrame),/gui/frame/JabRefFrame(ViewModel)?\.java$,2,1307,5.5,1,76,1,2,0,0,1,0,65,True,False,True,False,True,3
+Window frame (JabRefFrame),/gui/frame/JabRefFrame(ViewModel)?\.java$,2,1307,5.5,1,76,1,2,0,0,1,0,65,True,False,True,False,True,3
 Citation relations tab,/citationrelationtab/,7,1921,5.5,1,57,3,2,0,0,1,0,118,True,False,True,False,True,3
 Git integration,/git/,61,4459,50.5,0,51,1,1,0,6,0,0,90,False,True,True,False,True,3
 Guided walkthrough,/gui/walkthrough/,42,3968,209.0,0,33,0,3,0,0,38,8,493,False,False,True,True,True,3

@@ -29,12 +29,15 @@
 | :--- | :--- |
 | Production code | The Java source files of the application modules, without tests and module descriptors. |
 | Commit | A non-merge commit made by a person in the analysed 24-month window; bot commits are excluded and the e-mail aliases of one person count as one author. |
-| Bulk commit | A commit that changes many files for one mechanical reason, such as a formatter run or a module split. Left out of the coupling and ownership analyses. |
+| Bulk commit | A commit that changes more than 30 Java files, mostly for one mechanical reason such as a formatter run or a module split. Left out of the co-change analyses and of the count of who changed a file; kept for authorship. |
 | Hotspot | A file that is both complex and changed often. |
 | Hidden coupling | Two files that usually change together although neither depends on the other directly. |
 | Author | A developer who knows a file well by the Degree of Authorship [8]: mostly the one who created it or made many of its changes. A file with one author has a Bus Factor of 1. |
+| Maintainer | A person who changed a file in the last two years, bulk commits not counted. |
+| Left (the project) | No commit in the last year of the analysed history [9]. |
 | Truck factor | The number of developers who would have to leave before more than half of the files lose their last author [8]. |
 | Core file | A file that more than 22 other files depend on, the 80% threshold for fan-in in [2]. |
+| Signal | One of five findings of Stages 1 and 2 that an area of the code can show: top hotspot, hidden coupling, design smell, knowledge loss, duplication. |
 | Risk | The risk of a refactoring, measured as how little of the code it changes is covered by unit tests. |
 | Measure of success | A number that can be measured again on a later version of the code to show that a refactoring has removed its cause. |
 | Quick win | A roadmap step that is cheap, carries a low risk and pays off at once. |
@@ -96,7 +99,7 @@ Most results in this report are produced in two steps. First a tool measures som
 
 Cyclomatic complexity shows how this works. It counts the independent paths through a method: a method without branches has 1, and each `if`, loop or `case` adds one. The number alone does not say whether a method is too complex. For that we need a **threshold**, a value above which the method is reported.
 
-The threshold decides the result as much as the measurement does. A threshold of 10 reports many more methods than a threshold of 50. So we did not set any threshold ourselves; each one is taken from a published study.
+The threshold decides the result as much as the measurement does. A threshold of 10 reports many more methods than a threshold of 50. So every threshold that decides a finding is taken from a published study. Our own cut-offs are only practical ones: the size of a bulk commit (section 2.3) and the cost classes of the roadmap (section 5).
 
 Most thresholds come from Alves et al. [2]. They measured 100 Java and C# systems and, for each metric, set three thresholds: the values below which 70%, 80% and 90% of the code of those systems lies. For cyclomatic complexity these are 6, 8 and 14. A method above 14 is therefore more complex than the methods that make up 90% of the code in comparable software.
 
@@ -206,7 +209,7 @@ The smells concentrate in importers and in the OpenOffice integration ([Figure 1
 
 ### <span class="num">3.2</span> Complexity and change frequency (Tasks 1.3, 2.1)
 
-In the analysed two years 2,978 commits were made by 360 people. Half of the production files changed at most 3 times, 90% at most 9 times. The most changed file, `JabRefCliPreferences`, changed 119 times. A file had a median of 2 authors in that period, and its main author made a median of 60% of its commits. How files change together is shown in [section 3.3](#33-logical-coupling-task-22).
+In the analysed two years 2,978 commits were made by 360 people. Half of the production files changed at most 3 times, 90% at most 9 times. The most changed file, `JabRefCliPreferences`, changed 119 times. A file was changed by a median of 2 people in that period, and the most active of them made a median of 60% of its commits. How files change together is shown in [section 3.3](#33-logical-coupling-task-22).
 
 <figure id="fig-2" data-title="Complexity against change frequency">
 
@@ -239,7 +242,7 @@ The first four files hold the same places in all 18 rankings. `JabRefFrame` and 
 | 5 | `JabRefFrame` | `jabgui` | 63 / 35 | 92 | 833 | 5.5 | 5–6 |
 | 5 | `CitationRelationsTab` | `jabgui` | 53 / 38 | 74 | 911 | 5.5 | 5–7 |
 
-Two of the six files hold the preferences of the whole application. The other four are the entry point and the main windows of the GUI. `JabRefGUI` is the least complex of them (cyclomatic sum 44) and enters only because it changes so often.
+Two of the six files hold the preferences of the whole application. The other four belong to the user interface: its entry point (`JabRefGUI`), the main window (`JabRefFrame`), the tab of an open library (`LibraryTab`) and the citation relations tab. `JabRefGUI` is the least complex of them (cyclomatic sum 44) and enters only because it changes so often.
 
 ### <span class="num">3.3</span> Logical coupling (Task 2.2)
 
@@ -290,13 +293,13 @@ By authorship, three of the ten files have a single author, and two of these aut
 
 By maintenance the picture turns around. In the last two years 16 people changed `LibraryTab` and 4 changed `Date`. Their only author created the file long ago, and the Degree of Authorship weighs creating a file heavily ([section 2.9](#29-limitations)); other people maintain these files today. Only `Author` was changed by a single person, Oliver Kopp, who is active, and he changed it once.
 
-**No complex core file of JabRef is maintained by a single developer today.** Single ownership is common, but not in the complex core. 1,560 files have one author, and 694 of the 1,436 files changed in the last two years were changed by one person only. Almost all of them are simple or used by few other files.
+**No complex core file of JabRef is maintained by a single developer today.** Single authorship is common, but not in the complex core. 1,560 files have one author, and 694 of the 1,436 files changed in the last two years were changed by one person only. Almost all of them are simple or used by few other files.
 
 The knowledge that has left the project lies elsewhere ([Figure 5](#fig-5) B). In 659 files, holding 23.6% of the code, the only author has left. These files fall into two groups:
 - **Code that others have taken over.** The 145 files of Tobias Diez were changed by 98 people in the last two years, the 46 files of mortenalver by 81. Their knowledge has passed to new people through this work.
 - **Recent features that few people touch.** The 63 files of Yubo Cao, the guided walkthrough and the welcome tab (5,828 lines), were changed by 13 people; the 51 files of antalk2 in the OpenOffice integration by 6. Little other code uses them: no file of Yubo Cao has more than 15 dependants. A fault stays inside the feature, but the feature has no one who knows it well.
 
-Across the whole system, 9 developers would have to leave before more than half of the files lose their last author (truck factor 9).
+For the whole system the truck factor is 9 ([section 2.8](#28-knowledge-loss)): knowledge is spread over many people.
 
 ### <span class="num">3.5</span> Test coverage (input to Task 3.3)
 
@@ -313,7 +316,7 @@ Line coverage by unit tests is 64.5% in `jablib` (12,486 tests), 41.0% in `jabgu
 
 [Figure 6](#fig-6) collects, for every area that a result above points to, how many signals it shows. The preferences subsystem is the only area with all five. The OpenOffice integration follows with four: it holds 13 God Classes, 770 duplicated lines and 58 files whose only author has left, but none of its files is a top hotspot.
 
-Five areas show three signals: `LibraryTab`, the main window, the citation relations tab, the Git integration and the guided walkthrough. Duplication occurs in 12 of the 13 areas and therefore separates them least. The issues of [section 4](#4-diagnostic-cards-tasks-31-32) are chosen from this matrix.
+Five areas show three signals: `LibraryTab`, `JabRefFrame`, the citation relations tab, the Git integration and the guided walkthrough. Duplication occurs in 12 of the 13 areas and therefore separates them least. The issues of [section 4](#4-diagnostic-cards-tasks-31-32) are chosen from this matrix.
 
 ## <span class="num">4</span> Diagnostic cards (Tasks 3.1, 3.2)
 
@@ -324,15 +327,15 @@ The three issues come from the evidence matrix of [section 3.6](#36-from-signals
 | # | Issue | Signals | Commits (24 m) | Main finding |
 | :---: | :--- | :---: | ---: | :--- |
 | 1 | [Preferences subsystem](#41-issue-1-preferences-subsystem) | 5 | 253 | Hotspots #1 and #2; every feature that needs a setting has to edit them |
-| 2 | [OpenOffice integration](#42-issue-2-openoffice-integration) | 4 | 108 | Three citation engines built side by side; 13 God Classes; 25% covered; the author of half its files has left |
-| 3 | [Main window](#43-issue-3-main-window) | 3 | 149 | Three of the top five hotspots (`JabRefGUI`, `LibraryTab`, `JabRefFrame`); new features are wired in by hand |
+| 2 | [OpenOffice integration](#42-issue-2-openoffice-integration) | 4 | 108 | Three citation engines built side by side; 13 God Classes; 25% covered; the only author of 58 of its 140 files has left |
+| 3 | [Main window](#43-issue-3-main-window) | 3 | 149 | Three of the six top hotspots (`JabRefGUI`, `LibraryTab`, `JabRefFrame`); new features are wired in by hand |
 
 A few remarks on the selection:
 - Issues #1 and #3 have the same mechanism: central classes that every new feature must edit. The cards treat them apart because the code and the fixes differ.
 - Five areas show three signals. Two of them, `LibraryTab` and `JabRefFrame`, form issue #3 together with `JabRefGUI`, because they share one cause. The other three change less often: the citation relations tab (57 commits), whose growth comes from redesigns of a young feature; the Git integration (51 commits), which holds 6 of the 10 hidden-coupling pairs of [section 3.3](#33-logical-coupling-task-22); and the guided walkthrough (33 commits), whose only author has left.
-- Task 2.3 found no complex core file maintained by one person ([section 3.4](#34-knowledge-loss-task-23)). Knowledge loss therefore appears inside issue #2, which holds the largest block of code whose only author has left, and not as an issue of its own.
+- Task 2.3 found no complex core file maintained by one person ([section 3.4](#34-knowledge-loss-task-23)). Knowledge loss therefore appears inside issue #2, whose layered core has lost its only author, and not as an issue of its own.
 
-Each card gives the measured symptoms, the root causes, the refactoring proposals and the risk of carrying them out. A root cause is a property of the code or of the way it is developed that produces the symptoms through a mechanism we can show in the data. Only causes still at work in the analysed version are reported, and each one states the evidence it rests on. The risk of a refactoring follows from the unit-test coverage of the code it changes, in the bands of [section 2.4](#24-thresholds-and-their-sources): high below 60%, medium from 60% to 80%, low from 80% or for a change that touches no production code.
+Each card gives the measured symptoms, the root causes, the refactoring proposals and the risk of carrying them out. A root cause is a property of the code or of the way it is developed that produces the symptoms through a mechanism we can show in the data. Only causes still at work in the analysed version are reported, and each one states the evidence it rests on. The risk of a refactoring follows from the unit-test coverage of the code it changes ([section 2.4](#24-thresholds-and-their-sources)); a change that touches no production code carries a low risk.
 
 <div class="card">
 
@@ -340,7 +343,7 @@ Each card gives the measured symptoms, the root causes, the refactoring proposal
 
 <div class="kpis">
 <div class="kpi"><span class="kv">#1, #2</span><span class="kl">hotspot ranks of the two central classes</span></div>
-<div class="kpi"><span class="kv">91%</span><span class="kl">of their commits are other features' work</span></div>
+<div class="kpi"><span class="kv">91%</span><span class="kl">of the CLI class's commits are other features' work</span></div>
 <div class="kpi"><span class="kv">304</span><span class="kl">files receive the whole preferences object</span></div>
 </div>
 
@@ -353,18 +356,18 @@ Each card gives the measured symptoms, the root causes, the refactoring proposal
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
 | Changed very often, by many people | `JabRefCliPreferences` 119 commits by 45 people, `JabRefGuiPreferences` 69 by 33: hotspots #1 and #2 | 1, 3 |
-| Large and incoherent | 2,246 + 1,130 lines of code; coupling (CBO) 104 + 46; God Class in both | 1, 2 |
+| Large and loosely cohesive | 2,246 + 1,130 lines of code (2,943 + 1,465 lines in total); coupling (CBO) 104 + 46; cohesion (LCOM*) 0.99 and 0.98, where 1 means no cohesion; God Class in both | 1, 2 |
 | Wide, not deep | 182 methods and constructors, none with a complexity above 14 (the highest is 13): the classes are hard to change because of how much they hold, not because of difficult logic | 1 |
 | Every change spreads | Median 10 files per commit; 427 other production files changed together with them, in 163 packages; 92% of the commits also change another package | 1 |
-| Keeps growing | 3,459 → 4,408 lines in the 24 months (CLI class +31%, GUI class +20%) | 1, 3 |
+| Keeps growing | 3,459 → 4,408 lines in total in the 24 months (CLI class +31%, GUI class +20%) | 1, 3 |
 | Broad dependency | 304 production files receive the whole preferences object | 2 |
 
 The detector for scattered changes (HIST, [section 2.5](#25-code-smells-in-the-change-history)) finds no Shotgun Surgery here, because each of the 427 partner files changes with the central classes only a few times ([section 2.9](#29-limitations)). The spread is visible in the commit counts above.
 
 #### Root causes
 
-1. **One central place for every feature's settings.** The keys, default values and bindings of all settings live in the central classes (118 public keys, 29 groups of settings), so no feature can add a setting without editing them. Of the 76 commits to `JabRefCliPreferences` (bulk commits and a finished clean-up series left out), 69 (91%) are other features' work by 34 people: OCR, AI, OpenOffice, fetchers and others. They also change the feature's own code (80%), its settings model (72%) and a preferences tab (46%). This breaks the Open/Closed principle (every new setting modifies the class) and the Single Responsibility principle (each feature is a reason to change it).
-2. **Split by layer through inheritance, not by feature.** `JabRefGuiPreferences` extends `JabRefCliPreferences`. This cut the central place in two without removing it: 12% of the commits change both classes. One object gives access to 56 groups of settings and is passed to 304 production files. The median consumer reads 1 group; 229 files read at most 2, and 87 read none and only pass the object on. This breaks the Interface Segregation principle.
+1. **One central place for every feature's settings.** The keys, default values and bindings of all settings live in the central classes (118 public keys; 29 groups of settings are built there), so no feature can add a setting without editing them. Of the 76 commits to `JabRefCliPreferences` (bulk commits and a finished clean-up series left out), 69 (91%) are other features' work by 34 people: OCR, AI, OpenOffice, fetchers and others. They also change the feature's own code (80%), its settings model (72%) and a preferences tab (46%). This breaks the Open/Closed principle (every new setting modifies the class) and the Single Responsibility principle (each feature is a reason to change it).
+2. **Split by layer through inheritance, not by feature.** `JabRefGuiPreferences` extends `JabRefCliPreferences`. This cut the central place in two without removing it: 12% of the commits change both classes. One object gives access to 56 groups of settings (34 through `CliPreferences`, 22 more through `GuiPreferences`) and is passed to 304 production files. The median consumer reads 1 group; 229 files read at most 2, and 87 read none and only pass the object on. This breaks the Interface Segregation principle.
 3. **No place for a feature to keep its own settings.** The code offers no way for a feature to register settings itself, so the convention is to add them to the central classes. Clean-up work by the maintainers made the classes consistent (28 of the 29 groups follow one pattern), while the CLI class grew by 704 lines.
 
 <figure id="fig-7" data-title="Preferences: today and proposed">
@@ -380,13 +383,13 @@ The detector for scattered changes (HIST, [section 2.5](#25-code-smells-in-the-c
 
 | Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
 | :--- | :---: | :--- | :---: | :---: | :---: |
-| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 7](#fig-7)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to the central classes that are other features' work | 91% → about 0 for moved groups  | 19% | high |
+| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 7](#fig-7)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to `JabRefCliPreferences` that are other features' work | 91% → about 0 for moved groups  | 19% | high |
 | <a id="r1-2"></a>**R1.2 Pass a class only the group it reads** (Interface Segregation). The logic layer already works this way (215 of 224 files take only a group). First the 87 classes that only pass the object on, then the 142 that read one or two groups. | 2 | Files that receive the whole object but read at most 2 groups | 229 → 0  | 33% (229 files) | high |
 | <a id="r1-3"></a>**R1.3 Combine the GUI and CLI settings by delegation instead of inheritance**, after [R1.1](#r1-1). | 2 | Commits that change both central classes | 12% → shared storage code only  | 19% | high |
 
 #### Risk assessment
 
-All three refactorings change code covered below 60% and carry a high risk. Before [R1.1](#r1-1) moves a group of settings, a test that saves and reloads that group is needed; the stored key names stay unchanged, so the users' settings survive. Of the files [R1.2](#r1-2) changes, 40 receive the preferences by injection. For these a group that was not registered shows up only when the application runs, not when it is compiled.
+High for all three refactorings ([Table 8](#tab-8)). Before [R1.1](#r1-1) moves a group of settings, a test that saves and reloads that group is needed; the stored key names stay unchanged, so the users' settings survive. Of the files [R1.2](#r1-2) changes, 40 receive the preferences by injection. For these a group that was not registered shows up only when the application runs, not when it is compiled.
 
 </div>
 
@@ -408,7 +411,7 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 
 | Symptom | Evidence | Cause |
 | :--- | :--- | :---: |
-| Many large classes | 13 God Classes, more than any other area; the largest are `OOBibBase` (958 lines), `JStyle`, `CSLReferenceMarkManager` | 1, 2 |
+| Many large classes | 13 God Classes, more than any other area of the evidence matrix; the largest are `OOBibBase` (958 lines), `JStyle`, `CSLReferenceMarkManager` | 1, 2 |
 | Changed often | 108 commits in 24 months; `OOBibBase` and `OpenOfficePanel` rank 14th among all files | 1 |
 | Duplicated code | 770 duplicated lines; `BSTReferenceMarkManager` shares 51 blocks with `CSLReferenceMarkManager` | 2 |
 | Hidden coupling | `OOBibBase` and `BSTReferenceMarkManager` change together (5 shared commits) without a direct dependency | 1, 2 |
@@ -420,11 +423,11 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 1. **The engines share no interface for their work.** The common interface `OOStyle` has three methods: name, path and whether the style is built in. Every operation that differs between engines (insert a citation, update the bibliography, check the document, show the style dialog) therefore asks which engine is active: 40 such checks in 9 files, 11 each in `OOBibBase` and `OpenOfficePanel`. Adding the BST engine in July 2026 created 11 new files and also had to change 11 existing ones, among them `OOBibBase`, `OpenOfficePanel`, the style dialog (view and view model) and `JabRefCliPreferences`; the follow-up a month later changed `OOBibBase` and the style dialog again. This breaks the Open/Closed principle: each new engine modifies the classes that dispatch to the engines.
 2. **A new engine is built by copying the previous one.** The BST classes mirror the CSL classes one to one (`BSTCitationOOAdapter`, `BSTReferenceMark`, `BSTReferenceMarkManager`, `BstUpdateBibliography`), and the two reference-mark managers share 51 duplicated blocks (131 and 123 duplicated lines). The CSL and BST engines also bypass the layered core that the JStyle engine uses: none of their files imports its `backend`, `frontend` or `action` packages. The integration thus holds two designs for the same job.
 3. **No test seam for the document.** 62 of the 140 files call the LibreOffice API directly. These files are 8.7% covered, the other 78 files 47.1%. Without an interface that a test can replace, code that talks to the document can be tested only with LibreOffice running.
-4. **The layered core lost its author.** antalk2 wrote the layered core in 2021–2022 and left in March 2022. 51 of its 92 files have no other author. In the last 24 months 11 people changed the core in 23 commits, while new work went into the CSL and BST engines (37 commits).
+4. **The layered core lost its author.** antalk2 wrote the layered core in 2021–2022 and left in March 2022. In 51 of its 92 files the only author has left, in 49 of them antalk2. In the last 24 months 11 people changed the core in 23 commits, while new work went into the CSL and BST engines (37 commits).
 
 #### Refactoring proposals
 
-<p class="table-caption" id="tab-10" data-title="Refactoring proposals for issue #2"><strong>Table 10.</strong> Refactoring proposals for issue #2: the root cause each one removes, how its success is measured, and its risk from the unit-test coverage of the code it changes.</p>
+<p class="table-caption" id="tab-10" data-title="Refactoring proposals for issue #2"><strong>Table 10.</strong> Refactoring proposals for issue #2 (columns as in Table 8).</p>
 
 | Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
 | :--- | :---: | :--- | :---: | :---: | :---: |
@@ -435,7 +438,7 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 
 #### Risk assessment
 
-[R2.1](#r2-1) to [R2.3](#r2-3) change code covered below 60% and carry a high risk; [R2.4](#r2-4) changes no code. [R2.3](#r2-3) comes first and proceeds one operation at a time: it lets the reference-mark managers of [R2.2](#r2-2) be tested without LibreOffice. [R2.1](#r2-1) changes mainly `OOBibBase` and `OpenOfficePanel`, which [R2.3](#r2-3) does not make testable; they need tests of their own first.
+High for [R2.1](#r2-1) to [R2.3](#r2-3), low for [R2.4](#r2-4) ([Table 10](#tab-10)). [R2.3](#r2-3) comes first and proceeds one operation at a time: it lets the reference-mark managers of [R2.2](#r2-2) be tested without LibreOffice. [R2.1](#r2-1) changes mainly `OOBibBase` and `OpenOfficePanel`, which [R2.3](#r2-3) does not make testable; they need tests of their own first.
 
 </div>
 
@@ -444,7 +447,7 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 ### <span class="num">4.3</span> Issue #3: Main window
 
 <div class="kpis">
-<div class="kpi"><span class="kv">3 of 5</span><span class="kl">top hotspots are main-window classes</span></div>
+<div class="kpi"><span class="kv">3 of 6</span><span class="kl">top hotspots are main-window classes</span></div>
 <div class="kpi"><span class="kv">57–67%</span><span class="kl">of their commits are feature work</span></div>
 <div class="kpi"><span class="kv">2 of 52</span><span class="kl"><code>LibraryTab</code> methods used by the median consumer</span></div>
 </div>
@@ -467,7 +470,7 @@ Three classes of `jabgui` hold the application window together: `JabRefGUI` star
 | God Class | no | yes | yes | 1, 3 |
 | Line coverage | 0% | 6.5% | 34% | — |
 
-The three classes rarely change together (19 of 118 commits change more than one of them), so this is not hidden coupling but the same pattern in three places. `LibraryTab` and `JabRefFrame` were written by mortenalver, who left in 2011, but 16 and 28 people changed them in the last 24 months: they are not at risk of knowledge loss.
+The three classes rarely change together (19 of 118 commits change more than one of them), so this is not hidden coupling but the same pattern in three places. `LibraryTab` and `JabRefFrame` have one author, mortenalver, who left in 2011, but 16 and 28 people changed them in the last 24 months: they are not at risk of knowledge loss.
 
 #### Root causes
 
@@ -477,7 +480,7 @@ The three classes rarely change together (19 of 118 commits change more than one
 
 #### Refactoring proposals
 
-<p class="table-caption" id="tab-12" data-title="Refactoring proposals for issue #3"><strong>Table 12.</strong> Refactoring proposals for issue #3: the root cause each one removes, how its success is measured, and its risk from the unit-test coverage of the code it changes.</p>
+<p class="table-caption" id="tab-12" data-title="Refactoring proposals for issue #3"><strong>Table 12.</strong> Refactoring proposals for issue #3 (columns as in Table 8).</p>
 
 | Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
 | :--- | :---: | :--- | :---: | :---: | :---: |
@@ -487,7 +490,7 @@ The three classes rarely change together (19 of 118 commits change more than one
 
 #### Risk assessment
 
-All three refactorings change code covered below 60% and carry a high risk. `JabRefGUI` has no unit tests, so [R3.1](#r3-1) can today be checked only by starting the application, and moving the creation of services can change the order in which they start. [R3.3](#r3-3) needs tests of the shared-database reconnection first.
+High for all three refactorings ([Table 12](#tab-12)). `JabRefGUI` has no unit tests, so [R3.1](#r3-1) can today be checked only by starting the application, and moving the creation of services can change the order in which they start. [R3.3](#r3-3) needs tests of the shared-database reconnection first.
 
 </div>
 
@@ -507,7 +510,7 @@ Low-risk steps that pay off immediately: they change no production code, and eac
 | :--- | :---: | :---: | ---: | :--- |
 | Save-and-reload test for each group of settings | S per group | low (tests only) | 161 | The central classes are 19% covered; these tests make [R1.1](#r1-1) safe |
 | Tests of the shared-database reconnection in `JabRefFrame` | S | low (tests only) | 63 | `JabRefFrame` is 6.5% covered; needed before [R3.3](#r3-3) |
-| [R2.4](#r2-4) Name a maintainer for the OpenOffice core and add a `CODEOWNERS` file | S | low (no code) | 36 | 51 of the core's 92 files have no active author |
+| [R2.4](#r2-4) Name a maintainer for the layered OpenOffice core and add a `CODEOWNERS` file | S | low (no code) | 36 | In 51 of the core's 92 files the only author has left |
 
 ### <span class="num">5.2</span> Strategic refactoring
 
@@ -519,13 +522,13 @@ Larger changes to the structure, in the order of their issue's impact. Within an
 | :---: | :--- | :---: | :---: | ---: | :--- |
 | 1 | [R1.1](#r1-1) Move each group of settings into its feature | L | high (19%) | 161 | its save-and-reload test |
 | 2 | [R1.2](#r1-2) Pass a class only the group it reads | L | high (33%) | 423 | the group has moved ([R1.1](#r1-1)) |
-| 3 | [R1.3](#r1-3) GUI and CLI settings by delegation | S | high (19%) | 161 | [R1.1](#r1-1) |
+| 3 | [R1.3](#r1-3) Combine the GUI and CLI settings by delegation | S | high (19%) | 161 | [R1.1](#r1-1) |
 | 4 | [R3.1](#r3-1) Let features register their own services | M | high (0%) | 68 | — |
 | 5 | [R3.2](#r3-2) Pass consumers what they use, not the tab | L | high (36%) | 196 | — |
 | 6 | [R3.3](#r3-3) Move feature logic out of `JabRefFrame` | S | high (6.5%) | 63 | the reconnection tests |
 | 7 | [R2.3](#r2-3) Put document access behind an interface | L | high (8.7%) | 79 | — |
 | 8 | [R2.2](#r2-2) Merge the CSL and BST reference-mark managers | S | high (4.2%) | 16 | [R2.3](#r2-3) |
-| 9 | [R2.1](#r2-1) One interface for the citation engines | M | high (5.1%) | 77 | tests of `OOBibBase` and `OpenOfficePanel` |
+| 9 | [R2.1](#r2-1) Give the engines one interface for their work | M | high (5.1%) | 77 | tests of `OOBibBase` and `OpenOfficePanel` |
 
 [R1.2](#r1-2) and [R3.2](#r3-2) touch the code the team changes most (423 and 196 commits). Each consumer can switch on its own, so both run in small steps: a file switches when a pull request touches it anyway. Each step is finished when its measure of success in section 4 reaches the goal; the same measures, taken again on a later version, show whether the causes are going away.
 

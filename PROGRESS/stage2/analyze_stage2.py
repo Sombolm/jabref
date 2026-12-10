@@ -500,7 +500,7 @@ CANDIDATE_AREAS = [
     ("Preferences subsystem", r"/logic/preferences/|/gui/preferences/|/migrations/PreferencesMigrations"),
     ("Application start (JabRefGUI)", r"/gui/JabRefGUI\.java$"),
     ("LibraryTab", r"/gui/LibraryTab\.java$"),
-    ("Main window (JabRefFrame)", r"/gui/frame/JabRefFrame(ViewModel)?\.java$"),
+    ("Window frame (JabRefFrame)", r"/gui/frame/JabRefFrame(ViewModel)?\.java$"),
     ("Citation relations tab", r"/citationrelationtab/"),
     ("External file import (ImportHandler)", r"/gui/externalfiles/ImportHandler\.java$"),
     ("Git integration", r"/git/"),

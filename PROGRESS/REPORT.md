@@ -333,7 +333,7 @@ The three issues come from the evidence matrix of [section 3.6](#36-from-signals
 A few remarks on the selection:
 - Issues #1 and #3 have the same mechanism: central classes that every new feature must edit. The cards treat them apart because the code and the fixes differ.
 - Five areas show three signals. Two of them, `LibraryTab` and `JabRefFrame`, form issue #3 together with `JabRefGUI`, because they share one cause. The other three change less often: the citation relations tab (57 commits), whose growth comes from redesigns of a young feature; the Git integration (51 commits), which holds 6 of the 10 hidden-coupling pairs of [section 3.3](#33-logical-coupling-task-22); and the guided walkthrough (33 commits), whose only author has left.
-- Task 2.3 found no complex core file maintained by one person ([section 3.4](#34-knowledge-loss-task-23)). Knowledge loss therefore appears inside issue #2, whose layered core has lost its only author, and not as an issue of its own.
+- Task 2.3 found no complex core file maintained by one person ([section 3.4](#34-knowledge-loss-task-23)). Knowledge loss therefore appears inside issue #2, where antalk2, the only author of 49 files of the layered core, left in 2022, and not as an issue of its own.
 
 Each card gives the measured symptoms, the root causes, the refactoring proposals and the risk of carrying them out. A root cause is a property of the code or of the way it is developed that produces the symptoms through a mechanism we can show in the data. Only causes still at work in the analysed version are reported, and each one states the evidence it rests on. The risk of a refactoring follows from the unit-test coverage of the code it changes ([section 2.4](#24-thresholds-and-their-sources)); a change that touches no production code carries a low risk.
 
@@ -400,7 +400,7 @@ High for all three refactorings ([Table 8](#tab-8)). Before [R1.1](#r1-1) moves 
 <div class="kpis">
 <div class="kpi"><span class="kv">40</span><span class="kl">checks of the citation-style type, in 9 files</span></div>
 <div class="kpi"><span class="kv">8.7%</span><span class="kl">test coverage of the code that calls LibreOffice</span></div>
-<div class="kpi"><span class="kv">51 of 92</span><span class="kl">files of the core whose only author has left</span></div>
+<div class="kpi"><span class="kv">49 of 92</span><span class="kl">files of the core whose only author, antalk2, has left</span></div>
 </div>
 
 The integration inserts citations and bibliographies into LibreOffice documents: 140 files and 15,008 lines (7% of the production code) in `gui/openoffice`, `logic/openoffice` and `model/openoffice`. It formats citations with three engines: JStyle (since 2011, rebuilt in a layered design by antalk2 in 2021), CSL (2024) and BST (July 2026).
@@ -416,14 +416,14 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 | Duplicated code | 770 duplicated lines; `BSTReferenceMarkManager` shares 51 blocks with `CSLReferenceMarkManager` | 2 |
 | Hidden coupling | `OOBibBase` and `BSTReferenceMarkManager` change together (5 shared commits) without a direct dependency | 1, 2 |
 | Poorly tested | 25% line coverage; the GUI part 3.6% | 3 |
-| Knowledge has left | 58 files (3,415 lines) whose only author has left, 51 of them by antalk2 (last commit 2022) | 4 |
+| Knowledge has left | 58 files (3,415 lines) whose only author has left; antalk2 (last commit 2022) is the only author of 51 of them, 49 in the layered core | 4 |
 
 #### Root causes
 
 1. **The engines share no interface for their work.** The common interface `OOStyle` has three methods: name, path and whether the style is built in. Every operation that differs between engines (insert a citation, update the bibliography, check the document, show the style dialog) therefore asks which engine is active: 40 such checks in 9 files, 11 each in `OOBibBase` and `OpenOfficePanel`. Adding the BST engine in July 2026 created 11 new files and also had to change 11 existing ones, among them `OOBibBase`, `OpenOfficePanel`, the style dialog (view and view model) and `JabRefCliPreferences`; the follow-up a month later changed `OOBibBase` and the style dialog again. This breaks the Open/Closed principle: each new engine modifies the classes that dispatch to the engines.
 2. **A new engine is built by copying the previous one.** The BST classes mirror the CSL classes one to one (`BSTCitationOOAdapter`, `BSTReferenceMark`, `BSTReferenceMarkManager`, `BstUpdateBibliography`), and the two reference-mark managers share 51 duplicated blocks (131 and 123 duplicated lines). The CSL and BST engines also bypass the layered core that the JStyle engine uses: none of their files imports its `backend`, `frontend` or `action` packages. The integration thus holds two designs for the same job.
 3. **No test seam for the document.** 62 of the 140 files call the LibreOffice API directly. These files are 8.7% covered, the other 78 files 47.1%. Without an interface that a test can replace, code that talks to the document can be tested only with LibreOffice running.
-4. **The layered core lost its author.** antalk2 wrote the layered core in 2021–2022 and left in March 2022. In 51 of its 92 files the only author has left, in 49 of them antalk2. In the last 24 months 11 people changed the core in 23 commits, while new work went into the CSL and BST engines (37 commits).
+4. **The layered core lost its author.** antalk2 wrote the layered core in 2021–2022 and left in March 2022. 49 of its 92 files have antalk2 as their only author. In the last 24 months 11 people changed the core in 23 commits, while new work went into the CSL and BST engines (37 commits).
 
 #### Refactoring proposals
 
@@ -510,7 +510,7 @@ Low-risk steps that pay off immediately: they change no production code, and eac
 | :--- | :---: | :---: | ---: | :--- |
 | Save-and-reload test for each group of settings | S per group | low (tests only) | 161 | The central classes are 19% covered; these tests make [R1.1](#r1-1) safe |
 | Tests of the shared-database reconnection in `JabRefFrame` | S | low (tests only) | 63 | `JabRefFrame` is 6.5% covered; needed before [R3.3](#r3-3) |
-| [R2.4](#r2-4) Name a maintainer for the layered OpenOffice core and add a `CODEOWNERS` file | S | low (no code) | 36 | In 51 of the core's 92 files the only author has left |
+| [R2.4](#r2-4) Name a maintainer for the layered OpenOffice core and add a `CODEOWNERS` file | S | low (no code) | 36 | 49 of the core's 92 files have antalk2, who left in 2022, as their only author |
 
 ### <span class="num">5.2</span> Strategic refactoring
 

@@ -1,0 +1,11 @@
+refactoring,changed_code,files,covered_lines_basis,line_coverage_pct,risk
+R1.1,the two central classes,2,1988,19.0,high
+R1.2,files that receive the whole object and read at most 2 groups,229,12363,33.0,high
+R1.3,the two central classes,2,1988,19.0,high
+R2.1,files that check the style type,9,2232,5.1,high
+R2.2,the two reference-mark managers,2,622,4.2,high
+R2.3,files that call the LibreOffice API,62,4429,8.7,high
+R2.4,no production code,0,0,,low
+R3.1,JabRefGUI,1,342,0.0,high
+R3.2,files that receive the tab and call at most 3 of its methods,48,4179,35.8,high
+R3.3,JabRefFrame,1,434,6.5,high

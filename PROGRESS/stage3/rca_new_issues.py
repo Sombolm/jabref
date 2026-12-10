@@ -12,6 +12,7 @@ Outputs (PROGRESS/stage3/):
     rca_issue2_style_checks.csv        every check of the citation-style type in production code
     rca_issue3_main_window.csv         change pattern of the three main-window classes
     rca_issue3_librarytab_consumers.csv every file that uses LibraryTab and the LibraryTab methods it calls
+    rca_refactoring_risk.csv           per refactoring: line coverage of the code it changes and the risk band
     rca_new_issues.json                all headline numbers
 
 Run from the repository root:  .venv/Scripts/python PROGRESS/stage3/rca_new_issues.py
@@ -227,6 +228,37 @@ def issue3(cf: pd.DataFrame, prod: list[str], cov: pd.DataFrame, kl: pd.DataFram
     }
 
 
+def refactoring_risk(cov: pd.DataFrame, prod: list[str]) -> pd.DataFrame:
+    """Risk of each refactoring from the unit-test coverage of the code it changes, in the bands of Heitlager et al.
+    2007: high below 60%, medium 60-80%, low from 80% or when no production code changes."""
+    by_name = lambda *names: [f for f in cov.file if f.endswith(tuple("/" + n for n in names))]
+    isp = pd.read_csv(OUT / "rca_issue1_isp_consumers.csv")
+    hubs = by_name("JabRefCliPreferences.java", "JabRefGuiPreferences.java")
+    uno = [f for f in prod if re.search(OO, f) and "com.sun.star" in source(f)]
+    lt = pd.read_csv(OUT / "rca_issue3_librarytab_consumers.csv")
+    scope = {
+        "R1.1": ("the two central classes", hubs),
+        "R1.2": ("files that receive the whole object and read at most 2 groups", list(isp[isp.groups_read <= 2].file)),
+        "R1.3": ("the two central classes", hubs),
+        "R2.1": ("files that check the style type", list(pd.read_csv(OUT / "rca_issue2_style_checks.csv").file.unique())),
+        "R2.2": ("the two reference-mark managers", by_name("CSLReferenceMarkManager.java", "BSTReferenceMarkManager.java")),
+        "R2.3": ("files that call the LibreOffice API", uno),
+        "R2.4": ("no production code", []),
+        "R3.1": ("JabRefGUI", by_name("JabRefGUI.java")),
+        "R3.2": ("files that receive the tab and call at most 3 of its methods", list(lt[lt.methods_used <= 3].file)),
+        "R3.3": ("JabRefFrame", by_name("JabRefFrame.java")),
+    }
+    rows = []
+    for rid, (what, files) in scope.items():
+        pct, lines = coverage(cov, files) if files else (None, 0)
+        risk = "low" if not files else ("high" if pct < 60 else "medium" if pct < 80 else "low")
+        rows.append({"refactoring": rid, "changed_code": what, "files": len(set(files)), "covered_lines_basis": lines,
+                     "line_coverage_pct": pct, "risk": risk})
+    df = pd.DataFrame(rows)
+    df.to_csv(OUT / "rca_refactoring_risk.csv", index=False)
+    return df
+
+
 def main() -> None:
     cf = pd.read_csv(STAGE1 / "git_commit_files_24m.csv")
     cf = cf[cf.java_files_in_commit <= BULK]
@@ -237,6 +269,12 @@ def main() -> None:
     kl["c_author_left"] = kl.c_author_left.fillna(False).astype(bool)
     hs = pd.read_csv(STAGE2 / "stage2_hotspots_all.csv")
     ev = {"baseline": BASE, "issue2_openoffice": issue2(cf, prod, cov, kl, hs), "issue3_main_window": issue3(cf, prod, cov, kl, hs)}
+    ev["refactoring_risk"] = refactoring_risk(cov, prod).to_dict(orient="records")
+    # R1.2: consumers that get the preferences object by field injection (a missing group shows only at run time)
+    isp = pd.read_csv(OUT / "rca_issue1_isp_consumers.csv")
+    inj = {f for f in prod if f.startswith("jabgui/")
+           and re.search(r"@Inject\s+(?:private |protected )?(?:Gui|Cli)Preferences\b", source(f))}
+    ev["r12_injected_consumers"] = {"all": len(inj), "in_scope_read_le_2": len(inj & set(isp[isp.groups_read <= 2].file))}
     (OUT / "rca_new_issues.json").write_text(json.dumps(ev, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     print(json.dumps(ev, indent=1, ensure_ascii=False, default=str))
 

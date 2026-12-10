@@ -386,17 +386,17 @@ The detector for scattered changes (HIST, [section 2.5](#25-code-smells-in-the-c
 
 #### Refactoring proposals
 
-<p class="table-caption" id="tab-8" data-title="Refactoring proposals for issue #1"><strong>Table 8.</strong> Refactoring proposals for issue #1, the root cause each one removes and how its success is measured.</p>
+<p class="table-caption" id="tab-8" data-title="Refactoring proposals for issue #1"><strong>Table 8.</strong> Refactoring proposals for issue #1: the root cause each one removes, how its success is measured, and its risk from the unit-test coverage of the code it changes.</p>
 
-| Refactoring | Cause | Measure of success | Today | Goal |
-| :--- | :---: | :--- | :---: | :---: |
-| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 8](#fig-8)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to the central classes that are other features' work | 91% | about 0 for moved groups |
-| <a id="r1-2"></a>**R1.2 Pass a class only the group it reads** (Interface Segregation). The logic layer already works this way (215 of 224 files take only a group). First the 87 classes that only pass the object on, then the 142 that read one or two groups. | 2 | Files that receive the whole object but read at most 2 groups | 229 | 0 |
-| <a id="r1-3"></a>**R1.3 Combine the GUI and CLI settings by delegation instead of inheritance**, after [R1.1](#r1-1). | 2 | Commits that change both central classes | 12% | shared storage code only |
+| Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| <a id="r1-1"></a>**R1.1 Move each group of settings into its feature.** Extract Class per group plus a registry, one group at a time ([Figure 8](#fig-8)). Each group becomes a small class next to the feature's settings model, with its keys, defaults and bindings; stored key names stay unchanged. 1,825 of the 2,943 lines of `JabRefCliPreferences` and 1,146 of the 1,465 lines of `JabRefGuiPreferences` belong to single features. | 1, 3 | Commits to the central classes that are other features' work | 91% → about 0 for moved groups  | 19% | high |
+| <a id="r1-2"></a>**R1.2 Pass a class only the group it reads** (Interface Segregation). The logic layer already works this way (215 of 224 files take only a group). First the 87 classes that only pass the object on, then the 142 that read one or two groups. | 2 | Files that receive the whole object but read at most 2 groups | 229 → 0  | 33% (229 files) | high |
+| <a id="r1-3"></a>**R1.3 Combine the GUI and CLI settings by delegation instead of inheritance**, after [R1.1](#r1-1). | 2 | Commits that change both central classes | 12% → shared storage code only  | 19% | high |
 
 #### Risk assessment
 
-High. The central classes are 19% covered by unit tests (`JabRefCliPreferences` 24%, `JabRefGuiPreferences` 8%), and [R1.1](#r1-1) is the largest change of the three issues. It becomes safe when each group is moved behind a test that saves and reloads its settings, with key names unchanged so that the users' stored settings survive. [R1.2](#r1-2) changes many files but each change is small and checked by the compiler.
+All three refactorings change code covered below 60% and carry a high risk. Before [R1.1](#r1-1) moves a group of settings, a test that saves and reloads that group is needed; the stored key names stay unchanged, so the users' settings survive. Of the files [R1.2](#r1-2) changes, 40 receive the preferences by injection. For these a group that was not registered shows up only when the application runs, not when it is compiled.
 
 </div>
 
@@ -434,18 +434,18 @@ The integration inserts citations and bibliographies into LibreOffice documents:
 
 #### Refactoring proposals
 
-<p class="table-caption" id="tab-10" data-title="Refactoring proposals for issue #2"><strong>Table 10.</strong> Refactoring proposals for issue #2, the root cause each one removes and how its success is measured.</p>
+<p class="table-caption" id="tab-10" data-title="Refactoring proposals for issue #2"><strong>Table 10.</strong> Refactoring proposals for issue #2: the root cause each one removes, how its success is measured, and its risk from the unit-test coverage of the code it changes.</p>
 
-| Refactoring | Cause | Measure of success | Today | Goal |
-| :--- | :---: | :--- | :---: | :---: |
-| <a id="r2-1"></a>**R2.1 Give the engines one interface for their work** (Replace Conditional with Polymorphism). The interface holds the operations that today check the style type; JStyle, CSL and BST each implement it, and `OOBibBase` and `OpenOfficePanel` call the active engine instead of asking which one it is. | 1 | Checks of the style type | 40 in 9 files | 1, where the engine is chosen |
-| <a id="r2-2"></a>**R2.2 Merge the CSL and BST reference-mark managers** (Extract Superclass). The shared logic moves into one class; the engines keep only their differences. | 2 | Duplicated lines in the two managers | 254 | 0 |
-| <a id="r2-3"></a>**R2.3 Put document access behind an interface**: a port with a LibreOffice adapter and an in-memory fake for tests. It starts with the operations the engines use: reference marks, text insertion, the bibliography section. | 3 | Test coverage of the code that calls LibreOffice | 8.7% | at least 60% |
-| <a id="r2-4"></a>**R2.4 Name a maintainer for the layered core** (process). The repository has no `CODEOWNERS` file. The maintainer also decides whether the JStyle engine stays on the layered core or moves to the interface of [R2.1](#r2-1). | 4 | Active maintainer of the layered core | none | named |
+| Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| <a id="r2-1"></a>**R2.1 Give the engines one interface for their work** (Replace Conditional with Polymorphism). The interface holds the operations that today check the style type; JStyle, CSL and BST each implement it, and `OOBibBase` and `OpenOfficePanel` call the active engine instead of asking which one it is. | 1 | Checks of the style type | 40 in 9 files → 1, where the engine is chosen  | 5.1% (9 files) | high |
+| <a id="r2-2"></a>**R2.2 Merge the CSL and BST reference-mark managers** (Extract Superclass). The shared logic moves into one class; the engines keep only their differences. | 2 | Duplicated lines in the two managers | 254 → 0  | 4.2% | high |
+| <a id="r2-3"></a>**R2.3 Put document access behind an interface**: a port with a LibreOffice adapter and an in-memory fake for tests. It starts with the operations the engines use: reference marks, text insertion, the bibliography section. | 3 | Test coverage of the code that calls LibreOffice | 8.7% → at least 60%  | 8.7% (62 files) | high |
+| <a id="r2-4"></a>**R2.4 Name a maintainer for the layered core** (process). The repository has no `CODEOWNERS` file. The maintainer also decides whether the JStyle engine stays on the layered core or moves to the interface of [R2.1](#r2-1). | 4 | Active maintainer of the layered core | none → named  | none changed | low |
 
 #### Risk assessment
 
-High for [R2.1](#r2-1) and [R2.2](#r2-2): the classes they change are almost untested (`OOBibBase` 4.9%, `OpenOfficePanel` 5.8%, `CSLReferenceMarkManager` 6.7%, `BSTReferenceMarkManager` 0%). [R2.3](#r2-3) therefore comes first: it is itself a large change, but it can proceed one operation at a time, and every step makes the next refactoring testable. [R2.4](#r2-4) touches no code and carries low risk.
+[R2.1](#r2-1) to [R2.3](#r2-3) change code covered below 60% and carry a high risk; [R2.4](#r2-4) changes no code. [R2.3](#r2-3) comes first and proceeds one operation at a time: it lets the reference-mark managers of [R2.2](#r2-2) be tested without LibreOffice. [R2.1](#r2-1) changes mainly `OOBibBase` and `OpenOfficePanel`, which [R2.3](#r2-3) does not make testable; they need tests of their own first.
 
 </div>
 
@@ -487,17 +487,17 @@ The three classes rarely change together (19 of 118 commits change more than one
 
 #### Refactoring proposals
 
-<p class="table-caption" id="tab-12" data-title="Refactoring proposals for issue #3"><strong>Table 12.</strong> Refactoring proposals for issue #3, the root cause each one removes and how its success is measured.</p>
+<p class="table-caption" id="tab-12" data-title="Refactoring proposals for issue #3"><strong>Table 12.</strong> Refactoring proposals for issue #3: the root cause each one removes, how its success is measured, and its risk from the unit-test coverage of the code it changes.</p>
 
-| Refactoring | Cause | Measure of success | Today | Goal |
-| :--- | :---: | :--- | :---: | :---: |
-| <a id="r3-1"></a>**R3.1 Let features register their own services.** One module per feature creates, registers and stops its services; `JabRefGUI` only runs the list of modules. | 1 | `JabRefGUI` commits that are feature work | 66% | about 0 for moved services |
-| <a id="r3-2"></a>**R3.2 Pass consumers what they use, not the tab** (Interface Segregation, as [R1.2](#r1-2)). Most consumers need only the library context, the undo manager or the selected entries; they receive those objects or a small interface. | 2 | Files that receive the whole tab but call at most 3 of its methods | 48 | 0 |
-| <a id="r3-3"></a>**R3.3 Move feature logic out of `JabRefFrame`** (Extract Class): shared-database reconnection and command handling into classes of their own. | 3 | Lines of `JabRefFrame` that deal with the shared database | 41 | 0 |
+| Refactoring | Cause | Measure of success | Today → goal | Coverage of the changed code | Risk |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| <a id="r3-1"></a>**R3.1 Let features register their own services.** One module per feature creates, registers and stops its services; `JabRefGUI` only runs the list of modules. | 1 | `JabRefGUI` commits that are feature work | 66% → about 0 for moved services  | 0% | high |
+| <a id="r3-2"></a>**R3.2 Pass consumers what they use, not the tab** (Interface Segregation, as [R1.2](#r1-2)). Most consumers need only the library context, the undo manager or the selected entries; they receive those objects or a small interface. | 2 | Files that receive the whole tab but call at most 3 of its methods | 48 → 0  | 35.8% (48 files) | high |
+| <a id="r3-3"></a>**R3.3 Move feature logic out of `JabRefFrame`** (Extract Class): shared-database reconnection and command handling into classes of their own. | 3 | Lines of `JabRefFrame` that deal with the shared database | 41 → 0  | 6.5% | high |
 
 #### Risk assessment
 
-High. `JabRefGUI` has no unit tests, `JabRefFrame` 6.5% coverage and `LibraryTab` 34%, and all three run inside JavaFX. [R3.1](#r3-1) moves code without changing what it does and can proceed one service at a time, with the application start as the check. [R3.2](#r3-2) changes many files in small steps checked by the compiler. [R3.3](#r3-3) needs tests of the reconnection behaviour first.
+All three refactorings change code covered below 60% and carry a high risk. `JabRefGUI` has no unit tests, so [R3.1](#r3-1) can today be checked only by starting the application, and moving the creation of services can change the order in which they start. [R3.3](#r3-3) needs tests of the shared-database reconnection first.
 
 </div>
 
@@ -505,7 +505,7 @@ High. `JabRefGUI` has no unit tests, `JabRefFrame` 6.5% coverage and `LibraryTab
 
 ### <span class="num">5.1</span> Method
 
-Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 13](#tab-13)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery); every reason is recorded in `stage3/prioritization.csv`.
+Each of the 11 refactorings gets a cost, a risk and an impact score ([Table 13](#tab-13)), following the two criteria of the assignment. **Measured:** risk (unit-test line coverage of the classes the refactoring changes) and technical impact (how often the team touches that code). **Judged** against the written rules: cost and business impact (how much the code slows down feature delivery).
 
 <p class="table-caption" id="tab-13" data-title="Scoring rules"><strong>Table 13.</strong> Rules for scoring cost, risk and impact.</p>
 

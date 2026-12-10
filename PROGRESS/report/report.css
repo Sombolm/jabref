@@ -708,7 +708,5 @@ table:has(+ .note) {
 .references li { padding-left: 2em; text-indent: -2em; margin: 0 0 0.25em; font-size: 0.92em; line-height: 1.35; }
 
 /* refactoring tables in the diagnostic cards: description wide, numbers narrow */
-#tab-8 + table td:first-child, #tab-10 + table td:first-child, #tab-12 + table td:first-child { width: 52%; }
-#tab-8 + table td:nth-child(4), #tab-8 + table td:nth-child(5),
-#tab-10 + table td:nth-child(4), #tab-10 + table td:nth-child(5),
-#tab-12 + table td:nth-child(4), #tab-12 + table td:nth-child(5) { text-align: center; width: 11%; }
+#tab-8 + table td:first-child, #tab-10 + table td:first-child, #tab-12 + table td:first-child { width: 46%; }
+#tab-8 + table td:nth-child(n+4), #tab-10 + table td:nth-child(n+4), #tab-12 + table td:nth-child(n+4) { text-align: center; }

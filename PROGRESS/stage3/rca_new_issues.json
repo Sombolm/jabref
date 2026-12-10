@@ -215,8 +215,8 @@
     "jabrefgui_injector_registrations": 22,
     "jabrefgui_static_service_fields": 19,
     "jabrefgui_commit_kinds": {
-      "fix": 11,
       "feature": 29,
+      "fix": 11,
       "refactor": 4
     },
     "jabrefframe_shared_database_lines": 41,
@@ -275,5 +275,91 @@
         2
       ]
     ]
+  },
+  "refactoring_risk": [
+    {
+      "refactoring": "R1.1",
+      "changed_code": "the two central classes",
+      "files": 2,
+      "covered_lines_basis": 1988,
+      "line_coverage_pct": 19.0,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R1.2",
+      "changed_code": "files that receive the whole object and read at most 2 groups",
+      "files": 229,
+      "covered_lines_basis": 12363,
+      "line_coverage_pct": 33.0,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R1.3",
+      "changed_code": "the two central classes",
+      "files": 2,
+      "covered_lines_basis": 1988,
+      "line_coverage_pct": 19.0,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R2.1",
+      "changed_code": "files that check the style type",
+      "files": 9,
+      "covered_lines_basis": 2232,
+      "line_coverage_pct": 5.1,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R2.2",
+      "changed_code": "the two reference-mark managers",
+      "files": 2,
+      "covered_lines_basis": 622,
+      "line_coverage_pct": 4.2,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R2.3",
+      "changed_code": "files that call the LibreOffice API",
+      "files": 62,
+      "covered_lines_basis": 4429,
+      "line_coverage_pct": 8.7,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R2.4",
+      "changed_code": "no production code",
+      "files": 0,
+      "covered_lines_basis": 0,
+      "line_coverage_pct": NaN,
+      "risk": "low"
+    },
+    {
+      "refactoring": "R3.1",
+      "changed_code": "JabRefGUI",
+      "files": 1,
+      "covered_lines_basis": 342,
+      "line_coverage_pct": 0.0,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R3.2",
+      "changed_code": "files that receive the tab and call at most 3 of its methods",
+      "files": 48,
+      "covered_lines_basis": 4179,
+      "line_coverage_pct": 35.8,
+      "risk": "high"
+    },
+    {
+      "refactoring": "R3.3",
+      "changed_code": "JabRefFrame",
+      "files": 1,
+      "covered_lines_basis": 434,
+      "line_coverage_pct": 6.5,
+      "risk": "high"
+    }
+  ],
+  "r12_injected_consumers": {
+    "all": 47,
+    "in_scope_read_le_2": 40
   }
 }
